@@ -1,0 +1,25 @@
+{
+  "repository": "https://github.com/Snapintosh/air2ir3",
+  "commit": "55865cc84c1523d48fa469fff693c2164bf9c1b9",
+  "imported_sha256": {
+    "src/air2ir3/abi_metadata.cpp": "98897590e4de60941bfe0da86a99a97faaf36484db97afdbff9a48c63d62bfa4",
+    "src/air2ir3/fc_ctor_eval.cpp": "939e976f31c1ea9bc106cd6a4f82319dae4b91226f9f284fdd7aec2960265b5b",
+    "src/air2ir3/unset_body.cpp": "88f70894960a7c1cb43229538b9581ef1e2b8f90efb3f9898dd3b1d1b0bb093b",
+    "src/air2ir3/specialize.cpp": "70919afcbc2e2960e87a75ed6e791ef98ba14ff67bdf46f7217ddcace32a35ec",
+    "src/air2ir3/translator.cpp": "55472d64d1f8412a1fdcfed0fe32c28e5ff1d821d0b9487cf883af8238d883d5",
+    "src/air2ir3/translator_rt.cpp": "c4f28dbb52eec54cec9c1b802983ac73935108888c1604ac1901a3e684bb2738",
+    "src/air2ir3/translator_args.cpp": "e8ee6db92c4fe626fd283ea34c5b0149a677d1c63cb5100fcaf479521029040b",
+    "src/air2ir3/translator_calls.cpp": "3be8a487dec19e9021a21c2eaf2eb2570d7a57622d3e0449c6f7ce94d7af4cbe",
+    "src/air2ir3/translator_insts.cpp": "eec0a64ae3de64e9270025e5d41ce1f71e91e7e05f0048730ccdf00a89c7c68f",
+    "src/air2ir3/frontend.cpp": "4fad8132ac922a738b7d68fab9233c7eee46dbbc59bb61819afc54f7fafb3c48",
+    "LICENSE": "779e9a86afc671d7f7c9afbd2a426974f1b67e7846c8e2cc1a244d18b7cba893",
+    "src/air2ir3.h": "3400c4356d0b69767602fd75582ec2964611f5b823564415a1747ae33d0f8f2b",
+    "src/air2ir3.cpp": "d0e22c2ec27bc66914b5091457f6d52ab5719b8f62178e893171ba7956577c4b"
+  },
+  "adaptation": "Frontend-only translation unit; no ir3 or Adreno headers/linkage. Target-specific formats and framebuffer fetch require separate contracts. Constexpr samplers expose logical fields; backend state creation is explicit. Resource table remains an adapter contract.",
+  "decoder_reference": {
+    "path": "src/a8xx_sampler.c",
+    "sha256": "06043f9ab1406ba89a9196775b67671a180fd6cd47ee4bf26cbd598f02b3ecb5",
+    "scope": "logical AIR fields only; hardware descriptor encoder not imported"
+  }
+}

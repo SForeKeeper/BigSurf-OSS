@@ -1,0 +1,208 @@
+//
+//  SurfaceBattery.cpp
+//  SurfaceBattery
+//
+//  Copyright © 2018 usrsse2. All rights reserved.
+//
+
+#include "SurfaceBattery.hpp"
+#include "LegacyBatteryState.hpp"
+#include <IOKit/battery/AppleSmartBatteryCommands.h>
+
+UInt32 SurfaceBattery::getNumberFromArray(OSArray *array, UInt32 index) {
+	auto number = OSDynamicCast(OSNumber, array->getObject(index));
+	if (number)
+		return number->unsigned32BitValue();
+	return BatteryInfo::ValueUnknown;
+}
+
+void SurfaceBattery::getStringFromArray(OSArray *array, UInt32 index, char *dst, UInt32 dstSize) {
+	if (dstSize == 0)
+		return;
+
+	const char *src = nullptr;
+	auto object = array->getObject(index);
+	if (object) {
+		if (auto string = OSDynamicCast(OSString, object)) {
+			src = string->getCStringNoCopy();
+			dstSize = min(dstSize - 1, string->getLength());
+		}
+	}
+
+	if (src) {
+		strncpy(dst, src, dstSize);
+		dst[dstSize] = '\0';
+	} else {
+		dst[0] = '\0';
+	}
+}
+
+void SurfaceBattery::reset() {
+    IOSimpleLockLock(batteryInfoLock);
+    *batteryInfo = BatteryInfo{};
+    hasBIX = false;
+    IOSimpleLockUnlock(batteryInfoLock);
+}
+
+void SurfaceBattery::updateInfoExtended(OSArray *bix) {
+    BatteryInfo bi;
+    bi.connected = true;
+    clock_get_uptime(&bi.lastBIXUpdateTime);
+
+    if (getNumberFromArray(bix, BIXPowerUnit) == 0)
+        bi.state.powerUnitIsWatt = true;
+    bi.designCapacity               = getNumberFromArray(bix, BIXDesignCapacity);
+    bi.state.lastFullChargeCapacity = getNumberFromArray(bix, BIXLastFullChargeCapacity);
+    bi.technology                   = getNumberFromArray(bix, BIXBatteryTechnology);
+    bi.state.designVoltage          = getNumberFromArray(bix, BIXDesignVoltage);
+    bi.state.designCapacityWarning  = getNumberFromArray(bix, BIXDesignCapacityOfWarning);
+    bi.state.designCapacityLow      = getNumberFromArray(bix, BIXDesignCapacityOfLow);
+    bi.cycle                        = getNumberFromArray(bix, BIXCycleCount);
+    getStringFromArray(bix, BIXModelNumber, bi.deviceName, BatteryInfo::MaxStringLen);
+    getStringFromArray(bix, BIXSerialNumber, bi.serial, BatteryInfo::MaxStringLen);
+    getStringFromArray(bix, BIXBatteryType, bi.batteryType, BatteryInfo::MaxStringLen);
+    getStringFromArray(bix, BIXOEMInformation, bi.manufacturer, BatteryInfo::MaxStringLen);
+
+	bi.validateData(id);
+    
+    IOSimpleLockLock(batteryInfoLock);
+    *batteryInfo = bi;
+    hasBIX = true;
+    IOSimpleLockUnlock(batteryInfoLock);
+}
+
+bool SurfaceBattery::updateStatus(UInt32 *bst) {
+	IOSimpleLockLock(batteryInfoLock);
+    BatteryInfo::State st = batteryInfo->state;
+    if (!hasBIX) {
+        IOSimpleLockUnlock(batteryInfoLock);
+        return false;
+    }
+	IOSimpleLockUnlock(batteryInfoLock);
+    
+    UInt32 convertedRate=0,convertedRemaining=0;
+    if (!bst || !BigSurfLegacyBattery::convertible(bst[BSTPresentRate],bst[BSTRemainingCapacity],st.designVoltage,st.powerUnitIsWatt,convertedRate,convertedRemaining))
+        return false; // preserve the last cache, never divide by zero/unknown
+    UInt32 defaultRate = 5000*1000 / st.designVoltage;  // nonzero by the bound above
+	st.state = bst[BSTState];
+	st.presentRate = convertedRate;
+	st.remainingCapacity = convertedRemaining;
+	st.presentVoltage = bst[BSTPresentVoltage];
+
+	// Sometimes this value can be either reported incorrectly or miscalculated
+	// and exceed the actual capacity. Simply workaround it by capping the value.
+	// REF: https://github.com/acidanthera/bugtracker/issues/565
+	if (st.remainingCapacity > st.lastFullChargeCapacity)
+		st.remainingCapacity = st.lastFullChargeCapacity;
+
+    if (!st.averageRate) {
+        st.averageRate = st.presentRate;
+    } else { // We will take a 1 minutes window
+        AbsoluteTime cur_time;
+        UInt64 nsecs;
+        clock_get_uptime(&cur_time);
+        SUB_ABSOLUTETIME(&cur_time, &st.lastUpdateTime);
+        absolutetime_to_nanoseconds(cur_time, &nsecs);
+        UInt32 msecs = (UInt32)(nsecs/1000000);
+        st.averageRate = (60000*st.averageRate + msecs*st.presentRate)/(60000+msecs);
+    }
+    clock_get_uptime(&st.lastUpdateTime);
+
+	// Remaining capacity
+	st.averageTimeToEmpty = st.averageRate ? 60 * st.remainingCapacity / st.averageRate : 60 * st.remainingCapacity / defaultRate;
+	st.runTimeToEmpty = st.presentRate ? 60 * st.remainingCapacity / st.presentRate : 60 * st.remainingCapacity / defaultRate;
+
+	// Check battery state
+	bool bogus = false;
+    const auto classification=BigSurfLegacyBattery::status(st.state,
+        bst[BSTRemainingCapacity]==BigSurfLegacyBattery::unknown?BigSurfLegacyBattery::unknown:st.remainingCapacity,
+        st.lastFullChargeCapacity);
+    st.batteryIsFull=classification.full;
+	switch (classification.direction) {
+		case BigSurfLegacyBattery::Direction::Idle: {
+			st.calculatedACAdapterConnected = true;
+			st.batteryIsFull = classification.full;
+			st.chargingCurrent = 0;
+			st.timeToFull = 0;
+			st.signedPresentRate = 0;
+			st.signedAverageRate = 0;
+			break;
+		}
+		case BigSurfLegacyBattery::Direction::Discharging: {
+			st.calculatedACAdapterConnected = false;
+			st.batteryIsFull = false;
+			st.chargingCurrent = 0;
+			st.timeToFull = 0;
+			st.signedPresentRate = -st.presentRate;
+			st.signedAverageRate = -st.averageRate;
+			break;
+		}
+		case BigSurfLegacyBattery::Direction::Charging: {
+			st.calculatedACAdapterConnected = true;
+			st.batteryIsFull = false;
+			int diff = st.lastFullChargeCapacity - st.remainingCapacity;
+            st.timeToFull = st.averageRate ? 60 * diff / st.averageRate : 60 * diff / defaultRate;
+			st.signedPresentRate = st.presentRate;
+			st.signedAverageRate = st.averageRate;
+			break;
+		}
+		default: {
+            IOLog("SurfaceBattery::Bogus status data from battery %d (%x)", id, st.state);
+			st.batteryIsFull = false;
+			bogus = true;
+			break;
+		}
+	}
+
+	st.lastRemainingCapacity = st.remainingCapacity;
+
+	// bool warning  = st.remainingCapacity <= st.designCapacityWarning || st.runTimeToEmpty < 10;
+	bool critical = st.remainingCapacity <= st.designCapacityLow || st.runTimeToEmpty < 5;
+	if (st.state & BSTCritical) {
+        IOLog("SurfaceBattery::Battery %d is in critical state", id);
+		critical = true;
+	}
+
+	// When we report battery failure, AppleSmartBatteryManager sets isCharging=false.
+	// So we don't report battery failure when it's charging.
+	st.bad = (st.state & BSTStateMask) != BSTCharging && st.lastFullChargeCapacity < 2 * st.designCapacityWarning;
+	st.bogus = bogus;
+	st.critical = critical;
+
+	IOSimpleLockLock(batteryInfoLock);
+	batteryInfo->state = st;
+	IOSimpleLockUnlock(batteryInfoLock);
+    
+    return st.batteryIsFull;
+}
+
+void SurfaceBattery::updateTemperature(UInt16 temp) {
+    IOSimpleLockLock(batteryInfoLock);
+    batteryInfo->state.temperatureDecikelvin = temp;
+    batteryInfo->state.temperature = ((double) temp - 2731) / 10;
+    IOSimpleLockUnlock(batteryInfoLock);
+}
+
+UInt16 SurfaceBattery::calculateBatteryStatus() {
+	UInt16 value = 0;
+	if (batteryInfo->connected) {
+		value = kBInitializedStatusBit;
+		auto st = batteryInfo->state.state;
+		if (st & BSTDischarging)
+			value |= kBDischargingStatusBit;
+		if (st & BSTCritical)
+			value |= kBFullyDischargedStatusBit;
+		if ((st & BSTStateMask) == BSTNotCharging) {
+            if (batteryInfo->state.batteryIsFull)
+                value |= kBFullyChargedStatusBit;
+			value |= kBTerminateChargeAlarmBit;
+		}
+
+		if (batteryInfo->state.bad) {
+			value |= kBTerminateChargeAlarmBit;
+			value |= kBTerminateDischargeAlarmBit;
+		}
+	}
+
+	return value;
+}

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  NOT SHIPPED. IOKitPersonalities entry that binds the precision touchpad
+  driver to the detached Surface Flex touchpad over Bluetooth LE (045E:0C7A,
+  an IOHIDUserDevice published by bluetoothd). Installed in kit 123
+  (2026-11-04) gestures partly worked, but any teardown of that HID device
+  (Bluetooth disconnect, bigsurf-btusb restart, shutdown) panicked or hung
+  the Surface: IOHIDDevice::didTerminate on an already-freed IOHIDDevice
+  (#52). Merge it into Candidate-Info.plist only after #52 is fixed.
+-->
+<plist version="1.0">
+<dict>
+	<key>Surface Flex Bluetooth Touchpad HID Event Driver</key>
+	<dict>
+		<key>CFBundleIdentifier</key>
+		<string>org.bigsurf.TypeCoverHID</string>
+		<key>DeviceUsagePairs</key>
+		<array>
+			<dict>
+				<key>DeviceUsage</key>
+				<integer>5</integer>
+				<key>DeviceUsagePage</key>
+				<integer>13</integer>
+			</dict>
+		</array>
+		<key>IOClass</key>
+		<string>VoodooI2CPrecisionTouchpadHIDEventDriver</string>
+		<key>IOProbeScore</key>
+		<integer>400</integer>
+		<key>IOPropertyMatch</key>
+		<dict>
+			<key>ProductID</key>
+			<integer>3194</integer>
+			<key>Transport</key>
+			<string>Bluetooth Low Energy</string>
+			<key>VendorID</key>
+			<integer>1118</integer>
+		</dict>
+		<key>IOProviderClass</key>
+		<string>IOHIDInterface</string>
+		<key>ProcessBluetoothMouseStopsTrackpad</key>
+		<false/>
+		<key>ProcessUSBMouseStopsTrackpad</key>
+		<false/>
+		<key>QuietTimeAfterTyping</key>
+		<integer>400</integer>
+	</dict>
+</dict>
+</plist>

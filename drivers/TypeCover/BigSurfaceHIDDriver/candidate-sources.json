@@ -1,0 +1,13 @@
+[
+  "BigSurfaceHIDDriver/SurfaceHIDDriver.cpp",
+  "BigSurfaceHIDDriver/SurfaceHIDDevice.cpp",
+  "BigSurfaceHIDDriver/HIDEventDriver/FlexKeyboardHIDEventDriver.cpp",
+  "BigSurfaceHIDDriver/HIDEventDriver/VoodooI2CMultitouchHIDEventDriver.cpp",
+  "BigSurfaceHIDDriver/HIDEventDriver/VoodooI2CPrecisionTouchpadHIDEventDriver.cpp",
+  "BigSurfaceHIDDriver/HIDEventDriver/VoodooI2CHIDTransducerWrapper.cpp",
+  "BigSurfaceHIDDriver/SurfaceMultitouch/Native/VoodooI2CNativeEngine.cpp",
+  "BigSurfaceHIDDriver/SurfaceMultitouch/VoodooI2CDigitiserStylus.cpp",
+  "BigSurfaceHIDDriver/SurfaceMultitouch/VoodooI2CDigitiserTransducer.cpp",
+  "BigSurfaceHIDDriver/SurfaceMultitouch/VoodooI2CMultitouchEngine.cpp",
+  "BigSurfaceHIDDriver/SurfaceMultitouch/VoodooI2CMultitouchInterface.cpp"
+]

@@ -1,0 +1,29 @@
+[
+  {
+    "name": "VoodooInput",
+    "repo": "acidanthera/VoodooInput",
+    "commit": "d897813718c2ef9ad143b6a86240fe52dcb1693e",
+    "sha256": "e3236f419772bc3778281373531b7053bcfd34f678bd9a8ccb0c98d9a88fc41e"
+  },
+  {
+    "name": "MacKernelSDK",
+    "repo": "acidanthera/MacKernelSDK",
+    "commit": "3f750085caa17ec3a7880f11c11bf4f48cd6a164",
+    "sha256": "93cfb6658f94b8e71fe2b11cd56d82d94132b9d883d8d8cf7546edde9035402c"
+  },
+  {
+    "name": "BigSurface",
+    "repo": "Xiashangning/BigSurface",
+    "commit": "82826312a429ede6e6f8441d49de2e2096b69ae4"
+  },
+  {
+    "name": "VoodooSerial",
+    "repo": "Xiashangning/VoodooSerial",
+    "commit": "71e459e2dae79593808dc968f7e4c8e5bbb56163"
+  },
+  {
+    "name": "BigSurfaceHIDDriver",
+    "repo": "Xiashangning/BigSurfaceHIDDriver",
+    "commit": "f1aab181c3050602780a7ef34b3a123928a4d53f"
+  }
+]

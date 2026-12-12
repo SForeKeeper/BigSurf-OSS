@@ -1,0 +1,11 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+*.dSYM/
+*.o
+*.kext/
+*.kc
+/build/
+/private/
+/refs/
+/downloads/

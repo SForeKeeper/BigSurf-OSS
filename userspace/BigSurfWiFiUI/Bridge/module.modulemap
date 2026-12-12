@@ -1,0 +1,4 @@
+module BigSurfControl {
+    header "BigSurfControl.h"
+    export *
+}

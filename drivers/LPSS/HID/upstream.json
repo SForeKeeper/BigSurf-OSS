@@ -1,0 +1,52 @@
+{
+  "repository": "https://github.com/VoodooI2C/VoodooI2CHID",
+  "commit": "27277936bc16c215ae7f9b31e76e3231778d04bd",
+  "reference_files": {
+    "VoodooI2CHIDDevice.cpp": "99d7799985aeadec74b053d5075f6f7d4dac1e7022bd22ba39f35d3ceee4efe0",
+    "VoodooI2CHIDDevice.hpp": "05274931c0797afee1b5f027bda20d81200ef62125f115cf4200112eefa5c586",
+    "VoodooI2CMultitouchHIDEventDriver.cpp": "3c7b102fed9c03a4bcaa7ddfa5c64c8a6153f3d89b7aa6027558d18b1f0afc75",
+    "VoodooI2CTouchscreenHIDEventDriver.cpp": "e76c4a3d97b47751c022975087e11f2cefe60bb4aa37afd727a79f069606b6a9",
+    "VoodooI2CStylusHIDEventDriver.cpp": "d08ab41324b68a3a6b1e443d5287ee75b75ce94bbe757e3f63558d4b72734d31"
+  },
+  "port": "Owned bounded transport and touch/pen adaptation; references read only; no upstream build scripts executed.",
+  "apple_interface_reference": {
+    "repository": "https://github.com/apple-oss-distributions/IOHIDFamily",
+    "commit": "777ccd9698845aadf711e32d843c8c9b777431d9",
+    "consulted_source_files": [
+      "IOHIDFamily/IOHIDEventService.cpp",
+      "IOHIDFamily/IOHIDEventService.h"
+    ],
+    "purpose": "Pinned SDK ABI and IOHIDEventService start, publication, and absolute-pointer dispatch contract; legacy tablet dispatch analysis; only static tablet/device ID allocators used from the retained APSL interface headers.",
+    "absolute_pointer_endpoint": {
+      "source_file": "IOHIDFamily/IOHIDEventService.cpp",
+      "header_file": "IOHIDFamily/IOHIDEventService.h",
+      "contract": "start calls handleStart then requires getWorkLoop, publishes HID properties and registers the service; dispatchAbsolutePointerEvent builds an absolute-pointer event from bounds and button state and dispatches it"
+    },
+    "headers": {
+      "IOHITabletPointer.h": "8d25498f2a77f616cf44c33fccdedc7883e5cb48048926a5eda41c76f66b092a",
+      "IOHITablet.h": "5de73744db24cf1c8134a0eb2c0aa441e18abdb97675223eeb03162683c459c6"
+    }
+  },
+  "pen_event_references": {
+    "purpose": "Wacom NSEvent ordering and consumer field checks; OpenTabletDriver embedded tablet mouse events, capability masks and macOS tilt-Y conversion. Owned implementation; no reference code built or executed.",
+    "sources": [
+      {
+        "repository": "https://github.com/Wacom-Developer/wacom-device-kit-macos-scribble-demo",
+        "commit": "dedc982fd1efe9409eaef5d2dd6e20e84bd9579d",
+        "consulted_files": {
+          "ScribbleDemo/WTView.m": "58d53066d07e05da0336b2babc61b63fc3cfd4c504b5edd87bb5096c2991bb23",
+          "ScribbleDemo/TabletApplication.m": "1ef79decb8f20ae65f38c290a8996dea4772886ec09836b6917a031542951b16",
+          "ScribbleDemo/TabletEvents.m": "2b3f33088053f923195c41a8fd9ea9286c4bad4e4a302563dfc2659810b33cef"
+        }
+      },
+      {
+        "repository": "https://github.com/OpenTabletDriver/OpenTabletDriver",
+        "commit": "f3927ac11146cb7dd5c3b43277d5d1e33e36f6d6",
+        "consulted_files": {
+          "OpenTabletDriver.Desktop/Interop/Input/MacOSVirtualMouse.cs": "a75c3b98bff09d0f5391be2ca61c8cb038539a7679449fe7a0b3c537967122c0"
+        }
+      }
+    ],
+    "documentation": "https://developer-docs.wacom.com/docs/icbt/macos/ns-events/ns-events-basics/"
+  }
+}
