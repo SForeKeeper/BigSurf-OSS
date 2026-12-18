@@ -1,0 +1,61 @@
+From: BigSurf <bigsurf@local>
+Subject: [PATCH] AVC encode: levels 6 to 6.2 in the MB-rate and slice tables (#1060)
+
+CODEC_AVC_LEVEL_IDC and AvcBasicFeature's level switches stop at 5.2. FFmpeg
+signals level 6 when a stream passes 5.2's 2,073,600 MB/s (2732x2048 above
+94 fps), so GetMaxMBPS returned 0, GetProfileLevelMaxFrameSize returned 0 and
+HuC BRC init received INIT_ProfileLevelMaxFrame_U32 = 0: a 120 fps 80 Mbps
+stream coded at about 0.17 Mbps of all-skip pictures. Add levels 6, 6.1 and
+6.2 with Table A-1's MaxMBPS (4,177,920 / 8,355,840 / 16,711,680) and
+Table A-3's slice rate of 24, as for 5.x. Upstream master still stops at 5.2.
+---
+--- a/media_common/agnostic/common/codec/shared/codec_def_common_avc.h
++++ b/media_common/agnostic/common/codec/shared/codec_def_common_avc.h
+@@ -88,7 +88,10 @@
+     CODEC_AVC_LEVEL_42                   = 42,
+     CODEC_AVC_LEVEL_5                    = 50,
+     CODEC_AVC_LEVEL_51                   = 51,
+-    CODEC_AVC_LEVEL_52                   = 52
++    CODEC_AVC_LEVEL_52                   = 52,
++    CODEC_AVC_LEVEL_6                    = 60,
++    CODEC_AVC_LEVEL_61                   = 61,
++    CODEC_AVC_LEVEL_62                   = 62
+ } CODEC_AVC_LEVEL_IDC;
+ 
+ // H.264 Inverse Quantization Matrix Buffer
+--- a/media_softlet/agnostic/common/codec/hal/enc/avc/features/encode_avc_basic_feature.cpp
++++ b/media_softlet/agnostic/common/codec/hal/enc/avc/features/encode_avc_basic_feature.cpp
+@@ -946,6 +946,17 @@
+         break;
+     case CODEC_AVC_LEVEL_52:
+         maxMBPS = 2073600;
++        break;
++    // H.264 Table A-1 levels 6-6.2 (BigSurf #1060): without them a level-6 stream, as FFmpeg
++    // signals for 2732x2048 above 94 fps, gets 0 here and BRC init a zero max frame size.
++    case CODEC_AVC_LEVEL_6:
++        maxMBPS = 4177920;
++        break;
++    case CODEC_AVC_LEVEL_61:
++        maxMBPS = 8355840;
++        break;
++    case CODEC_AVC_LEVEL_62:
++        maxMBPS = 16711680;
+         break;
+     default:
+         maxMBPS = 0;
+@@ -1161,6 +1172,15 @@
+         case CODEC_AVC_LEVEL_52:
+             maxAllowedNumSlices = (uint16_t)(2073600.0 * 100 / 24.0 / framesPer100Sec);
+             break;
++        case CODEC_AVC_LEVEL_6:
++            maxAllowedNumSlices = (uint16_t)(4177920.0 * 100 / 24.0 / framesPer100Sec);
++            break;
++        case CODEC_AVC_LEVEL_61:
++            maxAllowedNumSlices = (uint16_t)(8355840.0 * 100 / 24.0 / framesPer100Sec);
++            break;
++        case CODEC_AVC_LEVEL_62:
++            maxAllowedNumSlices = (uint16_t)(16711680.0 * 100 / 24.0 / framesPer100Sec);
++            break;
+         default:
+             maxAllowedNumSlices = 0;
+         }

@@ -1,0 +1,19 @@
+System-wide power settings:
+ SleepDisabled		0
+Currently in use:
+ standby              0
+ Sleep On Power Button 1
+ halfdim              1
+ hibernatefile        /var/vm/sleepimage
+ proximitywake        1
+ powernap             0
+ disksleep            0
+ standbydelayhigh     86400
+ sleep                0 (sleep prevented by mds_stores, mds, powerd)
+ hibernatemode        0
+ ttyskeepawake        1
+ displaysleep         0
+ tcpkeepalive         1
+ highstandbythreshold 50
+ lowpowermode         0
+ standbydelaylow      86400

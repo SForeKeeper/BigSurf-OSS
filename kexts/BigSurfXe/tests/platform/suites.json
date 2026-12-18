@@ -1,0 +1,42 @@
+[
+  {
+    "name": "irq-gate",
+    "sources": [
+      "tests/platform/IrqGateTest.cpp"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-Ikexts/BigSurfXe/glue/xnu/platform"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "irq-priority",
+    "sources": [
+      "tests/platform/IrqPriorityTest.cpp"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-Ikexts/BigSurfXe/glue/xnu/platform"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "dma-map",
+    "sources": [
+      "glue/core/Dmar.cpp",
+      "glue/core/DmaPolicy.cpp",
+      "glue/xnu/platform/bsxe_dma.cpp",
+      "tests/platform/DmaMapTest.cpp"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-Ikexts/BigSurfXe/tests/platform/stubs",
+      "-Ikexts/BigSurfXe/glue/xnu/platform",
+      "-Ikexts/BigSurfXe/glue/core",
+      "-Ikexts/BigSurfXe/glue/include",
+      "-Ikexts/BigSurfXe/shim/nullmoth/bsdcompat/include"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

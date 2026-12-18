@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- bigsurf-btusb in service mode: presents the BE201 PCIe Bluetooth
+     controller (BigSurfBluetooth kext) to macOS as a USB Bluetooth adapter.
+     Installed by bigsurf-bluetooth-install. bigsurf-btusb-launch waits for
+     AppleUSBUserHCIResources before it execs the bridge (#602). -->
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.bigsurf.bluetooth</string>
+  <key>ProgramArguments</key><array>
+    <string>/Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-btusb-launch</string>
+    <string>--service</string>
+  </array>
+  <key>UserName</key><string>root</string>
+  <key>GroupName</key><string>wheel</string>
+  <key>WorkingDirectory</key><string>/Library/Application Support/BigSurf/Bluetooth</string>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>ProcessType</key><string>Interactive</string>
+  <key>ExitTimeOut</key><integer>10</integer>
+  <key>StandardErrorPath</key><string>/Library/Logs/BigSurf/bluetooth.log</string>
+  <key>StandardOutPath</key><string>/Library/Logs/BigSurf/bluetooth.log</string>
+  <key>Umask</key><integer>18</integer>
+</dict></plist>

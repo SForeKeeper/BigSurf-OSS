@@ -1,0 +1,1 @@
+ioreg -r -c BigSurfXe -d 1 -w 0 | grep -o -E '"(jobs-submitted|jobs-done|syncobjs-created|boot-args-queries|wedged|gt-resets|job-timeouts|engine-resets)"=[0-9]+'	# macOS build 25G241, kext e92e86c2 (before the lag-1205 kit)

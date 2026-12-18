@@ -1,0 +1,155 @@
+{
+  "schema": 1,
+  "gate": "N3.2",
+  "issue": "#168 (GPU N3.2), #214 (N3.6)",
+  "decided_by": "owner",
+  "decided_on": "2026-11-16",
+  "reason": "not selected on the Mac or the Surface profile",
+  "rule": "An exclusion holds only while no joined input selects its function: a Mac capture (pipeline registry stage entry) or a Surface census (recipe, route-file selection or plugin log name). A selected function is reported as excluded_but_selected and stays in the gate.",
+  "exclusions": [
+    {
+      "kind": "actual-constants",
+      "function": "QuartzCore/air64-13/backdrop_capture_compute_tile_lpf"
+    },
+    {
+      "kind": "actual-constants",
+      "function": "QuartzCore/air64-13/fixed_vert_lpf_spc"
+    },
+    {
+      "kind": "actual-constants",
+      "function": "QuartzCore/air64-13/fixed_vert_lpf_gen"
+    },
+    {
+      "kind": "actual-constants",
+      "function": "QuartzCore/air64-13/fixed_frag_lpf_cpf"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/backdrop_capture_compute_tile_lpf"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/compute_simd_blur_11"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/compute_simd_blur_15"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/compute_simd_blur_19"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/compute_simd_blur_23"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/compute_simd_blur_27"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/compute_simd_blur_5"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/compute_simd_blur_7"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/downsample_4_compute_final"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/downsample_6_compute"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/downsample_8_compute"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/downsample_8_compute_final"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/downsample_blur_2_compute"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/downsample_blur_4_compute"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/narrow_blur_11_compute_final"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/narrow_blur_15_compute_final"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/narrow_blur_19_compute_final"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/narrow_blur_23_compute_final"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/narrow_blur_27_compute"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/narrow_blur_27_compute_final"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/narrow_blur_7_compute_final"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_average_luma"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_average_luma_quad"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_downsample_1"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_simd_blur_11"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_simd_blur_15"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_simd_blur_19"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_simd_blur_23"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_simd_blur_27"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_simd_blur_5"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/tile_simd_blur_7"
+    },
+    {
+      "kind": "imageblock-target",
+      "function": "QuartzCore/variable_blur_downsample_compute"
+    }
+  ]
+}

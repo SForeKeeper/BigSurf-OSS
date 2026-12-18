@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>CFBundleIdentifier</key>
+		<string>org.bigsurf.BigSurfXe</string>
+		<key>CFBundleIdentifierKernel</key>
+		<string>org.bigsurf.BigSurfXe</string>
+		<key>IOClass</key>
+		<string>BigSurfXeAccel</string>
+		<key>IOGeneralInterest</key>
+		<string>IOCommand is not serializable</string>
+		<key>IOObjectClass</key>
+		<string>BigSurfXeAccel</string>
+		<key>IOObjectRetainCount</key>
+		<integer>9</integer>
+		<key>IORegistryEntryChildren</key>
+		<array>
+			<dict>
+				<key>IOObjectClass</key>
+				<string>IOAccelBigSurfXeDRMClient</string>
+				<key>IOObjectRetainCount</key>
+				<integer>6</integer>
+				<key>IORegistryEntryID</key>
+				<integer>4294969120</integer>
+				<key>IORegistryEntryName</key>
+				<string>IOAccelBigSurfXeDRMClient</string>
+				<key>IOServiceBusyState</key>
+				<integer>0</integer>
+				<key>IOServiceBusyTime</key>
+				<integer>120</integer>
+				<key>IOServiceState</key>
+				<integer>30</integer>
+				<key>IOUserClientCreator</key>
+				<string>pid 812, bsxe-xe</string>
+				<key>IOUserClientDefaultLocking</key>
+				<true/>
+				<key>IOUserClientDefaultLockingSetProperties</key>
+				<false/>
+				<key>IOUserClientDefaultLockingSingleThreadExternalMethod</key>
+				<false/>
+			</dict>
+			<dict>
+				<key>IOObjectClass</key>
+				<string>IOAccelBigSurfXeDRMClient</string>
+				<key>IOObjectRetainCount</key>
+				<integer>6</integer>
+				<key>IORegistryEntryID</key>
+				<integer>4294969131</integer>
+				<key>IORegistryEntryName</key>
+				<string>IOAccelBigSurfXeDRMClient</string>
+				<key>IOServiceBusyState</key>
+				<integer>0</integer>
+				<key>IOServiceBusyTime</key>
+				<integer>98</integer>
+				<key>IOServiceState</key>
+				<integer>30</integer>
+				<key>IOUserClientCreator</key>
+				<string>pid 830, BigSurfXeProbe</string>
+				<key>IOUserClientDefaultLocking</key>
+				<true/>
+				<key>IOUserClientDefaultLockingSetProperties</key>
+				<false/>
+				<key>IOUserClientDefaultLockingSingleThreadExternalMethod</key>
+				<false/>
+			</dict>
+		</array>
+		<key>IORegistryEntryID</key>
+		<integer>4294969001</integer>
+		<key>IORegistryEntryName</key>
+		<string>BigSurfXeAccel</string>
+		<key>IOServiceBusyState</key>
+		<integer>0</integer>
+		<key>IOServiceBusyTime</key>
+		<integer>41211</integer>
+		<key>IOServiceState</key>
+		<integer>30</integer>
+	</dict>
+</array>
+</plist>

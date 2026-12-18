@@ -1,0 +1,38 @@
+--- a/media_softlet/linux/common/ddi/media_libva_util_next.cpp
++++ b/media_softlet/linux/common/ddi/media_libva_util_next.cpp
+@@ -298,6 +298,23 @@
+             return VA_STATUS_ERROR_INVALID_PARAMETER;
+     }
+     return VA_STATUS_SUCCESS;
++}
++
++// CoreVideo NV12 IOSurfaces can start both planes 64 bytes into a row.
++// Unlike the row offsets, custom PlaneOffset.X is not retained by GMM's
++// CreateCustomResInfoObject. Restore the byte remainders on the created object.
++static void ApplyExternalNv12PlaneOffsets(
++    GMM_RESOURCE_INFO *resource,
++    const MEDIA_SURFACE_ALLOCATE_PARAM &params,
++    PDDI_MEDIA_SURFACE surface)
++{
++    if (params.format == Media_Format_NV12 && params.tileFormat == TILING_NONE &&
++        surface->pSurfDesc->uiPlanes == 2)
++    {
++        resource->OverridePlanarXOffset(GMM_PLANE_Y, surface->pSurfDesc->uiOffsets[0] % params.pitch);
++        resource->OverridePlanarXOffset(GMM_PLANE_U, surface->pSurfDesc->uiOffsets[1] % params.pitch);
++        resource->OverridePlanarXOffset(GMM_PLANE_V, surface->pSurfDesc->uiOffsets[1] % params.pitch);
++    }
+ }
+ 
+ VAStatus MediaLibvaUtilNext::GenerateGmmParamsForNoneCompressionExternalSurface(
+@@ -706,6 +723,11 @@
+     }
+ 
+     DDI_CHK_NULL(gmmResourceInfo, "Gmm create resource failed", VA_STATUS_ERROR_ALLOCATION_FAILED);
++
++    if (!params.bMemCompEnable)
++    {
++        ApplyExternalNv12PlaneOffsets(gmmResourceInfo, params, mediaSurface);
++    }
+ 
+     patIndex = MosInterface::GetPATIndexFromGmm(mediaDrvCtx->pGmmClientContext, gmmResourceInfo);
+ 

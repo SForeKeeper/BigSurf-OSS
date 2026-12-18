@@ -1,0 +1,379 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Thu, 5 Nov 2026 12:00:00 +0800
+Subject: [PATCH] Darwin: bind a fd to its DRM user client once; the token is a
+ pipe
+
+Over-validation audit F-06 and F-10.
+
+drmNmxIoctl ran fstat(2) and walked a mutex-protected list on every ioctl
+to re-check that the fd number still named the file its IOKit client was
+made for. Linux xe's ioctl() reaches its file directly; Mesa's intel_virtio
+(the upstream layer that reroutes a DRM fd's ioctls) binds the fd at init
+and drops it at intel_virtio_unref_fd. So the binding is now made once: at
+drmNmxOpen for a token, or on the first EPERM of a character device (the
+one fstat left, for the file type), and kept in a table indexed by fd
+number, read with one atomic load. drmNmxClose drops it with the fd;
+drmNmxOpen drops a binding a plain close(2) left on the number it returns.
+An fd that was never bound reaches ioctl(2) with no other system call.
+
+The token was a pipe, else an open of libdrm's own file, else /dev/null
+(NullMoth-Xe 0005, for WebKit's GPU process, which may not call pipe()).
+The sandboxed caller is the App Sandbox, which allows pipe(),
+so the token is the pipe alone, and drmGetDevice2 recognises it by its file
+type again (no token flag). drmGetDevices2's description of the render node
+through the client, when /dev/dri is denied, stays: ANV finds its device
+only through drmGetDevices2.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+
+diff --git a/core-symbols.txt b/core-symbols.txt
+index 1db3044..7042ecb 100644
+--- a/core-symbols.txt
++++ b/core-symbols.txt
+@@ -86,6 +86,7 @@ drmHashInsert
+ drmHashLookup
+ drmHashNext
+ drmIoctl
++drmNmxClose
+ drmNmxIoctl
+ drmNmxOpen
+ drmIsKMS
+diff --git a/xf86drm.c b/xf86drm.c
+index b7c02b4..737a276 100644
+--- a/xf86drm.c
++++ b/xf86drm.c
+@@ -4868,12 +4868,8 @@ drm_public int drmGetDevice2(int fd, uint32_t flags, drmDevicePtr *device)
+         return -errno;
+ 
+ #ifdef __APPLE__
+-    {
+-        int ret = drm_darwin_token_device(fd, flags, device);
+-
+-        if (ret != -ENOENT)
+-            return ret;
+-    }
++    if (S_ISFIFO(sbuf.st_mode))
++        return drm_darwin_token_device(fd, flags, device);
+ #endif
+     if (!S_ISCHR(sbuf.st_mode))
+         return -EINVAL;
+@@ -5391,7 +5387,7 @@ drmGetFormatName(uint32_t format)
+ }
+ 
+ #ifdef __APPLE__
+-#include <dlfcn.h>
++#include <limits.h>
+ #include <os/log.h>
+ #include <pthread.h>
+ #include <sys/ioctl.h>
+@@ -5399,45 +5395,21 @@ drmGetFormatName(uint32_t format)
+ 
+ /*
+  * A sandboxed process may be denied ioctls on a DRM node (WindowServer may open it read-only) or the node itself (the
+- * App Sandbox and WebKit's GPU process can't read /dev/dri). BigSurfXe offers the same render node through an IOKit
+- * user client (IOAccelBigSurfXeDRMClient, connection type 'BSXD'), vended by its accelerator (BigSurfXeAccel, an
+- * IOAccelerator), whose user clients those sandboxes allow (system-graphics: iokit-connection "IOAccelerator"). A fd is
+- * switched to one such client, and every ioctl on it goes there from then on, so all its state (GEM handles, VMs,
+- * mappings) lives in one DRM file:
+- *  - a read-only open of the node whose ioctl failed with EPERM: matched to its client by the clone minor, as every
+- *    open of a NullMoth node is its own device number, so a reused fd number never inherits another file's client;
+- *  - when the node can't be opened at all, drmNmxOpen returns a token instead: the read end of a pipe, matched by the
+- *    pipe's inode. WebKit's GPU process may neither call pipe() nor read /dev/null, but it can read this library's
+- *    own file (it mapped it), so the token is a read-only open of that then (/dev/null as a last resort). Those have
+- *    no identity of their own; only a new token reuses such an fd number for a DRM client.
++ * App Sandbox can't read /dev/dri). BigSurfXe offers the same render node through an IOKit user client
++ * (IOAccelBigSurfXeDRMClient, connection type 'BSXD'), vended by its accelerator (BigSurfXeAccel, an IOAccelerator),
++ * whose user clients those sandboxes allow (system-graphics: iokit-connection "IOAccelerator"). A fd is bound to one
++ * such client, and every ioctl on it goes there from then on, so all its state (GEM handles, VMs, mappings) lives in
++ * one DRM file:
++ *  - a character device whose ioctl failed with EPERM (a read-only open of the node), bound on that first EPERM;
++ *  - when the node can't be opened at all, drmNmxOpen returns a token bound at creation: the read end of a pipe.
+  *    drmGetDevices2 and drmGetDevice2 describe the render node through the client then.
++ * The binding is made once, at open or on that first EPERM, and looked up by fd number without a system call or a
++ * lock (as Linux xe's ioctl() reaches its file); drmNmxClose drops it with the fd, as Mesa's intel_virtio_unref_fd
++ * does, and every libdrm open of a fd number (drmNmxOpen) drops a binding a plain close(2) left behind.
+  */
+-struct nmx_uc {
+-    int fd;
+-    bool token;
+-    dev_t dev;
+-    ino_t ino;
+-    io_connect_t conn;
+-    struct nmx_uc *next;
+-};
+-static struct nmx_uc *nmx_ucs;
++static io_connect_t nmx_uc_conn[OPEN_MAX];
+ static pthread_mutex_t nmx_ucs_lock = PTHREAD_MUTEX_INITIALIZER;
+ 
+-static bool nmx_uc_ident(const struct stat *st, dev_t *dev, ino_t *ino)
+-{
+-    if (S_ISCHR(st->st_mode)) {
+-        *dev = st->st_rdev;
+-        *ino = 0;
+-        return true;
+-    }
+-    if (S_ISFIFO(st->st_mode) || S_ISREG(st->st_mode)) {
+-        *dev = st->st_dev;
+-        *ino = st->st_ino;
+-        return true;
+-    }
+-    return false;
+-}
+-
+ /* failures of the sandbox fallbacks, in the unified log (subsystem org.nullmoth.libdrm) */
+ static os_log_t nmx_log_handle;
+ 
+@@ -5477,67 +5449,44 @@ static io_connect_t nmx_uc_connect(void)
+     return conn;
+ }
+ 
+-/* the fd number now names another file (or gets a new client): its old client is stale */
+-static void nmx_uc_forget_locked(int fd)
++static io_connect_t nmx_uc_get(int fd)
+ {
+-    struct nmx_uc *u, **pp;
+-
+-    for (pp = &nmx_ucs; (u = *pp) != NULL; pp = &u->next) {
+-        if (u->fd != fd)
+-            continue;
+-        *pp = u->next;
+-        IOServiceClose(u->conn);
+-        free(u);
+-        return;
+-    }
++    return fd >= 0 && fd < OPEN_MAX ? __atomic_load_n(&nmx_uc_conn[fd], __ATOMIC_ACQUIRE) : 0;
+ }
+ 
+-static bool nmx_uc_add_locked(int fd, bool token, dev_t dev, ino_t ino, io_connect_t conn)
++/* binds fd to conn (0: unbinds it), closing the client a closed fd of the same number left behind */
++static void nmx_uc_set_locked(int fd, io_connect_t conn)
+ {
+-    struct nmx_uc *u = malloc(sizeof(*u));
++    io_connect_t old = __atomic_exchange_n(&nmx_uc_conn[fd], conn, __ATOMIC_ACQ_REL);
+ 
+-    if (!u)
+-        return false;
+-    u->fd = fd;
+-    u->token = token;
+-    u->dev = dev;
+-    u->ino = ino;
+-    u->conn = conn;
+-    u->next = nmx_ucs;
+-    nmx_ucs = u;
+-    return true;
++    if (old)
++        IOServiceClose(old);
++}
++
++static void nmx_uc_forget(int fd)
++{
++    if (fd < 0 || fd >= OPEN_MAX || !nmx_uc_get(fd))
++        return;
++    pthread_mutex_lock(&nmx_ucs_lock);
++    nmx_uc_set_locked(fd, 0);
++    pthread_mutex_unlock(&nmx_ucs_lock);
+ }
+ 
+-static io_connect_t nmx_uc_get(int fd, int create)
++/* the first EPERM on fd: a character device (the node, opened read-only) gets a client, once */
++static io_connect_t nmx_uc_bind(int fd)
+ {
+     struct stat st;
+-    struct nmx_uc *u;
+-    io_connect_t conn = 0;
+-    dev_t dev;
+-    ino_t ino;
++    io_connect_t conn;
+ 
+-    /*
+-     * The real fstat, not drm_darwin_fstat: the clone minor is what tells two opens apart (the DRM minor is the same
+-     * for every open of a node), and this runs on every ioctl, where F_GETPATH + sscanf cost more than the call.
+-     */
+-    if ((fstat)(fd, &st) != 0 || !nmx_uc_ident(&st, &dev, &ino))
++    /* the real fstat, not drm_darwin_fstat: only the file type matters here */
++    if (fd < 0 || fd >= OPEN_MAX || (fstat)(fd, &st) != 0 || !S_ISCHR(st.st_mode))
+         return 0;
+     pthread_mutex_lock(&nmx_ucs_lock);
+-    for (u = nmx_ucs; u != NULL; u = u->next) {
+-        if (u->fd != fd)
+-            continue;
+-        if (u->dev == dev && u->ino == ino)
+-            conn = u->conn;
+-        else
+-            nmx_uc_forget_locked(fd);
+-        break;
+-    }
+-    if (!conn && create && S_ISCHR(st.st_mode)) {
++    conn = nmx_uc_get(fd);
++    if (!conn) {
+         conn = nmx_uc_connect();
+-        if (conn && !nmx_uc_add_locked(fd, false, dev, ino, conn)) {
+-            IOServiceClose(conn);
+-            conn = 0;
+-        }
++        if (conn)
++            nmx_uc_set_locked(fd, conn);
+     }
+     pthread_mutex_unlock(&nmx_ucs_lock);
+     return conn;
+@@ -5564,12 +5513,12 @@ static int nmx_uc_call(io_connect_t conn, unsigned long request, void *arg)
+ 
+ drm_public int drmNmxIoctl(int fd, unsigned long request, void *arg)
+ {
+-    io_connect_t conn = nmx_uc_get(fd, 0);
++    io_connect_t conn = nmx_uc_get(fd);
+     if (!conn) {
+         int ret = ioctl(fd, request, arg);
+         if (ret == 0 || errno != EPERM)
+             return ret;
+-        conn = nmx_uc_get(fd, 1);
++        conn = nmx_uc_bind(fd);
+         if (!conn) {
+             errno = EPERM;
+             return -1;
+@@ -5581,77 +5530,58 @@ drm_public int drmNmxIoctl(int fd, unsigned long request, void *arg)
+ /* the node the IOKit client opens (IOAccelBigSurfXeDRMClient::start) */
+ #define NMX_UC_NODE DRM_DIR_NAME "/renderD128"
+ 
+-/* a fd that stands for nothing but its number: the read end of a pipe at EOF, else a read-only open of a file */
+-static int nmx_token_fd(int cloexec)
+-{
+-    int flags = O_RDONLY | (cloexec ? O_CLOEXEC : 0);
+-    Dl_info self;
+-    int ends[2], fd;
+-
+-    if (pipe(ends) == 0) {
+-        close(ends[1]);
+-        if (cloexec && fcntl(ends[0], F_SETFD, FD_CLOEXEC) < 0) {
+-            int err = errno;
+-
+-            close(ends[0]);
+-            errno = err;
+-            return -1;
+-        }
+-        return ends[0];
+-    }
+-    if (dladdr((const void *)nmx_token_fd, &self) && self.dli_fname && (fd = open(self.dli_fname, flags)) >= 0)
+-        return fd;
+-    return open("/dev/null", flags);
+-}
+-
++/* a fd that stands for nothing but its number and its client: the read end of a pipe at EOF */
+ static int nmx_token_open(int cloexec)
+ {
+     io_connect_t conn = nmx_uc_connect();
+-    struct stat st;
+-    int fd, err;
+-    dev_t dev;
+-    ino_t ino;
++    int ends[2], err;
+ 
+     if (!conn) {
+         errno = EACCES;
+         return -1;
+     }
+-    fd = nmx_token_fd(cloexec);
+-    if (fd < 0 || (fstat)(fd, &st) != 0 || !nmx_uc_ident(&st, &dev, &ino)) {
++    if (pipe(ends) != 0) {
+         err = errno;
+-        os_log_error(nmx_log(), "no token fd for the DRM client (fd %d, errno %d)", fd, err);
+-        if (fd >= 0)
+-            close(fd);
++        os_log_error(nmx_log(), "no token fd for the DRM client: pipe errno %d", err);
+         IOServiceClose(conn);
+-        errno = err ? err : EIO;
++        errno = err;
+         return -1;
+     }
+-    pthread_mutex_lock(&nmx_ucs_lock);
+-    nmx_uc_forget_locked(fd);
+-    if (!nmx_uc_add_locked(fd, true, dev, ino, conn)) {
+-        pthread_mutex_unlock(&nmx_ucs_lock);
+-        close(fd);
++    close(ends[1]);
++    if ((cloexec && fcntl(ends[0], F_SETFD, FD_CLOEXEC) < 0) || ends[0] >= OPEN_MAX) {
++        err = ends[0] >= OPEN_MAX ? EMFILE : errno;
++        close(ends[0]);
+         IOServiceClose(conn);
+-        errno = ENOMEM;
++        errno = err;
+         return -1;
+     }
++    pthread_mutex_lock(&nmx_ucs_lock);
++    nmx_uc_set_locked(ends[0], conn);
+     pthread_mutex_unlock(&nmx_ucs_lock);
+-    return fd;
++    return ends[0];
+ }
+ 
+ drm_public int drmNmxOpen(const char *path, int flags)
+ {
+     int fd = open(path, flags);
+ 
+-    if (fd >= 0 || (errno != EPERM && errno != EACCES))
+-        return fd;
+-    if ((flags & O_ACCMODE) != O_RDONLY && (fd = open(path, (flags & ~O_ACCMODE) | O_RDONLY)) >= 0)
++    if (fd < 0 && (errno == EPERM || errno == EACCES) && (flags & O_ACCMODE) != O_RDONLY)
++        fd = open(path, (flags & ~O_ACCMODE) | O_RDONLY);
++    if (fd >= 0) {
++        nmx_uc_forget(fd);
+         return fd;
++    }
+     if ((errno != EPERM && errno != EACCES) || strcmp(path, NMX_UC_NODE) != 0)
+         return -1;
+     return nmx_token_open(flags & O_CLOEXEC);
+ }
+ 
++drm_public int drmNmxClose(int fd)
++{
++    nmx_uc_forget(fd);
++    return close(fd);
++}
++
+ static int drm_darwin_uc_device(io_connect_t conn, drmDevicePtr *device)
+ {
+     char node[PATH_MAX] = NMX_UC_NODE;
+@@ -5703,22 +5633,14 @@ static int drm_darwin_sandbox_devices(uint32_t flags, drmDevicePtr devices[], in
+     return devices != NULL ? 0 : 1;
+ }
+ 
++/* a token (a pipe drmNmxOpen bound to a client) describes the render node through its client */
+ static int drm_darwin_token_device(int fd, uint32_t flags, drmDevicePtr *device)
+ {
+-    io_connect_t conn = nmx_uc_get(fd, 0);
+-    struct nmx_uc *u;
+-    bool token = false;
++    io_connect_t conn = nmx_uc_get(fd);
+ 
+     (void)flags;
+     if (!conn)
+-        return -ENOENT;
+-    pthread_mutex_lock(&nmx_ucs_lock);
+-    for (u = nmx_ucs; u != NULL; u = u->next)
+-        if (u->fd == fd && u->conn == conn)
+-            token = u->token;
+-    pthread_mutex_unlock(&nmx_ucs_lock);
+-    if (!token)
+-        return -ENOENT;
++        return -EINVAL;
+     return drm_darwin_uc_device(conn, device);
+ }
+ 
+diff --git a/xf86drm.h b/xf86drm.h
+index 1c3d44a..82b4938 100644
+--- a/xf86drm.h
++++ b/xf86drm.h
+@@ -116,8 +116,10 @@ extern int drmIoctl(int fd, unsigned long request, void *arg);
+  * client */
+ extern int drmNmxIoctl(int fd, unsigned long request, void *arg);
+ /* open(2) of a NullMoth DRM node that falls back to read-only, then (for the render node, where a sandbox denies the
+- * node) to a fd standing for an IOKit client of it, for drmNmxIoctl, drmGetDevice2 and close(2) */
++ * node) to a fd standing for an IOKit client of it, for drmNmxIoctl, drmGetDevice2 and drmNmxClose */
+ extern int drmNmxOpen(const char *path, int flags);
++/* close(2) of a fd from drmNmxOpen (or any fd drmNmxIoctl used), closing the IOKit client bound to it */
++extern int drmNmxClose(int fd);
+ #endif
+ extern void *drmGetHashTable(void);
+ extern drmHashEntry *drmGetEntry(int fd);

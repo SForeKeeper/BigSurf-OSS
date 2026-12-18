@@ -1,0 +1,2 @@
+{"run": "R-map", "boots": 0, "lease": "RELEASED", "timing": {"max_boots": 2, "first_action_utc": "2026-11-17T05:39:38Z"},
+ "end_utc": "2026-11-17T05:44:59Z", "cases": {"116": "NOT_RUN", "711": {"status": "PASS", "evidence_dir": "b1/711"}}}

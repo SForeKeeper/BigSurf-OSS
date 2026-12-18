@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleIdentifier</key>
+    <string>org.bigsurf.switch2</string>
+    <key>CFBundleName</key>
+    <string>BigSurf Switch 2</string>
+    <key>NSBluetoothAlwaysUsageDescription</key>
+    <string>BigSurf uses Bluetooth to receive input from the Switch 2 Pro Controller.</string>
+</dict>
+</plist>

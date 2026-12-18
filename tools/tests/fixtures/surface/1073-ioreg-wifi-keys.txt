@@ -1,0 +1,5 @@
+  |   "RecoveryState" = "failed"
+  |     "Stage" = "boot-dma-allocation-failed"
+  |     "FirmwareRunning" = No
+  |     "FirmwareAlive" = Yes
+  |     "DmaRxBuffersAddress" = 17372807168

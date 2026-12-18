@@ -1,0 +1,35 @@
+[
+  {
+    "name": "kms-nub",
+    "sources": [
+      "glue/xnu/uapi/BigSurfXeDrmNub.cpp",
+      "glue/xnu/uapi/bsxe_kms_nub.cpp",
+      "tests/kms/KmsNubTests.cpp"
+    ],
+    "flags": [
+      "-Ikexts/BigSurfXe/tests/kms/nub-stubs",
+      "-Ikexts/BigSurfXe/tests/uapi/nub-stubs",
+      "-Ikexts/BigSurfXe/glue/xnu/uapi/kms",
+      "-Ikexts/BigSurfXe/glue/core",
+      "-Ikexts/BigSurfXe/glue/include",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "kms-multipipe",
+    "sources": [
+      "tests/kms/MultiPipeSuite.cpp"
+    ],
+    "flags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

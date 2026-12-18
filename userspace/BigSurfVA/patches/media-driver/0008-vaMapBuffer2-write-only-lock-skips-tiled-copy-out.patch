@@ -1,0 +1,123 @@
+From: BigSurf <bigsurf@local>
+Subject: [PATCH] vaMapBuffer2: a write-only lock skips copying a tiled surface out (#780)
+
+iHD fills no vaMapBuffer2 vtable slot, so libva calls vaMapBuffer and every
+map of a derived image locks read-write: LockSurfaceInternal's hardware
+swizzle path copies the tiled surface into the linear shadow before the CPU
+writes, then copies the shadow back on unlock. FFmpeg's upload
+(av_hwframe_transfer_data) maps the image with VA_MAPBUFFER_FLAG_WRITE alone
+and overwrites it. Fill vaMapBuffer2 in both vtables, translate its flags to
+MOS lock flags (DEFAULT stays read-write), and skip the copy-out for a
+write-only lock, whose old contents are then undefined (Mesa's PIPE_MAP_WRITE
+without PIPE_MAP_READ). The copy-back and mos_bo_map's write wait on the
+shadow's GPU readers stay.
+
+diff --git a/media_driver/linux/common/ddi/media_libva_interface.cpp b/media_driver/linux/common/ddi/media_libva_interface.cpp
+index 356db23..97c506a 100644
+--- a/media_driver/linux/common/ddi/media_libva_interface.cpp
++++ b/media_driver/linux/common/ddi/media_libva_interface.cpp
+@@ -76,6 +76,9 @@ VAStatus MediaLibvaInterface::LoadFunction(VADriverContextP ctx)
+     pVTable->vaCreateBuffer                  = MediaLibvaInterfaceNext::CreateBuffer;
+     pVTable->vaBufferSetNumElements          = MediaLibvaInterfaceNext::BufferSetNumElements;
+     pVTable->vaMapBuffer                     = MapBuffer;
++#if VA_CHECK_VERSION(1, 21, 0)
++    pVTable->vaMapBuffer2                    = MediaLibvaInterfaceNext::MapBuffer2;
++#endif
+     pVTable->vaUnmapBuffer                   = UnmapBuffer;
+     pVTable->vaDestroyBuffer                 = DestroyBuffer;
+     pVTable->vaBeginPicture                  = MediaLibvaInterfaceNext::BeginPicture;
+diff --git a/media_softlet/linux/common/ddi/media_libva_interface_next.cpp b/media_softlet/linux/common/ddi/media_libva_interface_next.cpp
+index 77de622..5392498 100644
+--- a/media_softlet/linux/common/ddi/media_libva_interface_next.cpp
++++ b/media_softlet/linux/common/ddi/media_libva_interface_next.cpp
+@@ -1019,6 +1019,9 @@ VAStatus MediaLibvaInterfaceNext::LoadFunction(VADriverContextP ctx)
+     pVTable->vaCreateBuffer                  = CreateBuffer;
+     pVTable->vaBufferSetNumElements          = BufferSetNumElements;
+     pVTable->vaMapBuffer                     = MapBuffer;
++#if VA_CHECK_VERSION(1, 21, 0)
++    pVTable->vaMapBuffer2                    = MapBuffer2;
++#endif
+     pVTable->vaUnmapBuffer                   = UnmapBuffer;
+     pVTable->vaDestroyBuffer                 = DestroyBuffer;
+     pVTable->vaBeginPicture                  = BeginPicture;
+@@ -5209,6 +5212,34 @@ VAStatus MediaLibvaInterfaceNext::MapBuffer(
+     return MapBufferInternal(ctx, buf_id, pbuf, MOS_LOCKFLAG_READONLY | MOS_LOCKFLAG_WRITEONLY);
+ }
+ 
++#if VA_CHECK_VERSION(1, 21, 0)
++// #780: libva calls vaMapBuffer, which drops the caller's access, when a driver has no vaMapBuffer2.
++// FFmpeg maps an upload write-only, so a tiled surface's lock can skip copying its old contents out.
++uint32_t MediaLibvaInterfaceNext::MapBuffer2LockFlags(uint32_t flags)
++{
++    uint32_t lockFlags = 0;
++    if (flags & VA_MAPBUFFER_FLAG_READ)
++    {
++        lockFlags |= MOS_LOCKFLAG_READONLY;
++    }
++    if (flags & VA_MAPBUFFER_FLAG_WRITE)
++    {
++        lockFlags |= MOS_LOCKFLAG_WRITEONLY;
++    }
++    return lockFlags ? lockFlags : (MOS_LOCKFLAG_READONLY | MOS_LOCKFLAG_WRITEONLY);
++}
++
++VAStatus MediaLibvaInterfaceNext::MapBuffer2(
++    VADriverContextP    ctx,
++    VABufferID          buf_id,
++    void                **pbuf,
++    uint32_t            flags)
++{
++    DDI_FUNC_ENTER;
++    return MapBufferInternal(ctx, buf_id, pbuf, MapBuffer2LockFlags(flags));
++}
++#endif
++
+ VAStatus MediaLibvaInterfaceNext::MapBufferInternal(
+     VADriverContextP ctx,
+     VABufferID       bufId,
+diff --git a/media_softlet/linux/common/ddi/media_libva_interface_next.h b/media_softlet/linux/common/ddi/media_libva_interface_next.h
+index 85596e3..c5b7656 100644
+--- a/media_softlet/linux/common/ddi/media_libva_interface_next.h
++++ b/media_softlet/linux/common/ddi/media_libva_interface_next.h
+@@ -2147,6 +2147,22 @@ public:
+         VABufferID        buf_id,
+         void              **pbuf);
+ 
++#if VA_CHECK_VERSION(1, 21, 0)
++    //!
++    //! \brief  vaMapBuffer2: map with the caller's access (VA_MAPBUFFER_FLAG_*)
++    //!
++    static VAStatus MapBuffer2(
++        VADriverContextP  ctx,
++        VABufferID        buf_id,
++        void              **pbuf,
++        uint32_t          flags);
++
++    //!
++    //! \brief  VA_MAPBUFFER_FLAG_* to MOS_LOCKFLAG_*; DEFAULT (0) is read and write
++    //!
++    static uint32_t MapBuffer2LockFlags(uint32_t flags);
++#endif
++
+     //!
+     //! \brief  Map data store of the buffer into the client's address space
+     //!         vaCreateBuffer() needs to be called with "data" set to nullptr before calling vaMapBuffer()
+diff --git a/media_softlet/linux/common/ddi/media_libva_util_next.cpp b/media_softlet/linux/common/ddi/media_libva_util_next.cpp
+index a77fa41..d1a749f 100644
+--- a/media_softlet/linux/common/ddi/media_libva_util_next.cpp
++++ b/media_softlet/linux/common/ddi/media_libva_util_next.cpp
+@@ -1459,7 +1459,13 @@ void* MediaLibvaUtilNext::LockSurfaceInternal(DDI_MEDIA_SURFACE  *surface, uint3
+             }
+         }
+ 
+-        vaStatus = SwizzleSurfaceByHW(surface);
++        // #780: a write-only lock (vaMapBuffer2 with VA_MAPBUFFER_FLAG_WRITE alone) gets a mapping whose
++        // old contents are undefined, as in Mesa's PIPE_MAP_WRITE without READ: skip the copy out of the
++        // tiled surface. mos_bo_map below still waits for the shadow's previous copy-back.
++        if ((flag & (MOS_LOCKFLAG_READONLY | MOS_LOCKFLAG_WRITEONLY)) != MOS_LOCKFLAG_WRITEONLY)
++        {
++            vaStatus = SwizzleSurfaceByHW(surface);
++        }
+         if (vaStatus == VA_STATUS_SUCCESS)
+         {
+             err = mos_bo_map(surface->pShadowBuffer->bo, flag & MOS_LOCKFLAG_WRITEONLY);

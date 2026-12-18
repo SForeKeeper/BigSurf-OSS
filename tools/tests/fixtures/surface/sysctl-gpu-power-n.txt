@@ -1,0 +1,3 @@
+level=0 reason=default power-guard=0 boost=0 boosted=0 boosts=0 boost-ms=0 boost-fail=0 hold=1
+gt=0 media=0 slpc=0 state=0 ready=0 fallback=0 min=0 max=0 act=1850 c=c0 rpn=100 rpe=0 rp0=1850 rpe-live=800 rc6=34301589 limits=0x0
+gt=1 media=1 slpc=0 state=0 ready=0 fallback=0 min=0 max=0 act=1200 c=c0 rpn=100 rpe=0 rp0=1200 rpe-live=400 mc6=33434688 limits=0x18000000

@@ -1,0 +1,50 @@
+{
+  "schema": 1,
+  "target": "macOS 26.7.1 25G241 RELEASE_X86_64",
+  "sdk": {
+    "commit": "3f750085caa17ec3a7880f11c11bf4f48cd6a164",
+    "archive_sha256": "93cfb6658f94b8e71fe2b11cd56d82d94132b9d883d8d8cf7546edde9035402c",
+    "headers": {}
+  },
+  "kdk_files": {
+    "System/Library/Kernels/kernel": "7004ebc1020a5c7e3f075c631507f31fdc0ce3fe02e9f01f42dce1d178770a08",
+    "System/Library/Kernels/kernel.dSYM/Contents/Resources/DWARF/kernel": "96834fea073de852a8c305b2801b9bf40291776d30ac5aa9ac58eb6f1fede819",
+    "System/Library/Extensions/IOPCIFamily.kext/Contents/MacOS/IOPCIFamily": "44c110353037ce88bfd14181c4d52c5a2c0ccd5679b8e941822dd9a825ccef04",
+    "System/Library/Extensions/IOPCIFamily.kext.dSYM/Contents/Resources/DWARF/IOPCIFamily": "19cd7497c6a3c45bfd923cc319374c53be9952112db73f2f2f8c794150576b83",
+    "System/Library/Extensions/IOGraphicsFamily.kext/IOGraphicsFamily": "edef4d143b6d735fed02353d9831470652e9232cea42d3f117f6ab63c09459b7",
+    "System/Library/Extensions/IOGraphicsFamily.kext.dSYM/Contents/Resources/DWARF/IOGraphicsFamily": "e652b572cd996c2ebab14b397f9dfa5296a26f515079ebb00c7475bfd9a5df4e",
+    "System/Library/Extensions/System.kext/PlugIns/BSDKernel.kext/BSDKernel": "2b95342fc54561c78f369f992d8d01e93ea5d4657ea187582620da150bdc4db0",
+    "System/Library/Extensions/System.kext/PlugIns/IOKit.kext/IOKit": "b4dbd10973c89ddbf0b36cfa493b8feb82b676f739ec285da30561b0acdf0bb4",
+    "System/Library/Extensions/System.kext/PlugIns/Libkern.kext/Libkern": "b1a9fa927c03fa3629e422b9b8eabe76d8c94d64948ad9197df95cf4b2059017",
+    "System/Library/Extensions/System.kext/PlugIns/Mach.kext/Mach": "23f64c60a10ec4b471f14297a0c63c3e875cf612d097f7caa8d568d5efa0ce6b",
+    "System/Library/Extensions/System.kext/PlugIns/Unsupported.kext/Unsupported": "4e0638678a0920d99b1cde3aed8a511f2d4938305f09c73bfab372acacec315b",
+    "System/Library/Extensions/System.kext/PlugIns/Private.kext/Private": "de181cda0dfe56284e0d6c40663f7df717cea5337373bad52c5f2800c9c41b56",
+    "System/Library/Extensions/System.kext/PlugIns/Kasan.kext/Kasan": "0468e4fedfd1aff186e8d910578cf00b1f20a9d7a79eca370b8a7b9fc128a1c9",
+    "System/Library/Extensions/System.kext/PlugIns/Kcov.kext/Kcov": "6c87b6a495f1f6b8313ced77154575f3bf1f48032a6b63ea60bd49674671a52a",
+    "System/Library/Extensions/System.kext/PlugIns/MACFramework.kext/MACFramework": "ed9855ed1a0351be58e6c5bb10dad0cb917600cdd041f2bb6fd288f716432f78"
+  },
+  "libraries": {
+    "com.apple.iokit.IOPCIFamily": "System/Library/Extensions/IOPCIFamily.kext/Contents/MacOS/IOPCIFamily",
+    "com.apple.kpi.bsd": "System/Library/Extensions/System.kext/PlugIns/BSDKernel.kext/BSDKernel",
+    "com.apple.kpi.iokit": "System/Library/Extensions/System.kext/PlugIns/IOKit.kext/IOKit",
+    "com.apple.kpi.libkern": "System/Library/Extensions/System.kext/PlugIns/Libkern.kext/Libkern",
+    "com.apple.kpi.mach": "System/Library/Extensions/System.kext/PlugIns/Mach.kext/Mach",
+    "com.apple.kpi.unsupported": "System/Library/Extensions/System.kext/PlugIns/Unsupported.kext/Unsupported"
+  },
+  "uapi_libraries": {
+    "com.apple.iokit.IOGraphicsFamily": "System/Library/Extensions/IOGraphicsFamily.kext/IOGraphicsFamily"
+  },
+  "uapi_libraries_notes": "Families outside the Boot KC (tools/audit-xe.py NOT_IN_BOOT_KC). BigSurfXe declares none of them and T-BOOTKC fails a candidate that imports any of their exports: PLAN-ADDENDA A-HW1-1 (2026-11-05) moved BigSurfXeAccel from IOAccelerator to IOService after OpenCore's vtable patching of the IOAccelerator subclass failed against the IOGraphicsFamily kernel stub (boot b12). Kept apart from `libraries` because tools/preflight-xe.py pins that map to the six D3 libraries.",
+  "linux_commit": "38fec10eb60d687e30c8c6b5420d86e8149f7557",
+  "shadow_sets": {
+    "BSDKernel": "System/Library/Extensions/System.kext/PlugIns/BSDKernel.kext/BSDKernel",
+    "IOKit": "System/Library/Extensions/System.kext/PlugIns/IOKit.kext/IOKit",
+    "Kasan": "System/Library/Extensions/System.kext/PlugIns/Kasan.kext/Kasan",
+    "Kcov": "System/Library/Extensions/System.kext/PlugIns/Kcov.kext/Kcov",
+    "Libkern": "System/Library/Extensions/System.kext/PlugIns/Libkern.kext/Libkern",
+    "MACFramework": "System/Library/Extensions/System.kext/PlugIns/MACFramework.kext/MACFramework",
+    "Mach": "System/Library/Extensions/System.kext/PlugIns/Mach.kext/Mach",
+    "Private": "System/Library/Extensions/System.kext/PlugIns/Private.kext/Private",
+    "Unsupported": "System/Library/Extensions/System.kext/PlugIns/Unsupported.kext/Unsupported"
+  }
+}

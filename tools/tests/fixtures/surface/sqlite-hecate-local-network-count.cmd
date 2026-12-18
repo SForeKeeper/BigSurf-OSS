@@ -1,0 +1,1 @@
+/usr/bin/sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "SELECT count(*) FROM access WHERE service='kTCCServiceLocalNetwork' AND client='/opt/bigsurf-hecate/bin/sunshine-0.0.0.946d72be' AND client_type=1;"	# Surface macOS 26, read-only root capture 2026-11-25

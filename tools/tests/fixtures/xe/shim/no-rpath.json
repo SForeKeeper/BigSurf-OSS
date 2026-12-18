@@ -1,0 +1,9 @@
+{
+ "exit_code": 1,
+ "probe": {
+  "arch": "x86_64",
+  "dlopen_error": "dlopen(<userland>/stage/lib/libvulkan_intel.dylib, 0x0006): Library not loaded: @rpath/libdrm.2.dylib\n  Referenced from: <uuid> <userland>/stage/lib/libvulkan_intel.dylib\n  Reason: no LC_RPATH's found",
+  "ok": false,
+  "schema": "bsxe-vkprobe/1"
+ }
+}

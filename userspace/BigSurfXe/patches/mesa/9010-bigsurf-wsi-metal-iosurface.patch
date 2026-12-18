@@ -1,0 +1,644 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Tue, 24 Nov 2026 12:00:00 +0800
+Subject: [PATCH] wsi/metal, anv: present a DRM driver's images through the
+ drawable's IOSurface
+
+Issue #1037. The Metal WSI presents for a software driver (a Metal blit
+of its CPU image) and for a Metal-backed driver (the wsi_device::metal
+hooks bind the drawable's MTLTexture). ANV on Darwin is neither. A
+hardware driver that leaves bind_drawable_to_vkimage unset now follows
+the hardware path with the drawable's IOSurface in place of its
+MTLTexture: the surface's pages are imported with
+VK_EXT_external_memory_host under a linear image of the surface's row
+pitch, the frame is copied into it by the present submission, and the
+drawable is presented after that submission's fence, because the window
+server reads the pages without a fence of the device.
+
+ANV advertises VK_EXT_metal_surface when the macos platform is built.
+
+The WSI library names CoreGraphics, IOSurface and CoreFoundation beside
+QuartzCore and Metal. Upstream leaves the CGColorSpace symbols of
+wsi_common_metal_layer.m to dynamic lookup in the flat namespace.
+
+Generated-by: LLM
+---
+diff --git a/src/intel/vulkan/anv_api_version.h b/src/intel/vulkan/anv_api_version.h
+index 3a5313e..dcf70e4 100644
+--- a/src/intel/vulkan/anv_api_version.h
++++ b/src/intel/vulkan/anv_api_version.h
+@@ -7,7 +7,8 @@
+ #if defined(VK_USE_PLATFORM_WAYLAND_KHR) ||     \
+     defined(VK_USE_PLATFORM_XCB_KHR) || \
+     defined(VK_USE_PLATFORM_XLIB_KHR) || \
+-    defined(VK_USE_PLATFORM_DISPLAY_KHR)
++    defined(VK_USE_PLATFORM_DISPLAY_KHR) || \
++    defined(VK_USE_PLATFORM_METAL_EXT)
+ #define ANV_USE_WSI_PLATFORM
+ #endif
+ 
+diff --git a/src/intel/vulkan/anv_instance.c b/src/intel/vulkan/anv_instance.c
+index c623279..85d0ed4 100644
+--- a/src/intel/vulkan/anv_instance.c
++++ b/src/intel/vulkan/anv_instance.c
+@@ -76,6 +76,13 @@ static const struct vk_instance_extension_table instance_extensions = {
+ #ifndef VK_USE_PLATFORM_WIN32_KHR
+    .EXT_headless_surface                     = true,
+ #endif
++#ifdef VK_USE_PLATFORM_METAL_EXT
++   /* BigSurf: upstream ANV has no macOS surface. The common Metal WSI
++    * presents ANV's images through the drawable's IOSurface
++    * (wsi_common_metal.c, "IOSurface presentation").
++    */
++   .EXT_metal_surface                        = true,
++#endif
+ };
+ 
+ VkResult anv_EnumerateInstanceExtensionProperties(
+diff --git a/src/vulkan/meson.build b/src/vulkan/meson.build
+index a24d9d3..8789adb 100644
+--- a/src/vulkan/meson.build
++++ b/src/vulkan/meson.build
+@@ -73,7 +73,7 @@ if with_platform_macos
+   vulkan_wsi_list += '-DVK_USE_PLATFORM_METAL_EXT'
+   vulkan_wsi_deps += dependency(
+     'appleframeworks',
+-    modules : ['QuartzCore', 'Metal']
++    modules : ['QuartzCore', 'Metal', 'CoreGraphics', 'IOSurface', 'CoreFoundation']
+   )
+ endif
+ 
+diff --git a/src/vulkan/wsi/wsi_common_metal.c b/src/vulkan/wsi/wsi_common_metal.c
+index 54542c6..c76e54a 100644
+--- a/src/vulkan/wsi/wsi_common_metal.c
++++ b/src/vulkan/wsi/wsi_common_metal.c
+@@ -4,11 +4,13 @@
+  * SPDX-License-Identifier: MIT
+  */
+ 
++#include "vk_enum_to_str.h"
+ #include "vk_instance.h"
+ #include "vk_physical_device.h"
+ #include "vk_util.h"
+ 
+ #include "util/cnd_monotonic.h"
++#include "util/log.h"
+ #include "util/timespec.h"
+ #include "util/u_vector.h"
+ 
+@@ -18,6 +20,8 @@
+ 
+ #include "vulkan/vulkan_core.h"
+ 
++#include "drm-uapi/drm_fourcc.h"
++
+ #include <assert.h>
+ 
+ struct wsi_metal {
+@@ -334,9 +338,61 @@ wsi_metal_surface_get_present_rectangles(VkIcdSurfaceBase *surface,
+    return vk_outarray_status(&out);
+ }
+ 
++/* BigSurf: IOSurface presentation, for a hardware driver that is not a Metal
++ * driver (ANV on a DRM device).
++ *
++ * Upstream has two presenters. A software driver's CPU image is copied into
++ * the drawable by a Metal blit, and a Metal-backed driver (KosmicKrisp) binds
++ * the drawable's MTLTexture to a VkImage through the wsi_device::metal hooks.
++ * ANV has neither a CPU image nor MTLTextures, so it follows the hardware
++ * path with two substitutions:
++ *
++ *  - The drawable becomes a VkImage by importing the pages of its texture's
++ *    IOSurface (VK_EXT_external_memory_host) under a linear image with the
++ *    surface's row pitch, where upstream calls bind_drawable_to_vkimage.
++ *  - The copy into that image is ordered before the present by waiting for
++ *    the fence of the submission that carries it, where upstream calls
++ *    encode_drawable_present. The window server reads the surface's pages
++ *    and has no fence of this device to wait on.
++ *
++ * A driver selects it by leaving wsi_device::metal.bind_drawable_to_vkimage
++ * unset on a non-software device.
++ */
++static bool
++wsi_metal_presents_iosurface(const struct wsi_device *wsi)
++{
++   return !wsi->sw && wsi->metal.bind_drawable_to_vkimage == NULL;
++}
++
++/* BigSurf: one imported drawable surface of a swapchain. A layer hands out
++ * the same few surfaces again and again, so an import is kept until the
++ * swapchain is destroyed or its slot is needed. Read and written only by
++ * acquire, present, release and destroy, which the application serializes
++ * per swapchain.
++ */
++struct wsi_metal_surface_target {
++   void *surface;          /* retained IOSurfaceRef; NULL marks a free slot */
++   uint32_t surface_id;    /* IOSurfaceGetID(surface), the lookup key */
++   VkImage image;          /* linear, bound to memory */
++   VkDeviceMemory memory;  /* the surface's pages as a host-pointer import */
++   uint64_t last_acquire;  /* wsi_metal_swapchain::acquire_count at last use */
++};
++
++/* A layer has 3 drawables (wsi_metal_surface_get_capabilities). The spare
++ * slots hold the surfaces of a layer that replaces its drawables while the
++ * swapchain lives; beyond that the least recently acquired idle one goes.
++ */
++#define WSI_METAL_SURFACE_TARGETS 8
++
+ struct wsi_metal_image {
+    struct wsi_image base;
+    CAMetalDrawable *drawable;
++
++   /* BigSurf: the import base.blit.image belongs to, from acquire until the
++    * image is presented or released; NULL otherwise and outside IOSurface
++    * presentation.
++    */
++   struct wsi_metal_surface_target *target;
+ };
+ 
+ struct wsi_metal_present_info {
+@@ -366,6 +422,10 @@ struct wsi_metal_swapchain {
+    /* VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR */
+    bool opaque_composition;
+ 
++   /* BigSurf: IOSurface presentation only. */
++   struct wsi_metal_surface_target targets[WSI_METAL_SURFACE_TARGETS];
++   uint64_t acquire_count;
++
+    struct wsi_metal_image images[0];
+ };
+ VK_DEFINE_NONDISP_HANDLE_CASTS(wsi_metal_swapchain, base.base, VkSwapchainKHR,
+@@ -556,12 +616,30 @@ wsi_cmd_blit_image_to_image(const struct wsi_swapchain *chain,
+          .filter = VK_FILTER_NEAREST,
+       };
+ 
+-      /* The reason we perform a blit instead of a copy is because we dropped
+-       * the alpha when setting up the Metal layer so we need to work around
+-       * that. This is due to a Metal bug.
+-       */
+-      wsi->metal.cmd_blit_image(image->blit.cmd_buffers[i], &blit_info,
+-                                metal_chain->opaque_composition);
++      if (wsi_metal_presents_iosurface(wsi)) {
++         /* BigSurf: a copy. The layer keeps the swapchain's opacity
++          * (wsi_metal_surface_create_swapchain), so there is no alpha to
++          * repair, and the imported image has the swapchain's format.
++          */
++         const VkImageCopy image_copy = {
++            .srcSubresource = subresource,
++            .dstSubresource = subresource,
++            .extent = info->create.extent,
++         };
++         wsi->CmdCopyImage(image->blit.cmd_buffers[i],
++                           image->image,
++                           VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
++                           image->blit.image,
++                           VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
++                           1, &image_copy);
++      } else {
++         /* The reason we perform a blit instead of a copy is because we
++          * dropped the alpha when setting up the Metal layer so we need to
++          * work around that. This is due to a Metal bug.
++          */
++         wsi->metal.cmd_blit_image(image->blit.cmd_buffers[i], &blit_info,
++                                   metal_chain->opaque_composition);
++      }
+ 
+       img_mem_barriers[0].srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+       img_mem_barriers[0].dstAccessMask = 0;
+@@ -581,12 +659,194 @@ wsi_cmd_blit_image_to_image(const struct wsi_swapchain *chain,
+ 
+       result = wsi->EndCommandBuffer(image->blit.cmd_buffers[i]);
+ 
+-      wsi->metal.encode_drawable_present(image->blit.cmd_buffers[i], metal_image->drawable);
++      /* BigSurf: IOSurface presentation presents from
++       * wsi_metal_swapchain_queue_present, after the copy's fence.
++       */
++      if (!wsi_metal_presents_iosurface(wsi))
++         wsi->metal.encode_drawable_present(image->blit.cmd_buffers[i], metal_image->drawable);
+    }
+ 
+    return result;
+ }
+ 
++static void
++wsi_metal_destroy_surface_target(const struct wsi_metal_swapchain *chain,
++                                 struct wsi_metal_surface_target *target)
++{
++   const struct wsi_device *wsi = chain->base.wsi;
++
++   wsi->DestroyImage(chain->base.device, target->image, &chain->base.alloc);
++   wsi->FreeMemory(chain->base.device, target->memory, &chain->base.alloc);
++   if (target->surface)
++      wsi_metal_surface_release(target->surface);
++   *target = (struct wsi_metal_surface_target) { 0 };
++}
++
++/* BigSurf: IOSurface presentation, acquire step. Makes image->base.blit.image
++ * the VkImage over the IOSurface of image->drawable, importing the surface on
++ * its first appearance in this swapchain.
++ *
++ * VK_ERROR_OUT_OF_DATE_KHR: the layer's drawableSize is no longer the
++ * swapchain's extent. VK_ERROR_SURFACE_LOST_KHR, with one log line naming
++ * the cause: the surface cannot be bound (no IOSurface, no CPU mapping, or
++ * the driver refused the image or the import).
++ */
++static VkResult
++wsi_metal_bind_drawable_surface(struct wsi_metal_swapchain *chain,
++                                struct wsi_metal_image *image)
++{
++   const struct wsi_device *wsi = chain->base.wsi;
++   struct wsi_metal_drawable_surface surface;
++
++   if (!wsi_metal_drawable_get_surface(image->drawable, &surface)) {
++      mesa_loge("wsi/metal: the drawable's texture has no IOSurface");
++      return VK_ERROR_SURFACE_LOST_KHR;
++   }
++
++   if (surface.width != chain->extent.width ||
++       surface.height != chain->extent.height)
++      return VK_ERROR_OUT_OF_DATE_KHR;
++
++   struct wsi_metal_surface_target *target = NULL;
++   for (uint32_t t = 0; t < WSI_METAL_SURFACE_TARGETS; t++) {
++      if (chain->targets[t].surface != NULL &&
++          chain->targets[t].surface_id == surface.surface_id) {
++         target = &chain->targets[t];
++         break;
++      }
++   }
++
++   if (target == NULL) {
++      /* A free slot, else the least recently acquired import that no
++       * acquired image holds. Such an import is idle on the GPU: the copy
++       * that last wrote it was waited for in
++       * wsi_metal_swapchain_queue_present.
++       */
++      for (uint32_t t = 0; t < WSI_METAL_SURFACE_TARGETS; t++) {
++         struct wsi_metal_surface_target *candidate = &chain->targets[t];
++         bool held = false;
++         for (uint32_t i = 0; i < chain->base.image_count; i++)
++            held |= chain->images[i].target == candidate;
++         if (held)
++            continue;
++         if (candidate->surface == NULL) {
++            target = candidate;
++            break;
++         }
++         if (target == NULL || candidate->last_acquire < target->last_acquire)
++            target = candidate;
++      }
++      if (target == NULL) {
++         mesa_loge("wsi/metal: all %u surface imports are held by acquired "
++                   "images", WSI_METAL_SURFACE_TARGETS);
++         return VK_ERROR_SURFACE_LOST_KHR;
++      }
++      wsi_metal_destroy_surface_target(chain, target);
++
++      /* A NULL host pointer would not fail the import: the driver would
++       * allocate memory of its own and the frames would never reach the
++       * surface.
++       */
++      if (surface.base == NULL) {
++         mesa_loge("wsi/metal: IOSurface %u has no CPU mapping",
++                   surface.surface_id);
++         return VK_ERROR_SURFACE_LOST_KHR;
++      }
++
++      const VkSubresourceLayout plane_layout = {
++         .offset = 0,
++         .rowPitch = surface.row_pitch,
++      };
++      const VkImageDrmFormatModifierExplicitCreateInfoEXT modifier_info = {
++         .sType = VK_STRUCTURE_TYPE_IMAGE_DRM_FORMAT_MODIFIER_EXPLICIT_CREATE_INFO_EXT,
++         .drmFormatModifier = DRM_FORMAT_MOD_LINEAR,
++         .drmFormatModifierPlaneCount = 1,
++         .pPlaneLayouts = &plane_layout,
++      };
++      const VkExternalMemoryImageCreateInfo external_info = {
++         .sType = VK_STRUCTURE_TYPE_EXTERNAL_MEMORY_IMAGE_CREATE_INFO,
++         .pNext = &modifier_info,
++         .handleTypes = VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT,
++      };
++      /* An explicit linear layout is the one tiling whose row pitch the
++       * caller chooses. COLOR_ATTACHMENT as upstream's blit image has it:
++       * a driver may copy by rendering.
++       */
++      const VkImageCreateInfo image_info = {
++         .sType = VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO,
++         .pNext = &external_info,
++         .imageType = VK_IMAGE_TYPE_2D,
++         .format = chain->vk_format,
++         .extent = { chain->extent.width, chain->extent.height, 1 },
++         .mipLevels = 1,
++         .arrayLayers = 1,
++         .samples = VK_SAMPLE_COUNT_1_BIT,
++         .tiling = VK_IMAGE_TILING_DRM_FORMAT_MODIFIER_EXT,
++         .usage = VK_IMAGE_USAGE_TRANSFER_DST_BIT |
++                  VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,
++         .sharingMode = VK_SHARING_MODE_EXCLUSIVE,
++         .initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
++      };
++      VkResult result = wsi->CreateImage(chain->base.device, &image_info,
++                                         &chain->base.alloc, &target->image);
++      if (result != VK_SUCCESS) {
++         mesa_loge("wsi/metal: no linear image of row pitch %u for IOSurface "
++                   "%u (%ux%u): %s", surface.row_pitch, surface.surface_id,
++                   surface.width, surface.height, vk_Result_to_str(result));
++         return VK_ERROR_SURFACE_LOST_KHR;
++      }
++
++      VkMemoryRequirements requirements;
++      wsi->GetImageMemoryRequirements(chain->base.device, target->image,
++                                      &requirements);
++      /* An image larger than the mapping would have the GPU write past the
++       * imported pages.
++       */
++      if (requirements.size > surface.alloc_size) {
++         mesa_loge("wsi/metal: the image needs %llu bytes, IOSurface %u maps "
++                   "%zu", (unsigned long long)requirements.size,
++                   surface.surface_id, surface.alloc_size);
++         wsi_metal_destroy_surface_target(chain, target);
++         return VK_ERROR_SURFACE_LOST_KHR;
++      }
++
++      const VkImportMemoryHostPointerInfoEXT import_info = {
++         .sType = VK_STRUCTURE_TYPE_IMPORT_MEMORY_HOST_POINTER_INFO_EXT,
++         .handleType = VK_EXTERNAL_MEMORY_HANDLE_TYPE_HOST_ALLOCATION_BIT_EXT,
++         .pHostPointer = surface.base,
++      };
++      const VkMemoryAllocateInfo memory_info = {
++         .sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
++         .pNext = &import_info,
++         .allocationSize = surface.alloc_size,
++         .memoryTypeIndex =
++            wsi_select_device_memory_type(wsi, requirements.memoryTypeBits),
++      };
++      result = wsi->AllocateMemory(chain->base.device, &memory_info,
++                                   &chain->base.alloc, &target->memory);
++      if (result == VK_SUCCESS) {
++         result = wsi->BindImageMemory(chain->base.device, target->image,
++                                       target->memory, 0);
++      }
++      if (result != VK_SUCCESS) {
++         mesa_loge("wsi/metal: importing %zu bytes at %p of IOSurface %u "
++                   "failed: %s", surface.alloc_size, surface.base,
++                   surface.surface_id, vk_Result_to_str(result));
++         wsi_metal_destroy_surface_target(chain, target);
++         return VK_ERROR_SURFACE_LOST_KHR;
++      }
++
++      wsi_metal_surface_retain(surface.surface);
++      target->surface = surface.surface;
++      target->surface_id = surface.surface_id;
++   }
++
++   target->last_acquire = ++chain->acquire_count;
++   image->target = target;
++   image->base.blit.image = target->image;
++   return VK_SUCCESS;
++}
++
+ static VkResult
+ wsi_metal_swapchain_acquire_next_image(struct wsi_swapchain *wsi_chain,
+                                        const VkAcquireNextImageInfoKHR *info,
+@@ -610,7 +870,19 @@ wsi_metal_swapchain_acquire_next_image(struct wsi_swapchain *wsi_chain,
+          struct wsi_metal_image *image = &chain->images[i];
+          *image_index = i;
+          image->drawable = drawable;
+-         if (!wsi_chain->wsi->sw) {
++         if (wsi_metal_presents_iosurface(wsi_chain->wsi)) {
++            VkResult result = wsi_metal_bind_drawable_surface(chain, image);
++            if (result != VK_SUCCESS) {
++               /* The image stays unacquired and the layer gets its drawable
++                * back.
++                */
++               wsi_metal_release_drawable(image->drawable);
++               image->drawable = NULL;
++               chain->current_image_index--;
++               return result;
++            }
++            wsi_cmd_blit_image_to_image(wsi_chain, &wsi_chain->image_info, &image->base);
++         } else if (!wsi_chain->wsi->sw) {
+             chain->base.wsi->metal.bind_drawable_to_vkimage(image->base.blit.image,
+                                                             image->drawable);
+             /* Since present images will only be backed by MTLTextures after acquisition,
+@@ -656,6 +928,7 @@ wsi_metal_swapchain_release_images(struct wsi_swapchain *wsi_chain,
+          wsi_metal_release_drawable(image->drawable);
+          image->drawable = NULL;
+       }
++      image->target = NULL;
+    }
+ 
+    return VK_SUCCESS;
+@@ -712,6 +985,25 @@ wsi_metal_swapchain_queue_present(struct wsi_swapchain *wsi_chain,
+          chain->extent.width, chain->extent.height,
+          image->base.row_pitches[0]);
+    } else {
++      if (image->target) {
++         /* BigSurf: IOSurface presentation, present step. The submission
++          * wsi_common_queue_present just made carries the copy into the
++          * drawable's surface and signals this fence. The drawable goes to
++          * the window server only once the copy is complete, because the
++          * window server reads the pages without waiting on this device.
++          * This blocks the presenting thread for the length of the frame's
++          * remaining GPU work. The seed moves after the pixels are in place,
++          * for a reader that copies a surface only when its seed changed.
++          */
++         VkResult result =
++            wsi_chain->wsi->WaitForFences(chain->base.device, 1,
++                                          &chain->base.fences[image_index],
++                                          true, ~0ull);
++         if (result != VK_SUCCESS)
++            return result;
++         wsi_metal_surface_mark_written(image->target->surface);
++         image->target = NULL;
++      }
+       /* Blit is already recorded, just present now */
+       wsi_metal_layer_present(&image->drawable);
+    }
+@@ -787,6 +1079,14 @@ wsi_metal_destroy_image(const struct wsi_metal_swapchain *metal_chain,
+       return;
+    }
+ 
++   /* BigSurf: the blit image belongs to a surface import, which
++    * wsi_metal_swapchain_destroy destroys; wsi_destroy_image must not.
++    */
++   if (wsi_metal_presents_iosurface(wsi)) {
++      image->blit.image = VK_NULL_HANDLE;
++      metal_image->target = NULL;
++   }
++
+    /* Required since we allocate 2 per queue, stored with the following layout:
+     * cmd_pool 0: 0, queue_count
+     * cmd_pool 1: 1, 1 + queue_count
+@@ -826,6 +1126,12 @@ wsi_metal_create_image(const struct wsi_metal_swapchain *metal_chain,
+    if (wsi->sw || result != VK_SUCCESS)
+       return result;
+ 
++   /* BigSurf: IOSurface presentation has no blit image before acquire, where
++    * the drawable's surface is known (wsi_metal_bind_drawable_surface).
++    */
++   if (wsi_metal_presents_iosurface(wsi))
++      return VK_SUCCESS;
++
+    /* We perform blit through rendering */
+    VkImageCreateInfo blit_create = chain->image_info.create;
+    blit_create.usage |= VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
+@@ -859,6 +1165,12 @@ wsi_metal_swapchain_destroy(struct wsi_swapchain *wsi_chain,
+    if (chain->base.wsi->sw)
+       wsi_destroy_metal_layer_blit_context(chain->blit_context);
+ 
++   /* BigSurf: after the images, whose command buffers name the imports'
++    * VkImages. Empty slots outside IOSurface presentation.
++    */
++   for (uint32_t t = 0; t < WSI_METAL_SURFACE_TARGETS; t++)
++      wsi_metal_destroy_surface_target(chain, &chain->targets[t]);
++
+    wsi_metal_release_present_info(chain->present_info);
+ 
+    if (chain->base.wsi->metal.get_mtl4_command_queue) {
+@@ -899,7 +1211,16 @@ wsi_metal_surface_create_swapchain(VkIcdSurfaceBase *icd_surface,
+     * be blitting to the drawable, which means rendering, we can
+     * set the framebuffer only usage.
+     */
+-   const bool layer_opaque = opaque_composition && wsi_device->sw;
+-   const bool framebuffer_only = !wsi_device->sw;
++   /* BigSurf: IOSurface presentation does not present through Metal 4, so
++    * like the software path it keeps the swapchain's opacity on the layer.
++    */
++   const bool layer_opaque = opaque_composition &&
++      (wsi_device->sw || wsi_metal_presents_iosurface(wsi_device));
++   /* BigSurf: framebufferOnly lets QuartzCore allocate a GPU-compressed
++    * IOSurface (BytesPerRow < width * 4 on Apple Silicon AGX), which cannot
++    * be imported under DRM_FORMAT_MOD_LINEAR.
++    */
++   const bool framebuffer_only =
++      !wsi_device->sw && !wsi_metal_presents_iosurface(wsi_device);
+ 
+    VkResult result = wsi_metal_layer_configure(metal_surface->pLayer,
+@@ -1085,9 +1406,17 @@ wsi_metal_create_mem(const struct wsi_swapchain *chain,
+       .pNext = NULL,
+       .implicit_sync = false,
+    };
++   /* BigSurf: IOSurface presentation does not mark the allocation as WSI
++    * memory. The image is only the source of the copy into the drawable's
++    * surface and is never shown itself, and the mark makes ANV ask the
++    * kernel for a scanout buffer. xe refuses that for a buffer with
++    * write-back CPU caching (xe_gem_create_ioctl, Linux 6.14), which is what
++    * ANV on Darwin gives every buffer of an integrated GPU
++    * (anv_device_get_pat_entry).
++    */
+    VkMemoryDedicatedAllocateInfo image_mem_dedicated_info = {
+       .sType = VK_STRUCTURE_TYPE_MEMORY_DEDICATED_ALLOCATE_INFO,
+-      .pNext = &memory_wsi_info,
++      .pNext = wsi_metal_presents_iosurface(wsi) ? NULL : &memory_wsi_info,
+       .image = image->image,
+       .buffer = VK_NULL_HANDLE,
+    };
+diff --git a/src/vulkan/wsi/wsi_common_metal_layer.h b/src/vulkan/wsi/wsi_common_metal_layer.h
+index f98fd1a..8520902 100644
+--- a/src/vulkan/wsi/wsi_common_metal_layer.h
++++ b/src/vulkan/wsi/wsi_common_metal_layer.h
+@@ -59,6 +59,41 @@ wsi_metal_layer_blit_and_present(struct wsi_metal_layer_blit_context *context,
+ void
+ wsi_metal_layer_present(CAMetalDrawable **drawable_ptr);
+ 
++/* BigSurf: the IOSurface behind a drawable's texture, for a hardware driver
++ * that renders outside Metal (wsi_common_metal.c, "IOSurface presentation").
++ * Upstream has no such accessor: its hardware path hands the drawable itself
++ * to a Metal-backed driver.
++ */
++struct wsi_metal_drawable_surface {
++   void *surface;          /* IOSurfaceRef, owned by the drawable */
++   uint32_t surface_id;    /* IOSurfaceGetID: one value per live surface */
++   void *base;             /* the surface's CPU mapping in this process */
++   size_t alloc_size;      /* bytes mapped at base */
++   uint32_t width, height; /* pixels */
++   uint32_t row_pitch;     /* bytes */
++};
++
++/* False when the drawable's texture has no IOSurface. */
++bool
++wsi_metal_drawable_get_surface(CAMetalDrawable *drawable_ptr,
++                               struct wsi_metal_drawable_surface *out);
++
++/* The mapping at wsi_metal_drawable_surface::base stays in place while the
++ * surface is retained.
++ */
++void
++wsi_metal_surface_retain(void *surface);
++
++void
++wsi_metal_surface_release(void *surface);
++
++/* Moves the surface's seed, the counter by which other holders of an
++ * IOSurface notice new contents. A GPU write through imported pages does not
++ * move it; the unlock of a write lock does.
++ */
++void
++wsi_metal_surface_mark_written(void *surface);
++
+ void
+ wsi_metal_layer_make_queue_resident(const CAMetalLayer *metal_layer,
+    void *mtl4_command_queue);
+diff --git a/src/vulkan/wsi/wsi_common_metal_layer.m b/src/vulkan/wsi/wsi_common_metal_layer.m
+index 6308d70..42e4ad3 100644
+--- a/src/vulkan/wsi/wsi_common_metal_layer.m
++++ b/src/vulkan/wsi/wsi_common_metal_layer.m
+@@ -10,6 +10,7 @@
+ 
+ #import <QuartzCore/CAMetalLayer.h>
+ #import <Metal/Metal.h>
++#import <IOSurface/IOSurface.h>
+ 
+ void
+ wsi_metal_layer_size(const CAMetalLayer *metal_layer,
+@@ -369,6 +370,48 @@ wsi_metal_layer_present(CAMetalDrawable **drawable_ptr)
+    }
+ }
+ 
++bool
++wsi_metal_drawable_get_surface(CAMetalDrawable *drawable_ptr,
++                               struct wsi_metal_drawable_surface *out)
++{
++   @autoreleasepool {
++      id<CAMetalDrawable> drawable = (id<CAMetalDrawable>)drawable_ptr;
++      IOSurfaceRef surface = drawable.texture.iosurface;
++      if (surface == NULL)
++         return false;
++
++      *out = (struct wsi_metal_drawable_surface) {
++         .surface = surface,
++         .surface_id = IOSurfaceGetID(surface),
++         .base = IOSurfaceGetBaseAddress(surface),
++         .alloc_size = IOSurfaceGetAllocSize(surface),
++         .width = IOSurfaceGetWidth(surface),
++         .height = IOSurfaceGetHeight(surface),
++         .row_pitch = IOSurfaceGetBytesPerRow(surface),
++      };
++      return true;
++   }
++}
++
++void
++wsi_metal_surface_retain(void *surface)
++{
++   CFRetain(surface);
++}
++
++void
++wsi_metal_surface_release(void *surface)
++{
++   CFRelease(surface);
++}
++
++void
++wsi_metal_surface_mark_written(void *surface)
++{
++   if (IOSurfaceLock((IOSurfaceRef)surface, 0, NULL) == kIOReturnSuccess)
++      IOSurfaceUnlock((IOSurfaceRef)surface, 0, NULL);
++}
++
+ void
+ wsi_metal_layer_make_queue_resident(const CAMetalLayer *metal_layer,
+    void *mtl4_command_queue)

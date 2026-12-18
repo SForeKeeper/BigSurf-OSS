@@ -41,16 +41,13 @@ The host commands do not build or validate any of these bundles.
 | LunarGPIO | The included VoodooGPIO provider exports ABI 0.4.0 with a 0.2.0 compatibility floor. SAM wake uses `drivers/LPSS/GPIO` on its include path and requires the serial hub. |
 | Platform buttons | LunarGPIO 0.3.0 or later. Use target-compatible IOHIDDevice and IOHIDEventService headers and check imports against the provider and target kernel collection. Vtable checks need the matching KDK. |
 | VoodooI2C and I2C qualification | LunarGPIO 0.4.0, the included ACPI parser, shared power headers and VoodooI2C provider for the qualification client. See the license boundary below. |
-| BigSurfI2CHID and its trackpad bridge | VoodooI2C, the shared power and SAM callback headers, [VoodooInput](https://github.com/acidanthera/VoodooInput/tree/d897813718c2ef9ad143b6a86240fe52dcb1693e) including VoodooInputMessages.h and optional trackpoint support, target-compatible IOHIDDevice and IOHIDEventService headers, and the two local tablet headers below. Import and vtable verification also require the target kernel collection and matching KDK. |
+| BigSurfI2CHID and its trackpad bridge | VoodooI2C, the shared power and SAM callback headers, [VoodooInput](https://github.com/acidanthera/VoodooInput/tree/d897813718c2ef9ad143b6a86240fe52dcb1693e) including VoodooInputMessages.h and optional trackpoint support, target-compatible IOHIDDevice and IOHIDEventService headers, and the two tablet headers under `HID/Compatibility/` below. Import and vtable verification also require the target kernel collection and matching KDK. |
 
-Only `HID/NativePen.cpp` includes `Compatibility/IOHITabletPointer.h`, which
-includes `IOHITablet.h`. Both are external. See
+`HID/NativePen.cpp` includes [`HID/Compatibility/IOHITabletPointer.h`](HID/Compatibility/IOHITabletPointer.h), which
+includes [`HID/Compatibility/IOHITablet.h`](HID/Compatibility/IOHITablet.h). Both headers are from
 [IOHIDFamily at the checked revision](https://github.com/apple-oss-distributions/IOHIDFamily/tree/777ccd9698845aadf711e32d843c8c9b777431d9/IOHIDSystem/IOKit/hidsystem)
-and [header hashes](HID/upstream.json). For authorized local integration the
-include root must contain both files under `Compatibility/`.
-[APSL 2.0](https://opensource.apple.com/apsl/) §§2.1 and 4 require retaining
-the notices and license for distributed covered source even in a larger work.
-No Apple header, SDK overlay, kernel collection or combined binary is supplied.
+(see [header hashes](HID/upstream.json)) and retain their [APSL 2.0](https://opensource.apple.com/apsl/) notices and license terms.
+No SDK overlay, kernel collection or combined binary is supplied.
 
 ## Sources and terms
 
@@ -78,6 +75,3 @@ copyright 2006 Texas Instruments, 2007 MontaVista Software Inc. and 2009
 Provigent Ltd. Retry behavior follows the [Linux I2C core](https://github.com/torvalds/linux/blob/c03c1a14507dfaf8b856c2608f9ac216021fc222/drivers/i2c/i2c-core-base.c),
 copyright 1995–1999 Simon G. Vogl and 2013–2017 Wolfram Sang.
 All four Linux files use GPL-2.0-or-later.
-
-The separate HID target still requires external Apple tablet headers.
-Redistribution of a HID build using those headers remains unresolved.

@@ -1,0 +1,25 @@
+// bsxe-vk big (PLAN §5.8): out[i] = (a[i] * 2654435761u) ^ b[i] over 1 Mi elements, and the sum of all out[i]
+// modulo 2^32: a shared-memory tree per 256-invocation workgroup, then one atomicAdd per workgroup.
+#version 450
+layout(local_size_x = 256) in;
+layout(std430, set = 0, binding = 0) readonly buffer InA { uint a[]; };
+layout(std430, set = 0, binding = 1) readonly buffer InB { uint b[]; };
+layout(std430, set = 0, binding = 2) writeonly buffer Out { uint o[]; };
+layout(std430, set = 0, binding = 3) buffer Sum { uint sum; };
+shared uint part[256];
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    uint l = gl_LocalInvocationID.x;
+    uint v = (a[i] * 2654435761u) ^ b[i];
+    o[i] = v;
+    part[l] = v;
+    barrier();
+    for (uint s = 128u; s > 0u; s >>= 1) {
+        if (l < s)
+            part[l] += part[l + s];
+        barrier();
+    }
+    if (l == 0u)
+        atomicAdd(sum, part[0]);
+}

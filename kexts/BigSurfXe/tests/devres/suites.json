@@ -1,0 +1,16 @@
+[
+  {
+    "name": "devres-unwind",
+    "sources": [
+      "shim/nullmoth/override/src/linux_devres.c",
+      "tests/devres/DevresUnwindTest.cpp"
+    ],
+    "flags": [
+      "-Ikexts/BigSurfXe/tests/devres/stubs",
+      "-Ikexts/BigSurfXe/glue/xnu/platform",
+      "-Wno-zero-length-array",
+      "-Wno-unused-parameter"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

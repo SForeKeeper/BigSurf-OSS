@@ -1,0 +1,66 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Tue, 10 Nov 2026 12:00:00 +0800
+Subject: [PATCH] anv/xe: export bigsurf_anv_surface_write_fence
+
+BigSurfXe keeps the fence of the last GPU job that wrote an IOSurface, the
+stand-in for a dma-buf's write fence; the display pipe waits on it before
+it reads the surface (issue #100, D4a item 3). The Metal plugin has no DRM
+fd, so ANV issues the ioctl with the syncobj of the submit's VkFence.
+
+Generated-by: LLM
+---
+diff --git a/src/intel/vulkan/xe/anv_device.c b/src/intel/vulkan/xe/anv_device.c
+index d2abd22..09891f4 100644
+--- a/src/intel/vulkan/xe/anv_device.c
++++ b/src/intel/vulkan/xe/anv_device.c
+@@ -241,3 +241,49 @@ anv_xe_device_alloc_get_vm_faults(struct anv_device *device)
+ {
+    return xe_gem_alloc_get_vm_faults(device->fd, device->vm_id);
+ }
++
++#ifdef __APPLE__
++#include <errno.h>
++#include <sys/ioctl.h>
++#include "vk_drm_syncobj.h"
++#include "vk_fence.h"
++
++/* BigSurfXe: record the fence of a submit as the write fence of an IOSurface. */
++struct bsxe_surface_write_fence {
++   __u32 surface_id;
++   __u32 syncobj;
++   __u32 flags;
++   __u32 pad;
++};
++#define BSXE_DRM_IOCTL_SURFACE_WRITE_FENCE \
++   _IOW('N', 0x48, struct bsxe_surface_write_fence)
++
++/* Called after vkQueueSubmit with the submit's fence. On failure errno holds
++ * the reason. */
++PUBLIC VkResult
++bigsurf_anv_surface_write_fence(VkDevice _device, VkFence _fence,
++                                uint32_t surface_id);
++
++PUBLIC VkResult
++bigsurf_anv_surface_write_fence(VkDevice _device, VkFence _fence,
++                                uint32_t surface_id)
++{
++   ANV_FROM_HANDLE(anv_device, device, _device);
++   VK_FROM_HANDLE(vk_fence, fence, _fence);
++
++   struct vk_sync *sync = fence ? vk_fence_get_active_sync(fence) : NULL;
++   struct vk_drm_syncobj *syncobj = sync ? vk_sync_as_drm_syncobj(sync) : NULL;
++   if (syncobj == NULL) {
++      errno = EINVAL;
++      return VK_ERROR_FEATURE_NOT_PRESENT;
++   }
++
++   struct bsxe_surface_write_fence arg = {
++      .surface_id = surface_id,
++      .syncobj = syncobj->syncobj,
++   };
++   if (intel_ioctl(device->fd, BSXE_DRM_IOCTL_SURFACE_WRITE_FENCE, &arg))
++      return VK_ERROR_UNKNOWN;
++   return VK_SUCCESS;
++}
++#endif

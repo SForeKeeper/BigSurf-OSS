@@ -1,0 +1,60 @@
+gui/501 = {
+	type = login
+	handle = 100001
+	active count = 431
+	service count = 430
+	active service count = 164
+	creator = loginwindow[205]
+	creator euid = 0
+	session = Aqua
+	endpoint destination = com.apple.xpc.launchd.domain.user.501
+	auxiliary bootstrapper = com.apple.xpc.otherbsd (complete)
+	security context = {
+		uid = 501
+		asid = 100001
+	}
+
+	bringup time = 52 ms
+	death port = 0x11b03
+
+	environment = {
+		SSH_AUTH_SOCK => /var/run/com.apple.launchd.XRXAEuR7w7/Listeners
+	}
+
+	services = {
+		     527      - 	com.apple.syncdefaultsd
+		     691      - 	com.apple.assistantd
+		       0      - 	com.apple.DataDetectorsLocalSources
+		       0      - 	com.apple.unmountassistant.useragent
+		       0      - 	com.apple.mlhostd
+		       0      - 	com.apple.mediacontinuityd
+		       0      - 	com.apple.SafariHistoryServiceAgent
+		       0      0 	com.apple.preference.displays.MirrorDisplays
+		       0      - 	com.apple.sidecar-display-agent
+		     537      - 	com.apple.chronod
+		       0      - 	com.apple.facetimemessagestored
+		     622      - 	com.apple.contacts.donation-agent
+		     551      - 	com.apple.accessibility.heard
+		     715      - 	com.apple.siriinferenced
+		     552      - 	com.apple.corespeechd
+		       0      - 	com.apple.AutoFillPanel
+		       0      - 	com.apple.peopled
+		       0      - 	com.apple.ServicesUIAgent
+		       0      - 	com.apple.progressd
+		       0      - 	com.apple.enhancedloggingd
+		     529      - 	com.apple.IOUIAgent
+		       0      - 	com.apple.remotecompositorclientd
+		    2688      - 	com.apple.geoanalyticsd
+		       0      - 	com.apple.webkit.webpushd
+		       0      - 	com.apple.weatherd
+		    2690      - 	com.apple.synapse.contentlinkingd
+		     546      - 	com.apple.neagent.00000000-0000-0000-0000-000000000000
+		     722      - 	com.apple.XprotectFramework.PluginService
+		       0      - 	com.apple.PosterBoard
+		       0      - 	com.apple.cloudphotod
+		       0      - 	com.apple.ctkbind
+		     684      - 	com.apple.studentd
+		     544      - 	com.apple.replicatord
+		       0      - 	com.apple.mediastream.mstreamd
+		       0      - 	com.apple.AMPSystemPlayerAgent
+		       0      - 	com.apple.FollowUpUI

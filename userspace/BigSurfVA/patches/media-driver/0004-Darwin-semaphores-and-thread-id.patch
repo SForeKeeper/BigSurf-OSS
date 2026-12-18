@@ -1,0 +1,32 @@
+diff --git a/media_common/linux/common/os/mos_defs_specific.h b/media_common/linux/common/os/mos_defs_specific.h
+index d5f04d1..3d844ec 100644
+--- a/media_common/linux/common/os/mos_defs_specific.h
++++ b/media_common/linux/common/os/mos_defs_specific.h
+@@ -29,6 +29,9 @@
+ 
+ #include <pthread.h>
+ #include <semaphore.h>
++#if defined(__APPLE__)
++#include <bigsurf_va_semaphore.h>  // Darwin has no unnamed POSIX semaphores (BigSurfVA)
++#endif
+ #include <cstdint>
+ #include <string>
+ 
+diff --git a/media_softlet/linux/common/os/osservice/mos_utilities_specific.cpp b/media_softlet/linux/common/os/osservice/mos_utilities_specific.cpp
+index 5cf1564..47bd791 100644
+--- a/media_softlet/linux/common/os/osservice/mos_utilities_specific.cpp
++++ b/media_softlet/linux/common/os/osservice/mos_utilities_specific.cpp
+@@ -2233,7 +2233,13 @@ uint32_t MosUtilities::MosGetThreadId(
+ 
+ uint32_t MosUtilities::MosGetCurrentThreadId()
+ {
++#if defined(__APPLE__)
++    uint64_t tid = 0;  // pthread_t is a pointer on Darwin
++    pthread_threadid_np(nullptr, &tid);
++    return (uint32_t)tid;
++#else
+     return (uint32_t)pthread_self();
++#endif
+ }
+ 
+ MOS_STATUS MosUtilities::MosWaitThread(

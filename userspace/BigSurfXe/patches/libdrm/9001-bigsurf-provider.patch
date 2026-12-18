@@ -1,0 +1,101 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Wed, 4 Nov 2026 18:00:00 +0800
+Subject: [PATCH] Darwin: the DRM user client is BigSurfXe's (BigSurfXeAccel,
+ 'BSXD')
+
+BigSurf's kext (kexts/BigSurfXe, Lane D D2) vends the render node's IOKit
+user client from BigSurfXeAccel, an IOAccelerator, with connection type
+'BSXD'. NullMoth's providers
+NMXAccel and NMXGPU and its type 'NMXD' do not exist there, so
+nmx_uc_connect asks only for BigSurfXeAccel. The selector convention is
+unchanged: selector 0, scalar in = command word, struct in/out =
+argument block, scalar out = errno, the block copied out only on errno 0.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ meson.build |  2 +-
+ xf86drm.c   | 14 +++++++-------
+ xf86drm.h   |  3 ++-
+ 3 files changed, 10 insertions(+), 9 deletions(-)
+
+diff --git a/meson.build b/meson.build
+index e3348ac..b4ebe32 100644
+--- a/meson.build
++++ b/meson.build
+@@ -265,7 +265,7 @@ libdrm = library(
+   include_directories : inc_drm,
+   install : true,
+   kwargs : libdrm_kw,
+-  # Darwin: drmNmxIoctl reaches NMXGPU's DRM user client through IOKit
++  # Darwin: drmNmxIoctl reaches BigSurfXeAccel's DRM user client through IOKit
+   link_args : host_machine.system() == 'darwin' ? ['-framework', 'IOKit', '-framework', 'CoreFoundation'] : [],
+   gnu_symbol_visibility : 'hidden',
+ )
+diff --git a/xf86drm.c b/xf86drm.c
+index 43aa2ac..b7c02b4 100644
+--- a/xf86drm.c
++++ b/xf86drm.c
+@@ -5399,9 +5399,9 @@ drmGetFormatName(uint32_t format)
+ 
+ /*
+  * A sandboxed process may be denied ioctls on a DRM node (WindowServer may open it read-only) or the node itself (the
+- * App Sandbox and WebKit's GPU process can't read /dev/dri). NMXGPU offers the same render node through an IOKit user
+- * client (IOAccelNMXDRMClient), vended by the accelerator (NMXAccel), whose user clients those sandboxes allow (an
+- * older NMXAccel without it leaves NMXGPU's own, which WindowServer's sandbox allows by its "IOAccel" name). A fd is
++ * App Sandbox and WebKit's GPU process can't read /dev/dri). BigSurfXe offers the same render node through an IOKit
++ * user client (IOAccelBigSurfXeDRMClient, connection type 'BSXD'), vended by its accelerator (BigSurfXeAccel, an
++ * IOAccelerator), whose user clients those sandboxes allow (system-graphics: iokit-connection "IOAccelerator"). A fd is
+  * switched to one such client, and every ioctl on it goes there from then on, so all its state (GEM handles, VMs,
+  * mappings) lives in one DRM file:
+  *  - a read-only open of the node whose ioctl failed with EPERM: matched to its client by the clone minor, as every
+@@ -5456,7 +5456,7 @@ static os_log_t nmx_log(void)
+ 
+ static io_connect_t nmx_uc_connect(void)
+ {
+-    static const char *const providers[] = { "NMXAccel", "NMXGPU" };
++    static const char *const providers[] = { "BigSurfXeAccel" };
+     io_connect_t conn = 0;
+     unsigned i;
+ 
+@@ -5465,7 +5465,7 @@ static io_connect_t nmx_uc_connect(void)
+ 
+         if (!svc)
+             continue;
+-        kern_return_t kr = IOServiceOpen(svc, mach_task_self(), 'NMXD', &conn);
++        kern_return_t kr = IOServiceOpen(svc, mach_task_self(), 'BSXD', &conn);
+         if (kr != KERN_SUCCESS) {
+             os_log_error(nmx_log(), "DRM client on %{public}s: IOServiceOpen 0x%x", providers[i], kr);
+             conn = 0;
+@@ -5473,7 +5473,7 @@ static io_connect_t nmx_uc_connect(void)
+         IOObjectRelease(svc);
+     }
+     if (!conn)
+-        os_log_error(nmx_log(), "no DRM client: NMXAccel and NMXGPU refused or absent");
++        os_log_error(nmx_log(), "no DRM client: BigSurfXeAccel refused or absent");
+     return conn;
+ }
+ 
+@@ -5578,7 +5578,7 @@ drm_public int drmNmxIoctl(int fd, unsigned long request, void *arg)
+     return nmx_uc_call(conn, request, arg);
+ }
+ 
+-/* the node the IOKit client opens (IOAccelNMXDRMClient::start) */
++/* the node the IOKit client opens (IOAccelBigSurfXeDRMClient::start) */
+ #define NMX_UC_NODE DRM_DIR_NAME "/renderD128"
+ 
+ /* a fd that stands for nothing but its number: the read end of a pipe at EOF, else a read-only open of a file */
+diff --git a/xf86drm.h b/xf86drm.h
+index 2d86839..1c3d44a 100644
+--- a/xf86drm.h
++++ b/xf86drm.h
+@@ -112,7 +112,8 @@ typedef struct drmHashEntry {
+ 
+ extern int drmIoctl(int fd, unsigned long request, void *arg);
+ #ifdef __APPLE__
+-/* ioctl on a NullMoth DRM node; in a sandbox that denies device ioctls it goes through NMXGPU's IOKit user client */
++/* ioctl on a NullMoth DRM node; in a sandbox that denies device ioctls it goes through BigSurfXeAccel's IOKit user
++ * client */
+ extern int drmNmxIoctl(int fd, unsigned long request, void *arg);
+ /* open(2) of a NullMoth DRM node that falls back to read-only, then (for the render node, where a sandbox denies the
+  * node) to a fd standing for an IOKit client of it, for drmNmxIoctl, drmGetDevice2 and close(2) */

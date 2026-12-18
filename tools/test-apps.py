@@ -59,16 +59,28 @@ def run_suites(work):
     fixtures = work / "fx"
     fixtures.mkdir(mode=0o700)
     shared = sorted((ACE / "Shared").glob("*.swift"))
-    for module, tests, frameworks in [
-        ("Daemon", "daemon", ["IOKit", "SystemConfiguration"]),
-        ("App", "app", ["AppKit"]),
+    daemon_lib = sorted(p for p in (ACE / "Daemon").glob("*.swift") if p.name != "main.swift")
+    app_model = [
+        ACE / "App" / name for name in (
+            "AppModel.swift", "DisplayTestModel.swift", "GestureModel.swift",
+            "FieldMarkModel.swift", "PaneLayout.swift", "ControlModels.swift",
+            "KeyMapModel.swift", "ActionCatalogue.swift", "PenModel.swift",
+            "QuickPanel.swift", "SystemControls.swift", "HecateControls.swift",
+            "HecateControlsLive.swift", "TelemetryHistoryModel.swift",
+            "TileCatalog.swift", "ZoneTouch.swift", "ControllerModel.swift",
+        )
+    ]
+    for module, implementation, tests, frameworks in [
+        ("Daemon", daemon_lib, "daemon", ["IOKit", "SystemConfiguration"]),
+        ("App", app_model, "app", ["SwiftUI", "AppKit", "AVFoundation", "WidgetKit", "IOKit"]),
     ]:
-        implementation = sorted((ACE / module).glob("*.swift"))
         cases = sorted((ACE / "tests" / tests).glob("*.swift"))
         suite(f"Ace{module}Tests", shared + implementation + cases,
               frameworks, ["-warnings-as-errors"], [fixtures] if module == "Daemon" else [])
     widget_sources = [file for file in shared if file.name != "Client.swift"]
-    widget_sources.extend(sorted((ACE / "Widgets").rglob("*.swift")))
+    widget_sources.extend(
+        p for p in sorted((ACE / "Widgets").rglob("*.swift")) if p.name != "WidgetBundleMain.swift"
+    )
     suite("AceWidgetTests", widget_sources, ["WidgetKit", "SwiftUI", "AppIntents"],
           ["-warnings-as-errors", "-parse-as-library"])
 

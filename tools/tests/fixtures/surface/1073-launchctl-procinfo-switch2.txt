@@ -1,0 +1,157 @@
+program path = /Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-switch2
+mach info = {
+	task-kernel port = 0x190b (unknown)
+	task-host port = 0x613 (host)
+	task-name port = 0xf03 (unknown)
+	task-bootstrap port = 0xf07 (unknown)
+	task-inspect port = 0xf0b (unknown)
+	task-read port = 0xf0f (unknown)
+	task-access port = 0xf13 (unknown)
+	task-debug control port = 0xf17 (unknown)
+}
+argument count = 2
+argument vector = {
+	[0] = /Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-switch2
+	[1] = --service
+}
+environment vector = {
+	OSLogRateLimit => 64
+	XPC_SERVICE_NAME => org.bigsurf.switch2
+	PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	XPC_FLAGS => 1
+}
+bsd proc info = {
+	pid = 3924
+	ppid = 1
+	pgid = 3924
+	status = stopped
+	xstatus = 0x00000000
+	flags = 64-bit|session leader
+	uid = 0
+	svuid = 0
+	ruid = 0
+	gid = 0
+	svgid = 0
+	rgid = 0
+	comm name = bigsurf-switch2
+	long name = bigsurf-switch2
+	controlling tty devnode = 0xffffffff
+	controlling tty pgid = 0
+	start date = 2026-12-05 15:15:06
+}
+unique identifier info = {
+	uuid = 00000000-0000-0000-0000-000000000000
+	id = 3924
+	parent id = 1
+	version = 9044
+	orig parent version = 1
+}
+audit info
+	session id = 100000
+	uid = 4294967295
+	success mask = 0x0
+	failure mask = 0x0
+	flags = is_initial
+sandboxed = no
+container = (no container)
+
+responsible pid = 3924
+responsible unique pid = 3924
+responsible path = /Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-switch2
+
+pressured exit info = {
+	dirty state tracked = 0
+	dirty = 0
+	pressured-exit capable = 0
+}
+
+jetsam priority = 40
+jetsam memory limit = -1
+jetsam state = (normal memory state)
+
+entitlements = {
+	"com.apple.hid.manager.user-access-device" = true;
+	"com.apple.developer.hid.virtual.device" = true;
+	"com.apple.private.tcc.allow" = (
+		"kTCCServiceBluetoothAlways";
+	);
+};
+
+code signing info = valid
+	kill on invalid pages
+	restrict
+	allowed mach-o
+	platform dyld
+	entitlements validated
+	platform binary
+
+system/org.bigsurf.switch2 = {
+	active count = 1
+	path = /Library/LaunchDaemons/org.bigsurf.switch2.plist
+	type = LaunchDaemon
+	state = running
+
+	program = /Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-switch2
+	arguments = {
+		/Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-switch2
+		--service
+	}
+
+	working directory = /Library/Application Support/BigSurf/Bluetooth
+
+	stdout path = /Library/Logs/BigSurf/switch2.log
+	stderr path = /Library/Logs/BigSurf/switch2.log
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		XPC_SERVICE_NAME => org.bigsurf.switch2
+	}
+
+	domain = system
+	umask = 22
+	minimum runtime = 10
+	exit timeout = 10
+	runs = 2
+	pid = 3924
+	immediate reason = inefficient
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = 0
+
+	resource coalition = {
+		ID = 273
+		type = resource
+		state = active
+		active count = 1
+		name = org.bigsurf.switch2
+	}
+
+	jetsam coalition = {
+		ID = 274
+		type = jetsam
+		state = active
+		active count = 1
+		name = org.bigsurf.switch2
+	}
+
+	spawn type = interactive (4)
+	jetsam priority = 40
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	jetsamproperties category = daemon
+	jetsam thread limit = 32
+	cpumon = default
+
+	properties = keepalive | runatload | inferred program | system service | managed LWCR | has LWCR | tle system
+}
+

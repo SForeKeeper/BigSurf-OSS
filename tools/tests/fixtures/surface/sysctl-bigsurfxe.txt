@@ -1,0 +1,5 @@
+debug.bigsurfxe_gpu_power: level=0 reason=default power-guard=0 boost=0 boosted=0 boosts=0 boost-ms=0 boost-fail=0 hold=1
+gt=0 media=0 slpc=0 state=0 ready=0 fallback=0 min=0 max=0 act=1850 c=c0 rpn=100 rpe=0 rp0=1850 rpe-live=800 rc6=35549200 limits=0x8000000
+gt=1 media=1 slpc=0 state=0 ready=0 fallback=0 min=0 max=0 act=1200 c=c0 rpn=100 rpe=0 rp0=1200 rpe-live=400 mc6=34674928 limits=0x18000000
+
+debug.bigsurfxe_owned_ranges: pool=304959:0x20304-0x84aa9b run=890:0x20308-0x237e7 userptr=170053:0x4b1dec-0x84a687 ext=145832:0x208a6-0x8496c3 free=87253:0x22218-0x7ff12f held=0:0x0-0x0 leaked=0:0x0-0x0 mapped=608177:0x20304-0x84aa9b

@@ -1,0 +1,22 @@
+diff --git a/media_softlet/linux/common/os/i915/include/libdrm_macros.h b/media_softlet/linux/common/os/i915/include/libdrm_macros.h
+index a2c6111..b284fe3 100644
+--- a/media_softlet/linux/common/os/i915/include/libdrm_macros.h
++++ b/media_softlet/linux/common/os/i915/include/libdrm_macros.h
+@@ -62,6 +62,17 @@ static inline void *drm_mmap(void *addr, size_t length, int prot, int flags,
+ #  define drm_munmap(addr, length) \
+               munmap(addr, length)
+ 
++#elif defined(__APPLE__)
++/* BigSurfVA: as the port's libdrm (patch 0000): a kext cannot serve mmap(2) on a device node, so GEM maps go
++ * through drmNmxMmap, which falls back to mmap(2) for nodes that are not the port's (drm-shim). */
++#include <sys/types.h>
++extern "C" void *drmNmxMmap(size_t length, int prot, int flags, int fd, off_t offset);
++extern "C" int drmNmxMunmap(void *addr, size_t length);
++#  define drm_mmap(addr, length, prot, flags, fd, offset) \
++              drmNmxMmap((length), (prot), (flags), (fd), (offset))
++#  define drm_munmap(addr, length) \
++              drmNmxMunmap((addr), (length))
++
+ #else
+ 
+ /* assume large file support exists */

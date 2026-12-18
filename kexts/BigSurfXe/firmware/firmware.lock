@@ -1,0 +1,2 @@
+name	ref	commit	path	size	sha256	version	license
+xe/lnl_guc_70.bin	linux-firmware	a2dcb924f0897368b0b4f305cbf9808cdda90ce0	xe/lnl_guc_70.bin	348992	0583117763d2721b1b3a96c84d610229c18e644dce3a624b4e0ccc32952f5eaa	GuC API/APB ver 70.72.1 for Lunarlake	LICENSE.xe

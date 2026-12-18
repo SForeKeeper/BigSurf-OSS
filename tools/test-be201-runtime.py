@@ -62,8 +62,55 @@ def extract_production_members(source, class_name, members, destination):
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# Missing sources must fail the full run, even if discovery finds other suites.
-SUITE_COUNTS = {'bluetooth': 10, 'wifi': 31}
+# Explicit clean-room suite lists; external-asset tests in tests/ require
+# fetched firmware blobs or build/be201-wifi-deps and are excluded here.
+SUITES = {
+    'bluetooth': (
+        'BluetoothTeardownProductionTests',
+        'BluetoothTopResetProductionTests',
+        'ControllerTopResetProductionTests',
+        'DebugContextTests',
+        'InterruptModeTests',
+        'NativeTopResetLinkTests',
+        'PowerTransitionTests',
+        'RuntimeCoreTests',
+        'SharedResetTests',
+        'TopResetSafetyTests',
+    ),
+    'wifi': (
+        'BiosPowerTests',
+        'BiosSarTests',
+        'BlockAckTests',
+        'BootDmaProductionTests',
+        'CcmpKeysTests',
+        'DriverTopResetProductionTests',
+        'EventOutputTests',
+        'FirmwareBootProductionTests',
+        'FirmwareStartTests',
+        'LinkQualityProductionTests',
+        'LinkSequenceTests',
+        'MccPolicyTests',
+        'NegotiationTests',
+        'RxFrameTests',
+        'SixGhzTests',
+        'StandbyPowerTests',
+        'SupplicantAssociationTests',
+        'SupplicantAuthTests',
+        'SupplicantChannelTests',
+        'SupplicantDataTests',
+        'SupplicantDisconnectTests',
+        'SupplicantEapolTests',
+        'SupplicantRecoveryTests',
+        'SupplicantRoamTests',
+        'SupplicantScanTests',
+        'SupplicantSecurityTests',
+        'ThermalTests',
+        'TopResetProductionTests',
+        'TopResetTests',
+        'TopResetWorkloopProductionTests',
+        'TxCommandTests',
+    ),
+}
 
 
 def main():
@@ -73,11 +120,14 @@ def main():
     args = parser.parse_args()
     targets = ('bluetooth', 'wifi') if args.target == 'all' else (args.target,)
     folders = {'bluetooth': ROOT / 'kexts/BigSurfBluetooth', 'wifi': ROOT / 'kexts/BigSurfWiFi'}
+    tests = []
     for target in targets:
-        found = len(list((folders[target] / 'tests').glob('*.cpp')))
-        if found != SUITE_COUNTS[target]:
-            raise SystemExit(f"Expected {SUITE_COUNTS[target]} {target} suites, found {found}")
-    tests = sorted(test for target in targets for test in (folders[target] / 'tests').glob('*.cpp'))
+        for stem in SUITES[target]:
+            path = folders[target] / 'tests' / f'{stem}.cpp'
+            if not path.is_file():
+                raise SystemExit(f"Missing {target} suite: {path}")
+            tests.append(path)
+    tests.sort()
     if args.test:
         unknown = set(args.test) - {test.stem for test in tests}
         if unknown:

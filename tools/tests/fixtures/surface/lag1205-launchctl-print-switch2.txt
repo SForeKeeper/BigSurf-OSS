@@ -1,0 +1,69 @@
+system/org.bigsurf.switch2 = {
+	active count = 1
+	path = /Library/LaunchDaemons/org.bigsurf.switch2.plist
+	type = LaunchDaemon
+	state = running
+
+	program = /Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-switch2
+	arguments = {
+		/Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-switch2
+		--service
+	}
+
+	working directory = /Library/Application Support/BigSurf/Bluetooth
+
+	stdout path = /Library/Logs/BigSurf/switch2.log
+	stderr path = /Library/Logs/BigSurf/switch2.log
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		XPC_SERVICE_NAME => org.bigsurf.switch2
+	}
+
+	domain = system
+	umask = 22
+	minimum runtime = 10
+	exit timeout = 10
+	runs = 1
+	pid = 296
+	immediate reason = speculative
+	forks = 0
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+
+	resource coalition = {
+		ID = 277
+		type = resource
+		state = active
+		active count = 1
+		name = org.bigsurf.switch2
+	}
+
+	jetsam coalition = {
+		ID = 278
+		type = jetsam
+		state = active
+		active count = 1
+		name = org.bigsurf.switch2
+	}
+
+	spawn type = interactive (4)
+	jetsam priority = 40
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	jetsamproperties category = daemon
+	jetsam thread limit = 32
+	cpumon = default
+
+	properties = keepalive | runatload | inferred program | system service | managed LWCR | has LWCR | tle system
+}

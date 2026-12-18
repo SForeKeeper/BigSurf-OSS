@@ -1,0 +1,18 @@
+{
+ "exit_code": 1,
+ "probe": {
+  "arch": "x86_64",
+  "create_instance": 0,
+  "dlopen": 1,
+  "enumerate_physical_devices": 0,
+  "failed_result": -3,
+  "failed_step": "physical device count",
+  "icd_interface_version": 7,
+  "icd_negotiate": 0,
+  "instance_version": 4211051,
+  "ok": false,
+  "physical_device_count": 0,
+  "physical_devices": [],
+  "schema": "bsxe-vkprobe/1"
+ }
+}

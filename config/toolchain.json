@@ -1,0 +1,15 @@
+{
+  "about": "What tools/toolchain.py accepts: Apple clang and the macOS SDK at least at the given majors, from any developer directory (full Xcode or the Command Line Tools). The floor is what macOS 26 offers (owner, 2026-11-20: Command Line Tools 26, Apple clang 17, SDK 26); newer tools (Xcode or CLT 27, clang 21, SDK 27) are accepted. kext: the x86_64 kext builds (build-watchdog, build-btskip, build-sched, build-power, build-lpss-gpio, build-lpss-i2c, build-lpss-hid, build-lpss-buttons, build-typecover, build-sam-clients, build-sam-wake, build-display with preflight-display and test-display, build-accel, and (#864 R5b) build-package-diag, build-be201-wifi-runtime, build-be201-bluetooth-runtime and the build-be201 diagnostics). xe: tools/preflight-xe.py for build-xe.py; the kext units compile with -nostdinc, so the SDK serves only the host WA-table generator and the link. build-xe.py compares the vendored-warning counts and compiles the glue with -Werror only for an Apple clang major with a recorded table (kexts/BigSurfXe/build-config.json vendored_warning_tables); another major builds, reports that no reference exists and can record one (build-xe.py --record-warning-counts). tool: small userspace tools for Surface runs (build-tcc-probe). Each build records the exact facts. Dependency archive and KDK pins are separate (config/inputs.lock).",
+  "kext": {
+    "clang_major_min": 17,
+    "sdk_major_min": 26
+  },
+  "xe": {
+    "clang_major_min": 17,
+    "sdk_major_min": 26
+  },
+  "tool": {
+    "clang_major_min": 17,
+    "sdk_major_min": 26
+  }
+}

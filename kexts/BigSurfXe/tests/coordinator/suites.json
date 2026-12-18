@@ -1,0 +1,32 @@
+[
+  {
+    "name": "boot-coordinator",
+    "sources": [
+      "glue/core/BalloonPlan.cpp",
+      "glue/core/CfgStats.cpp",
+      "glue/core/DmaPolicy.cpp",
+      "glue/core/Dmar.cpp",
+      "glue/core/FirmwareTable.cpp",
+      "glue/core/LogLine.cpp",
+      "glue/core/ResultSink.cpp",
+      "glue/core/ScanoutCheck.cpp",
+      "glue/core/Sha256.cpp",
+      "glue/core/StageMachine.cpp",
+      "glue/core/Watchdog.cpp",
+      "glue/stages/StageCore.cpp",
+      "tests/coordinator/BootCoordinatorTests.cpp"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g",
+      "-Ikexts/BigSurfXe/glue/core",
+      "-Ikexts/BigSurfXe/glue/xnu/probe",
+      "-Ikexts/BigSurfXe/glue/stages",
+      "-Ikexts/BigSurfPower"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

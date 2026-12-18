@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Interfaces</key>
+	<array>
+		<dict>
+			<key>Active</key>
+			<true/>
+			<key>BSD Name</key>
+			<string>en0</string>
+			<key>IOBuiltin</key>
+			<false/>
+			<key>IOInterfaceNamePrefix</key>
+			<string>en</string>
+			<key>IOInterfaceType</key>
+			<integer>6</integer>
+			<key>IOInterfaceUnit</key>
+			<integer>0</integer>
+			<key>IOMACAddress</key>
+			<data>
+			AOBMXFk4
+			</data>
+			<key>IOPathMatch</key>
+			<string>IOService:/AppleACPIPlatformExpert/PC00/AppleACPIPCI/XHCI@14/XHCI@14000000/PS01@14400000/USB3.2 Hub@14400000/AppleUSB30Hub@14400000/AppleUSB30HubPort@14420000/USB 10/100/1000 LAN@14420000/CDC Communications Control@0/AppleUserECM/IOSkywalkLegacyEthernet/en0</string>
+			<key>SCNetworkInterfaceInfo</key>
+			<dict>
+				<key>UserDefinedName</key>
+				<string>USB 10/100/1000 LAN</string>
+				<key>idProduct</key>
+				<integer>33107</integer>
+				<key>idVendor</key>
+				<integer>3034</integer>
+				<key>kUSBProductString</key>
+				<string>USB 10/100/1000 LAN</string>
+			</dict>
+			<key>SCNetworkInterfaceType</key>
+			<string>Ethernet</string>
+		</dict>
+		<dict>
+			<key>Active</key>
+			<true/>
+			<key>BSD Name</key>
+			<string>en1</string>
+			<key>IOBuiltin</key>
+			<true/>
+			<key>IOInterfaceNamePrefix</key>
+			<string>en</string>
+			<key>IOInterfaceType</key>
+			<integer>6</integer>
+			<key>IOInterfaceUnit</key>
+			<integer>1</integer>
+			<key>IOMACAddress</key>
+			<data>
+			nGXr9afB
+			</data>
+			<key>IOPathMatch</key>
+			<string>IOService:/AppleACPIPlatformExpert/PC00/AppleACPIPCI/CNVW@14,3/BigSurfWiFi/en1</string>
+			<key>SCNetworkInterfaceInfo</key>
+			<dict>
+				<key>UserDefinedName</key>
+				<string>Ethernet</string>
+			</dict>
+			<key>SCNetworkInterfaceType</key>
+			<string>Ethernet</string>
+		</dict>
+		<dict>
+			<key>Active</key>
+			<true/>
+			<key>BSD Name</key>
+			<string>en2</string>
+			<key>HiddenInterface</key>
+			<true/>
+			<key>IOBuiltin</key>
+			<false/>
+			<key>IOInterfaceNamePrefix</key>
+			<string>en</string>
+			<key>IOInterfaceType</key>
+			<integer>6</integer>
+			<key>IOInterfaceUnit</key>
+			<integer>2</integer>
+			<key>IOMACAddress</key>
+			<data>
+			Dh5VvD99
+			</data>
+			<key>IOPathMatch</key>
+			<string>IOService:/AppleACPIPlatformExpert/PC00/AppleACPIPCI/XHCI@14/XHCI@14000000/PH02@14200000/USB2.0 Hub@14200000/AppleUSB20Hub@14200000/AppleUSB20HubPort@14230000/Studio Display XDR@14230000/NCM Data@6/AppleUSBNCMData/en2</string>
+			<key>SCNetworkInterfaceInfo</key>
+			<dict>
+				<key>UserDefinedName</key>
+				<string>Studio Display XDR</string>
+				<key>idProduct</key>
+				<integer>4374</integer>
+				<key>idVendor</key>
+				<integer>1452</integer>
+				<key>kUSBProductString</key>
+				<string>Studio Display XDR</string>
+			</dict>
+			<key>SCNetworkInterfaceType</key>
+			<string>Ethernet</string>
+		</dict>
+	</array>
+	<key>Model</key>
+	<string>iMac20,1</string>
+	<key>__VERSION__</key>
+	<integer>20191120</integer>
+</dict>
+</plist>

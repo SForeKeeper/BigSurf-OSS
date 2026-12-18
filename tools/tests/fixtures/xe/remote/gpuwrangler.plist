@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>CFBundleIdentifier</key>
+		<string>com.apple.AppleGPUWrangler</string>
+		<key>IOClass</key>
+		<string>AppleGPUWrangler</string>
+		<key>IOObjectClass</key>
+		<string>AppleGPUWrangler</string>
+		<key>IOProviderClass</key>
+		<string>IOResources</string>
+		<key>IORegistryEntryName</key>
+		<string>AppleGPUWrangler</string>
+		<key>debug-gpus</key>
+		<dict>
+			<key>gpus</key>
+			<integer>1</integer>
+			<key>tgd</key>
+			<integer>79852956</integer>
+			<key>tgp</key>
+			<integer>79864912</integer>
+		</dict>
+	</dict>
+</array>
+</plist>

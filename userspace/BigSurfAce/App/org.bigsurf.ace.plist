@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>org.bigsurf.ace</string>
+  <key>ProgramArguments</key><array><string>/Applications/BigSurf Ace.app/Contents/MacOS/BigSurfAce</string></array>
+  <key>LimitLoadToSessionType</key><string>Aqua</string>
+  <key>RunAtLoad</key><true/>
+  <!-- Quit exits cleanly. Keep the menu-bar control panel available until bootout or logout. -->
+  <key>KeepAlive</key><true/>
+  <!-- Space repeated launches while allowing recovery within five seconds of an early Quit. -->
+  <key>ThrottleInterval</key><integer>2</integer>
+  <key>ProcessType</key><string>Interactive</string>
+</dict>
+</plist>

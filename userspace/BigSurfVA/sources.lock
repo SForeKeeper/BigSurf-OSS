@@ -1,0 +1,7 @@
+# BigSurfVA third-party sources (#447 E1, #450 E2), fetched by
+# tools/build-va.py by full SHA into build/src-cache/<name>.git and checked against commit and tree. The same commits are in
+# refs.lock (reading only). Columns (tab-separated): source, name, url, commit, tree.
+source	libva	https://github.com/intel/libva.git	710eb465c6277ee2cac3e6948767b01eebe7e77a	bbf3837dfe0cadd987fd6a501554ef55edc94d8a
+source	libva-utils	https://github.com/intel/libva-utils.git	c3ba9e07e61841f1bc2c9932d957b44e5827a852	857003ae816474c07936b305b0f570c569f16b0e
+source	gmmlib	https://github.com/intel/gmmlib.git	733c91a19baa65c40f4b1cf95a3991cc8c84d866	81eb43467695916d678068fcacd03ac959acb945
+source	media-driver	https://github.com/intel/media-driver.git	1b5e6626308a50878b2cd593f7fddc63902597bd	aa31a14e286733b25d796094a287dd709ad4bfe5

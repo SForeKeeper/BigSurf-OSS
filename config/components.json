@@ -1,0 +1,853 @@
+{
+  "about": "What tools/bigsurf.py builds and installs. Each component: its source directories, the build command (placeholders: {output} the new build directory, {boot_kc} the Boot kernel collection, {unpacked:ID} where config/inputs.lock row ID is unpacked), its inputs (inputs.lock ids, and boot-kc), its products, how it installs and how many owner reboots that needs. Builds go to build/<id>-<commit8>-<builder>; \"build\" may be a list of commands run in order into that one directory, each writing its own subdirectory ({output}/gpio), and {build:ID} names this commit's build of component ID (built first), {root} the repository. Install kinds: esp-kext (the named bundle goes onto the running ESP through tools/prepare-kit.py and tools/surface.py install as <executable>-<commit8>-<builder>.kext; a list is one kit, providers first; \"kit\" holds that kit's checks: identifiers allowed, libraries linked at an exact version, personality_off/personality_set rewrites of the copied Info.plist, order_after orderings that are no link, guards: the component checks of tools/bigsurf.py GUARDS) and provision (the components of config/provision-manifest.template.json this build supplies: tools/bigsurf.py generates a local untracked provision manifest from the template with this build and the builds earlier provision installs recorded, and runs tools/provision.py with it; \"provision_dir\" is the subdirectory of the build those entries come from; after an ESP install that needs a reboot, the provision part runs on the rerun after it). \"build_of\" names the component whose build a component installs part of (heartbeat: the watchdog build's daemon only). A component with \"blocked\" names why bigsurf.py cannot build it yet; the tools it names still work from the development Mac. Repo R5 (#831): install kind auxkc ({stage-auxkc.py profile: bundle of the build}) puts the bundle into the Auxiliary Kernel Collection with tools/stage-auxkc.py prepare and install --no-authorization; it runs in the everyday boot with the boot-args unchanged: the ESP and AuxKC parts go on in one step, and the owner's reboot after it loads the build (tools/bigsurf.py install_sequence). \"install_by_library\" ({library, bundle}) keeps one of the kinds by the build's Info.plist: the auxkc part when the bundle links the library, else the others; \"variants\" names components whose builds (given with install --build) install as this one. \"refs\" names refs.lock checkouts the build reads as data; fetch places them with tools/fetch-refs.sh and the build refuses them off their pins.",
+  "boot_kc": {
+    "device": "/System/Library/KernelCollections/BootKernelExtensions.kc",
+    "capture": "local/BootKernelExtensions.kc"
+  },
+  "components": {
+    "watchdog": {
+      "sources": [
+        "kexts/BigSurfWatchdog",
+        "userspace/BigSurfWatchdog",
+        "tools/build-watchdog.py"
+      ],
+      "build": [
+        "tools/build-watchdog.py",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "lilu-source",
+        "mksdk-source"
+      ],
+      "products": [
+        "BigSurfWatchdog.kext",
+        "bigsurf-heartbeat",
+        "org.bigsurf.heartbeat.plist"
+      ],
+      "install": {
+        "esp-kext": "BigSurfWatchdog.kext",
+        "provision": "heartbeat"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfWatchdog"
+        ],
+        "libraries": {
+          "as.vit9696.Lilu": "1.7.2"
+        }
+      }
+    },
+    "heartbeat": {
+      "build_of": "watchdog",
+      "install": {
+        "provision": "heartbeat"
+      },
+      "reboots": 0
+    },
+    "btskip": {
+      "sources": [
+        "kexts/BigSurfBTSkip",
+        "tools/build-btskip.py"
+      ],
+      "build": [
+        "tools/build-btskip.py",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "lilu-source",
+        "mksdk-source"
+      ],
+      "products": [
+        "BigSurfBTSkip.kext"
+      ],
+      "install": {
+        "esp-kext": "BigSurfBTSkip.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfBTSkip"
+        ],
+        "libraries": {
+          "as.vit9696.Lilu": "1.7.2"
+        }
+      }
+    },
+    "amfi": {
+      "sources": [
+        "kexts/BigSurfAMFI",
+        "tools/build-amfi.py"
+      ],
+      "build": [
+        "tools/build-amfi.py",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "lilu-source",
+        "mksdk-source"
+      ],
+      "products": [
+        "BigSurfAMFI.kext"
+      ],
+      "install": {
+        "esp-kext": "BigSurfAMFI.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfAMFI"
+        ],
+        "libraries": {
+          "as.vit9696.Lilu": "1.7.2"
+        }
+      }
+    },
+    "thunderbolt": {
+      "note": "Thunderbolt support is not fully verified yet.",
+      "sources": [
+        "kexts/BigSurfThunderbolt",
+        "tools/build-thunderbolt.py"
+      ],
+      "build": [
+        "tools/build-thunderbolt.py",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "mksdk-source"
+      ],
+      "products": [
+        "BigSurfThunderbolt.kext"
+      ],
+      "install": {
+        "esp-kext": "BigSurfThunderbolt.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfThunderbolt"
+        ]
+      }
+    },
+    "sched": {
+      "sources": [
+        "kexts/BigSurfSched",
+        "userspace/BigSurfSched",
+        "tools/build-sched.py",
+        "tools/preflight-sched.py"
+      ],
+      "build": [
+        "tools/build-sched.py",
+        "--kernel",
+        "{boot_kc}",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "lilu-source",
+        "mksdk-source",
+        "boot-kc"
+      ],
+      "products": [
+        "BigSurfSched.kext",
+        "bigsurf-sched",
+        "bigsurf-schedd"
+      ],
+      "install": {
+        "esp-kext": "BigSurfSched.kext",
+        "provision": "sched"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfSched"
+        ],
+        "libraries": {
+          "as.vit9696.Lilu": "1.7.2"
+        }
+      }
+    },
+    "power": {
+      "sources": [
+        "kexts/BigSurfPower",
+        "tools/build-power.py",
+        "tools/preflight-power.py",
+        "tools/verify-power-kdk.py",
+        "tools/bigsurf-pin.cpp"
+      ],
+      "build": [
+        "tools/build-power.py",
+        "--kernel",
+        "{boot_kc}",
+        "--kdk-dwarf",
+        "{unpacked:kdk-25G241}/KDK.pkg/Payload/System/Library/Kernels/kernel.dSYM/Contents/Resources/DWARF/kernel",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "lilu-source",
+        "mksdk-source",
+        "virtualsmc-source",
+        "kdk-25G241",
+        "boot-kc"
+      ],
+      "products": [
+        "BigSurfPower.kext",
+        "bigsurf-pin"
+      ],
+      "install": {
+        "esp-kext": "BigSurfPower.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfPower"
+        ],
+        "libraries": {
+          "as.vit9696.Lilu": "1.7.2"
+        }
+      }
+    },
+    "package-diag": {
+      "sources": [
+        "diagnostics/PackageMapDiag",
+        "tools/build-package-diag.py",
+        "tools/preflight-package-diag.py"
+      ],
+      "build": [
+        "tools/build-package-diag.py",
+        "--kernel",
+        "{boot_kc}",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "lilu-source",
+        "mksdk-source",
+        "boot-kc"
+      ],
+      "products": [
+        "PackageMapDiag.kext"
+      ],
+      "install": {
+        "esp-kext": "PackageMapDiag.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.PackageMapDiag"
+        ],
+        "libraries": {
+          "as.vit9696.Lilu": "1.7.2"
+        }
+      }
+    },
+    "typecover": {
+      "sources": [
+        "drivers/TypeCover",
+        "drivers/LPSS/build/hid_sdk.py",
+        "tools/build-typecover.py",
+        "tools/test-typecover.py",
+        "tools/prepare-typecover.py",
+        "tools/collect-typecover-linux.py",
+        "tools/kext_vtable_alias.py"
+      ],
+      "build": [
+        "tools/build-typecover.py",
+        "--deps",
+        "{root}/build/typecover-deps",
+        "--kdk",
+        "{unpacked:kdk-25G241}/KDK.pkg/Payload",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "typecover-mksdk",
+        "typecover-voodooinput",
+        "kdk-25G241"
+      ],
+      "products": [
+        "VoodooInput.kext",
+        "VoodooSerial.kext",
+        "TypeCoverSAM.kext",
+        "TypeCoverHID.kext",
+        "manifest.json"
+      ],
+      "install": {
+        "esp-kext": [
+          "VoodooSerial.kext",
+          "TypeCoverSAM.kext",
+          "TypeCoverHID.kext"
+        ]
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "com.xavier.VoodooSerial",
+          "org.bigsurf.TypeCoverSAM",
+          "org.bigsurf.TypeCoverHID"
+        ],
+        "order_after": {
+          "org.bigsurf.TypeCoverHID": [
+            "as.acidanthera.voodoo.driver.VoodooInput"
+          ]
+        },
+        "guards": [
+          "typecover-set"
+        ]
+      }
+    },
+    "sam-clients": {
+      "sources": [
+        "drivers/SAMClients",
+        "drivers/TypeCover",
+        "tools/build-sam-clients.py"
+      ],
+      "build": [
+        "tools/build-sam-clients.py",
+        "--deps",
+        "{root}/build/typecover-deps",
+        "--transport-binary",
+        "{build:typecover}/TypeCoverSAM.kext/Contents/MacOS/TypeCoverSAM",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "typecover-mksdk",
+        "lilu-source",
+        "virtualsmc-source"
+      ],
+      "products": [
+        "SAMTelemetry.kext"
+      ],
+      "install": {
+        "esp-kext": "SAMTelemetry.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.SAMTelemetry"
+        ],
+        "personality_off": [
+          "EnableLocalPowerCycle",
+          "BigSurfSAMWakeEnabled",
+          "BigSurfPostureCandidate"
+        ]
+      }
+    },
+    "sam-wake": {
+      "sources": [
+        "drivers/SAMWake",
+        "drivers/LPSS/GPIO",
+        "drivers/TypeCover/BigSurface",
+        "drivers/TypeCover/build",
+        "drivers/TypeCover/dependencies.json",
+        "tools/build-sam-wake.py"
+      ],
+      "build": [
+        "tools/build-sam-wake.py",
+        "--deps",
+        "{root}/build/typecover-deps",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "typecover-mksdk"
+      ],
+      "products": [
+        "SAMWake.kext"
+      ],
+      "install": {
+        "esp-kext": "SAMWake.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.SAMWake"
+        ]
+      }
+    },
+    "audio": {
+      "sources": [
+        "drivers/Audio",
+        "drivers/TypeCover/build",
+        "drivers/TypeCover/dependencies.json",
+        "tools/build-audio.py",
+        "tools/toolchain.py",
+        "config/toolchain.json"
+      ],
+      "build": [
+        "tools/build-audio.py",
+        "--deps",
+        "{root}/build/typecover-deps",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "typecover-mksdk",
+        "kdk-25G241"
+      ],
+      "products": [
+        "BigSurfAudio.kext"
+      ],
+      "install": {
+        "esp-kext": "BigSurfAudio.kext",
+        "auxkc": {
+          "audio": "BigSurfAudio.kext"
+        }
+      },
+      "install_by_library": {
+        "library": "com.apple.iokit.IOAudioFamily",
+        "bundle": "BigSurfAudio.kext"
+      },
+      "variants": [
+        "audio-auxkc"
+      ],
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.Audio"
+        ],
+        "forbid_libraries": [
+          "com.apple.iokit.IOAudioFamily"
+        ],
+        "refuse_boot_args": [
+          "bigsurfaudio"
+        ]
+      }
+    },
+    "audio-auxkc": {
+      "sources": [
+        "drivers/Audio",
+        "drivers/TypeCover/build",
+        "drivers/TypeCover/dependencies.json",
+        "tools/build-audio.py",
+        "tools/toolchain.py",
+        "config/toolchain.json"
+      ],
+      "build": [
+        "tools/build-audio.py",
+        "--deps",
+        "{root}/build/typecover-deps",
+        "--variant",
+        "auxkc",
+        "--sof-firmware",
+        "{root}/refs/sof-bin/v2.14.x/sof-ipc4-v2.14.1/lnl/intel-signed/sof-lnl.ri",
+        "--sof-drc-library",
+        "{root}/refs/sof-bin/v2.14.x/sof-ipc4-lib-v2.14.1/lnl/intel-signed/drc.llext",
+        "--sof-mic-topology",
+        "{root}/refs/sof-bin/v2.14.x/sof-ipc4-tplg-v2.14/sof-sdca-mic-id4.tplg",
+        "--sof-speaker-topology",
+        "{root}/refs/sof-bin/v2.14.x/sof-ipc4-tplg-v2.14/sof-sdca-1amp-id2.tplg",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "typecover-mksdk",
+        "kdk-25G241"
+      ],
+      "refs": [
+        "sof-bin"
+      ],
+      "products": [
+        "BigSurfAudio.kext"
+      ]
+    },
+    "lpss": {
+      "sources": [
+        "drivers/LPSS",
+        "userspace/BigSurfTouch",
+        "drivers/TypeCover/build",
+        "drivers/TypeCover/dependencies.json",
+        "drivers/SAMClients/CallbackHandoff.hpp",
+        "tools/build-lpss-gpio.py",
+        "tools/build-lpss-i2c.py",
+        "tools/build-lpss-hid.py",
+        "tools/build-lpss-buttons.py",
+        "tools/kext_vtable_alias.py",
+        "tools/test-lpss-i2c.py",
+        "tools/test-lpss-hid-probe.py"
+      ],
+      "build": [
+        [
+          "tools/build-lpss-gpio.py",
+          "--deps",
+          "{root}/build/typecover-deps",
+          "--output",
+          "{output}/gpio"
+        ],
+        [
+          "tools/build-lpss-i2c.py",
+          "--deps",
+          "{root}/build/typecover-deps",
+          "--output",
+          "{output}/i2c"
+        ],
+        [
+          "tools/build-lpss-hid.py",
+          "--deps",
+          "{root}/build/typecover-deps",
+          "--i2c-binary",
+          "{output}/i2c/VoodooI2C.kext/Contents/MacOS/VoodooI2C",
+          "--kernel-collection",
+          "{boot_kc}",
+          "--kdk",
+          "{unpacked:kdk-25G241}/KDK.pkg/Payload",
+          "--output",
+          "{output}/hid"
+        ],
+        [
+          "tools/build-lpss-buttons.py",
+          "--deps",
+          "{root}/build/typecover-deps",
+          "--gpio-binary",
+          "{output}/gpio/LunarGPIO.kext/Contents/MacOS/LunarGPIO",
+          "--kernel-collection",
+          "{boot_kc}",
+          "--kdk",
+          "{unpacked:kdk-25G241}/KDK.pkg/Payload",
+          "--enable-input",
+          "--output",
+          "{output}/buttons"
+        ]
+      ],
+      "inputs": [
+        "typecover-mksdk",
+        "typecover-voodooinput",
+        "kdk-25G241",
+        "boot-kc"
+      ],
+      "products": [
+        "gpio/LunarGPIO.kext",
+        "i2c/VoodooI2C.kext",
+        "hid/VoodooInput.kext",
+        "hid/BigSurfI2CHID.kext",
+        "buttons/PlatformButtons.kext",
+        "hid/bigsurf-touch-keyboard",
+        "hid/bigsurf-pen-session",
+        "hid/BigSurfTouchReceiver.app/Contents/MacOS/bigsurf-touch-receiver",
+        "hid/bigsurf-contact-probe"
+      ],
+      "install": {
+        "esp-kext": [
+          "gpio/LunarGPIO.kext",
+          "i2c/VoodooI2C.kext",
+          "hid/VoodooInput.kext",
+          "hid/BigSurfI2CHID.kext",
+          "buttons/PlatformButtons.kext"
+        ],
+        "provision": [
+          "touch-keyboard",
+          "pen-session",
+          "touch-receiver",
+          "contact-probe"
+        ]
+      },
+      "provision_dir": "hid",
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.LunarGPIO",
+          "com.alexandred.VoodooI2C",
+          "as.acidanthera.voodoo.driver.VoodooInput",
+          "org.bigsurf.I2CHID",
+          "org.bigsurf.PlatformButtons"
+        ],
+        "personality_off": [
+          "EnableLocalPowerCycle",
+          "BigSurfSAMWakeEnabled",
+          "BigSurfPostureCandidate"
+        ],
+        "personality_set": {
+          "com.alexandred.VoodooI2C": {
+            "BigSurfI2CQualification": {
+              "IOPropertyMatch": {
+                "IOName": "MSHW0585"
+              }
+            }
+          }
+        },
+        "order_after": {
+          "org.bigsurf.I2CHID": [
+            "as.acidanthera.voodoo.driver.VoodooInput"
+          ],
+          "org.bigsurf.TypeCoverHID": [
+            "as.acidanthera.voodoo.driver.VoodooInput"
+          ]
+        },
+        "guards": [
+          "touch-production"
+        ]
+      }
+    },
+    "wifi": {
+      "sources": [
+        "kexts/BigSurfWiFi",
+        "tools/build-be201-wifi-runtime.py",
+        "tools/build-be201.py",
+        "tools/fetch-be201-wifi-deps.py"
+      ],
+      "build": [
+        "tools/build-be201-wifi-runtime.py",
+        "--itlwm-ref",
+        "{root}/refs/itlwm",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "mksdk-source"
+      ],
+      "refs": [
+        "itlwm",
+        "linux-firmware"
+      ],
+      "products": [
+        "BigSurfWiFi.kext"
+      ],
+      "install": {
+        "esp-kext": "BigSurfWiFi.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfWiFi"
+        ]
+      }
+    },
+    "bluetooth": {
+      "sources": [
+        "kexts/BigSurfBluetooth",
+        "tools/build-be201-bluetooth-runtime.py",
+        "tools/build-be201.py"
+      ],
+      "build": [
+        "tools/build-be201-bluetooth-runtime.py",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "mksdk-source"
+      ],
+      "refs": [
+        "linux-firmware"
+      ],
+      "products": [
+        "BigSurfBluetooth.kext"
+      ],
+      "install": {
+        "esp-kext": "BigSurfBluetooth.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfBluetooth"
+        ]
+      }
+    },
+    "xe": {
+      "sources": [
+        "kexts/BigSurfXe",
+        "kexts/BigSurfPower/src",
+        "drivers/GPU",
+        "drivers/TypeCover/build/validation.py",
+        "tools/build-xe.py",
+        "tools/preflight-xe.py",
+        "tools/vendor-xe.py",
+        "tools/fork-xe.py",
+        "tools/audit-xe.py",
+        "refs.lock"
+      ],
+      "build": [
+        "tools/build-xe.py",
+        "--deps",
+        "{root}/build/typecover-deps",
+        "--kdk",
+        "{unpacked:kdk-25G241}/KDK.pkg/Payload",
+        "--stage-profile",
+        "disp",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "typecover-mksdk",
+        "kdk-25G241"
+      ],
+      "refs": [
+        "linux-6.14",
+        "drm-kmod",
+        "freebsd-src",
+        "nullmoth-gpuport",
+        "nullmoth-xe",
+        "linux-firmware",
+        "mackernelsdk"
+      ],
+      "products": [
+        "BigSurfXe.kext",
+        "build.json"
+      ],
+      "install": {
+        "esp-kext": "BigSurfXe.kext"
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.BigSurfXe"
+        ],
+        "guards": [
+          "xe-build"
+        ],
+        "xe_profile": "disp"
+      }
+    },
+    "display": {
+      "sources": [
+        "drivers/Display",
+        "drivers/GPU",
+        "kexts/BigSurfAccel/src",
+        "kexts/BigSurfAccel/vendor/wtl",
+        "drivers/TypeCover/build/validation.py",
+        "tools/test-display.py",
+        "tools/build-display.py",
+        "tools/preflight-display.py"
+      ],
+      "build": [
+        "tools/test-display.py",
+        "--deps",
+        "{root}/build/typecover-deps",
+        "--kdk",
+        "{unpacked:kdk-25G241}/KDK.pkg/Payload",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "typecover-mksdk",
+        "kdk-25G241"
+      ],
+      "products": [
+        "candidate/BigSurfDisplay.kext",
+        "candidate-early/BigSurfDisplayEarly.kext",
+        "report.json"
+      ],
+      "install": {
+        "esp-kext": "candidate-early/BigSurfDisplayEarly.kext",
+        "auxkc": {
+          "display": "candidate/BigSurfDisplay.kext"
+        }
+      },
+      "reboots": 1,
+      "kit": {
+        "identifiers": [
+          "org.bigsurf.DisplayEarly"
+        ],
+        "guards": [
+          "display-early"
+        ]
+      }
+    },
+    "accel": {
+      "sources": [
+        "kexts/BigSurfAccel",
+        "kexts/BigSurfXe/glue/core/DrmClientCore.cpp",
+        "kexts/BigSurfXe/glue/core/DrmClientCore.hpp",
+        "kexts/BigSurfXe/glue/core/Core.hpp",
+        "tools/build-accel.py",
+        "tools/inspect-accel-abi.py",
+        "tools/accel_abi_macho.py",
+        "tools/preflight-display.py"
+      ],
+      "build": [
+        "tools/build-accel.py",
+        "--deps",
+        "{root}/build/typecover-deps",
+        "--kdk",
+        "{unpacked:kdk-25G241}/KDK.pkg/Payload",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [
+        "typecover-mksdk",
+        "kdk-25G241"
+      ],
+      "products": [
+        "BigSurfAccel.kext",
+        "build.json"
+      ],
+      "install": {
+        "auxkc": {
+          "accel": "BigSurfAccel.kext"
+        }
+      },
+      "reboots": 1
+    },
+    "ace": {
+      "sources": [
+        "userspace/BigSurfAce",
+        "tools/build-ace.py"
+      ],
+      "build": [
+        "tools/build-ace.py",
+        "build",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [],
+      "products": [
+        "package/ace/bin/aced",
+        "package/ui/BigSurf Ace.app/Contents/MacOS/BigSurfAce",
+        "package/ui/BigSurf Ace.app/Contents/PlugIns/BigSurfAceWidgets.appex/Contents/MacOS/BigSurfAceWidgets",
+        "build.json"
+      ],
+      "install": {
+        "provision": "ace"
+      },
+      "reboots": 0
+    },
+    "field": {
+      "sources": [
+        "userspace/BigSurfField",
+        "tools/stall-recorder"
+      ],
+      "build": [
+        "userspace/BigSurfField/build.py",
+        "build",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [],
+      "products": [
+        "bigsurf-field",
+        "org.bigsurf.field.plist",
+        "build.json"
+      ],
+      "install": {
+        "provision": "field"
+      },
+      "reboots": 0
+    },
+    "chrome-gpu-launcher": {
+      "sources": [
+        "tools/chrome-gpu-launcher",
+        "tools/build-chrome-gpu-launcher.py"
+      ],
+      "build": [
+        "tools/build-chrome-gpu-launcher.py",
+        "build",
+        "--output",
+        "{output}"
+      ],
+      "inputs": [],
+      "products": [
+        "Chrome (BigSurf GPU).app/Contents/MacOS/ChromeGPULauncher",
+        "build.json"
+      ],
+      "install": {
+        "provision": "chrome-gpu-launcher"
+      },
+      "reboots": 0
+    }
+  }
+}

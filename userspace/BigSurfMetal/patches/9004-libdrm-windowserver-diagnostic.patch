@@ -1,0 +1,149 @@
+--- a/xf86drm.c
++++ b/xf86drm.c
+@@ -61,6 +61,12 @@
+ #include "drm_fourcc.h"
+ 
+ #include "util_math.h"
++#ifdef __APPLE__
++#include "bs_drm_diag.h"
++#define BS_DRM_DIAG(...) bs_drm_diag(__VA_ARGS__)
++#else
++#define BS_DRM_DIAG(...) ((void)0)
++#endif
+ 
+ #ifdef __DragonFly__
+ #define DRM_MAJOR 145
+@@ -1027,12 +1033,16 @@
+         return -EINVAL;
+ 
+     sprintf(buf, dev_name, DRM_DIR_NAME, minor);
+-    if ((fd = open(buf, O_RDWR | O_CLOEXEC)) >= 0)
+-        return fd;
++    fd = open(buf, O_RDWR | O_CLOEXEC);
++    BS_DRM_DIAG("minor-open path=%s mode=rw fd=%d errno=%d", buf, fd, fd < 0 ? errno : 0);
++    if (fd >= 0) return fd;
+ #ifdef __APPLE__
+-    /* a sandbox that denies writing the node (WindowServer's): read-only, its ioctls go through IOKit (drmNmxIoctl) */
+-    if (errno == EPERM && (fd = open(buf, O_RDONLY | O_CLOEXEC)) >= 0)
+-        return fd;
++    /* Preserve the existing EPERM-only read-only retry. */
++    if (errno == EPERM) {
++        fd = open(buf, O_RDONLY | O_CLOEXEC);
++        BS_DRM_DIAG("minor-open path=%s mode=ro fd=%d errno=%d", buf, fd, fd < 0 ? errno : 0);
++        if (fd >= 0) return fd;
++    }
+ #endif
+     return -errno;
+ }
+@@ -4920,16 +4930,23 @@
+         return -EINVAL;
+ 
+     sysdir = opendir(DRM_DIR_NAME);
++    BS_DRM_DIAG("enum-opendir ok=%d errno=%d", sysdir != NULL, sysdir ? 0 : errno);
+ #ifdef __APPLE__
+-    if (!sysdir && (errno == EPERM || errno == EACCES))
+-        return drm_darwin_sandbox_devices(flags, devices, max_devices);
+-#endif
+-    if (!sysdir)
++    if (!sysdir && (errno == EPERM || errno == EACCES)) {
++        ret = drm_darwin_sandbox_devices(flags, devices, max_devices);
++        BS_DRM_DIAG("enum-fallback result=%d errno=%d", ret, errno);
++        return ret;
++    }
++#endif
++    if (!sysdir) {
++        BS_DRM_DIAG("enum-result result=%d errno=%d", -errno, errno);
+         return -errno;
++    }
+ 
+     i = 0;
+     while ((dent = readdir(sysdir))) {
+         ret = process_device(&device, dent->d_name, -1, devices != NULL, flags);
++        BS_DRM_DIAG("enum-node name=%s result=%d errno=%d", dent->d_name, ret, errno);
+         if (ret)
+             continue;
+ 
+@@ -4961,9 +4978,12 @@
+ 
+     closedir(sysdir);
+ 
+-    if (devices != NULL)
+-        return MIN2(device_count, max_devices);
+-
++    if (devices != NULL) {
++        ret = MIN2(device_count, max_devices);
++        BS_DRM_DIAG("enum-result result=%d errno=%d", ret, errno);
++        return ret;
++    }
++    BS_DRM_DIAG("enum-result result=%d errno=%d", device_count, errno);
+     return device_count;
+ }
+ 
+@@ -5435,9 +5455,11 @@
+     for (i = 0; i < sizeof(providers) / sizeof(providers[0]) && !conn; i++) {
+         io_service_t svc = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching(providers[i]));
+ 
++        BS_DRM_DIAG("provider-match name=%s found=%d", providers[i], svc != 0);
+         if (!svc)
+             continue;
+         kern_return_t kr = IOServiceOpen(svc, mach_task_self(), 'BSXD', &conn);
++        BS_DRM_DIAG("provider-open name=%s kr=0x%x connected=%d", providers[i], kr, conn != 0);
+         if (kr != KERN_SUCCESS) {
+             os_log_error(nmx_log(), "DRM client on %{public}s: IOServiceOpen 0x%x", providers[i], kr);
+             conn = 0;
+@@ -5516,15 +5538,19 @@
+     io_connect_t conn = nmx_uc_get(fd);
+     if (!conn) {
+         int ret = ioctl(fd, request, arg);
++        if (request == DRM_IOCTL_GET_PCIINFO) BS_DRM_DIAG("pciinfo-native fd=%d result=%d errno=%d", fd, ret, ret ? errno : 0);
+         if (ret == 0 || errno != EPERM)
+             return ret;
+         conn = nmx_uc_bind(fd);
++        if (request == DRM_IOCTL_GET_PCIINFO) BS_DRM_DIAG("pciinfo-bind fd=%d connected=%d errno=%d", fd, conn != 0, errno);
+         if (!conn) {
+             errno = EPERM;
+             return -1;
+         }
+     }
+-    return nmx_uc_call(conn, request, arg);
++    int result = nmx_uc_call(conn, request, arg);
++    if (request == DRM_IOCTL_GET_PCIINFO) BS_DRM_DIAG("pciinfo-client fd=%d result=%d errno=%d", fd, result, result ? errno : 0);
++    return result;
+ }
+ 
+ /* the node the IOKit client opens (IOAccelBigSurfXeDRMClient::start) */
+@@ -5564,16 +5590,21 @@
+ drm_public int drmNmxOpen(const char *path, int flags)
+ {
+     int fd = open(path, flags);
++    BS_DRM_DIAG("anv-open path=%s flags=0x%x fd=%d errno=%d", path, flags, fd, fd < 0 ? errno : 0);
+ 
+-    if (fd < 0 && (errno == EPERM || errno == EACCES) && (flags & O_ACCMODE) != O_RDONLY)
++    if (fd < 0 && (errno == EPERM || errno == EACCES) && (flags & O_ACCMODE) != O_RDONLY) {
+         fd = open(path, (flags & ~O_ACCMODE) | O_RDONLY);
++        BS_DRM_DIAG("anv-open-ro path=%s fd=%d errno=%d", path, fd, fd < 0 ? errno : 0);
++    }
+     if (fd >= 0) {
+         nmx_uc_forget(fd);
+         return fd;
+     }
+     if ((errno != EPERM && errno != EACCES) || strcmp(path, NMX_UC_NODE) != 0)
+         return -1;
+-    return nmx_token_open(flags & O_CLOEXEC);
++    fd = nmx_token_open(flags & O_CLOEXEC);
++    BS_DRM_DIAG("anv-open-token fd=%d errno=%d", fd, fd < 0 ? errno : 0);
++    return fd;
+ }
+ 
+ drm_public int drmNmxClose(int fd)
+@@ -5589,7 +5620,9 @@
+     drmDevicePtr dev;
+     char *addr;
+ 
+-    if (nmx_uc_call(conn, DRM_IOCTL_GET_PCIINFO, &pinfo)) {
++    int pci_result = nmx_uc_call(conn, DRM_IOCTL_GET_PCIINFO, &pinfo);
++    BS_DRM_DIAG("pciinfo-enumeration result=%d errno=%d", pci_result, pci_result ? errno : 0);
++    if (pci_result) {
+         os_log_error(nmx_log(), "DRM_IOCTL_GET_PCIINFO through the DRM client: errno %d", errno);
+         return -errno;
+     }

@@ -1,0 +1,1 @@
+mode=armed timeout=120s beats=8 age=1s phase=idle(1s) failures=0 last-failure=none/0(0s) sleeps=0 wakes=0 woke=0s test=0 probe=0s late-max=3ms nmi=yes reason-first=yes shutdown-check=yes power-notify=yes status="running; NMI backtraces available, reason first in the panic log"

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- #502 passive stall recorder: /Library/LaunchDaemons/org.bigsurf.stall.plist, root:wheel 0644.
+     Runs /usr/local/libexec/bigsurf-stall from boot on; output in /var/log/bigsurf-stall/.
+     ProcessType Interactive: without it launchd applies light resource limits, whose timer coalescing let each 50 ms
+     sleep wake about 27 ms late (run Z5: 13 polls a second). The work per poll is unchanged. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.bigsurf.stall</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/usr/local/libexec/bigsurf-stall</string>
+		<string>--dir</string>
+		<string>/var/log/bigsurf-stall</string>
+	</array>
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<true/>
+	<key>ThrottleInterval</key>
+	<integer>30</integer>
+	<key>StandardErrorPath</key>
+	<string>/var/log/bigsurf-stall.err</string>
+</dict>
+</plist>

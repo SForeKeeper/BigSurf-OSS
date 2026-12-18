@@ -1,0 +1,52 @@
+#!/bin/sh
+# hecate-mode software|vaapi: update the owner's Hecate encoder setting in place and (re)start the host.
+# hecate-mode stop: stop it. Runs as the owner (no root), in or over ssh into their GUI session.
+set -eu
+C="$HOME/.config/sunshine/bigsurf-hecate.conf"
+A="$HOME/Library/LaunchAgents/org.bigsurf.hecate.plist"
+D="gui/$(id -u)"
+
+patch_conf() {
+  mode=$1
+  mkdir -p "$(dirname "$C")"
+  if [ ! -f "$C" ]; then
+    cp "/opt/bigsurf-hecate/etc/$mode.conf" "$C"
+    return 0
+  fi
+  tmp=$(mktemp "$C.tmp.XXXXXX")
+  trap 'rm -f "$tmp"' EXIT HUP INT TERM
+  awk -v mode="$mode" '
+    BEGIN { found_enc = 0; found_adapter = 0 }
+    /^[[:space:]]*encoder[[:space:]]*=/ {
+      if (!found_enc) { print "encoder = " mode; found_enc = 1 }
+      next
+    }
+    /^[[:space:]]*adapter_name[[:space:]]*=/ {
+      if (mode == "vaapi") {
+        if (!found_adapter) { print "adapter_name = /dev/dri/renderD128"; found_adapter = 1 }
+        next
+      }
+      next
+    }
+    { print }
+    END {
+      if (!found_enc) print "encoder = " mode
+      if (mode == "vaapi" && !found_adapter) print "adapter_name = /dev/dri/renderD128"
+    }
+  ' "$C" >"$tmp"
+  mv "$tmp" "$C"
+  trap - EXIT HUP INT TERM
+}
+
+case "${1:-}" in
+  software|vaapi) patch_conf "$1" ;;
+  stop) launchctl bootout "$D/org.bigsurf.hecate" 2>/dev/null || true; echo "HECATE-STOPPED"; exit 0 ;;
+  *) echo "usage: hecate-mode software|vaapi|stop" >&2; exit 2 ;;
+esac
+launchctl bootout "$D/org.bigsurf.hecate" 2>/dev/null || true
+# bootout returns before launchd has removed the service; a bootstrap in that window fails with
+# "5: Input/output error" and leaves the host unloaded (#1058 install), so wait up to 10 s for it to go.
+i=0
+while launchctl print "$D/org.bigsurf.hecate" >/dev/null 2>&1 && [ $i -lt 50 ]; do sleep 0.2; i=$((i + 1)); done
+launchctl bootstrap "$D" "$A"
+echo "HECATE-STARTED mode=$1 pid=$(launchctl print "$D/org.bigsurf.hecate" | awk '/^\tpid =/{print $3}')"

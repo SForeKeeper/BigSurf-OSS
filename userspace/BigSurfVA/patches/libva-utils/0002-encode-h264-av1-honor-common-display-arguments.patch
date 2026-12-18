@@ -1,0 +1,27 @@
+From: BigSurf
+Subject: [PATCH] encode: honor common display arguments in H.264 and AV1
+
+Like hevcencode, consume the common --display and --device arguments before
+parsing codec-specific options. Without this, these encoders reject an explicit
+Intel render node and can open another GPU on a multi-GPU host.
+
+--- a/encode/h264encode.c
++++ b/encode/h264encode.c
+@@ -2454,6 +2454,7 @@ int main(int argc, char **argv)
+ {
+     unsigned int start;
+
++    va_init_display_args(&argc, argv);
+     process_cmdline(argc, argv);
+
+     print_input();
+--- a/encode/av1encode.c
++++ b/encode/av1encode.c
+@@ -2957,6 +2957,7 @@ int main(int argc, char **argv)
+ {
+     unsigned int start;
+
++    va_init_display_args(&argc, argv);
+     process_cmdline(argc, argv);
+
+     print_input();

@@ -1,0 +1,14 @@
+debug.bigsurfxe_waits: clears-wb=0 clears-other=1573 freed-pages=4961930
+create count=3162 total-ns=3206520962 max-ns=91253251 over-1ms=677 over-8ms=43
+create-vm-resv count=3162 total-ns=34544068 max-ns=13640776 over-1ms=4 over-8ms=2
+map count=1009 total-ns=2037499309 max-ns=589330657 over-1ms=544 over-8ms=16
+map-mmap-sem count=1009 total-ns=262403 max-ns=1945 over-1ms=0 over-8ms=0
+map-resv count=70640 total-ns=4354245 max-ns=562351 over-1ms=0 over-8ms=0
+map-kernel-fence count=6 total-ns=194100 max-ns=53486 over-1ms=0 over-8ms=0
+map-user count=1009 total-ns=1974579742 max-ns=588602199 over-1ms=494 over-8ms=15
+bind count=41148 total-ns=24024386672 max-ns=587236045 over-1ms=7225 over-8ms=104
+bind-vm-lock count=41148 total-ns=6495689 max-ns=21417 over-1ms=0 over-8ms=0
+kernel-sa count=11331 total-ns=12258106 max-ns=572759 over-1ms=0 over-8ms=0
+free-pages count=55493 total-ns=38574707321 max-ns=132196711 over-1ms=1500 over-8ms=844
+pool-grow count=1112 total-ns=418787809 max-ns=6728843 over-1ms=18 over-8ms=0
+fence-history sample=26470664871155 written=0 dropped=0

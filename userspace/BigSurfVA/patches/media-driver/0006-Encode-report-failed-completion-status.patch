@@ -1,0 +1,133 @@
+From: BigSurf <bigsurf@local>
+Subject: [PATCH] Encode: report existing failed completion snapshots (#458)
+
+Error-only diagnostics, with no new register reads, waits or encode changes.
+
+--- a/media_softlet/linux/common/codec/ddi/enc/ddi_encode_base_specific.cpp
++++ b/media_softlet/linux/common/codec/ddi/enc/ddi_encode_base_specific.cpp
+@@ -24,6 +24,7 @@
+ //! \brief    Implements base class for DDI media encode and encode parameters parser
+ //!
+ 
++#include <cstdio>
+ #include "media_libva_util.h"
+ #include "ddi_encode_base_specific.h"
+ #include "media_libva_util_next.h"
+@@ -176,6 +177,22 @@
+     uint32_t timeOutCount = 0;
+     VAStatus eStatus      = VA_STATUS_SUCCESS;
+ 
++    // #458: failure-only readout of the existing status snapshot; no new waits.
++    uint32_t reportedCodecStatus = 0xffffffff;
++    uint32_t reportedBytes       = 0;
++    auto reportFailure = [&](const char *branch, MOS_STATUS mosStatus)
++    {
++        std::fprintf(stderr,
++            "bigsurf-encode-status: branch=%s mos_status=%d codec_status=%u "
++            "bytes=%u requested_bytes=%u bo_bytes=%llu polls=%u "
++            "segment_status=0x%x queue_status=%u\n",
++            branch, static_cast<int>(mosStatus), reportedCodecStatus, reportedBytes,
++            static_cast<unsigned>(mediaBuf->iSize),
++            static_cast<unsigned long long>(mediaBuf->bo ? mediaBuf->bo->size : 0),
++            timeOutCount, m_encodeCtx->BufMgr.pCodedBufferSegment->status,
++            static_cast<unsigned>(eStatus));
++    };
++
+     // Get encoded frame information from status buffer queue.
+     while (VA_STATUS_SUCCESS == (eStatus = GetSizeFromStatusReportBuffer(mediaBuf, &size, &status, &index)))
+     {
+@@ -188,6 +205,8 @@
+ 
+             if (status & VA_CODED_BUF_STATUS_BAD_BITSTREAM)
+             {
++                reportedBytes = size;
++                reportFailure("cached-bad-bitstream", MOS_STATUS_SUCCESS);
+                 return VA_STATUS_ERROR_ENCODING_ERROR;
+             }
+             break;
+@@ -201,11 +220,15 @@
+         uint16_t numStatus = 1;
+         MOS_STATUS mosStatus = MOS_STATUS_SUCCESS;
+         mosStatus = m_encodeCtx->pCodecHal->GetStatusReport(encodeStatusReportData, numStatus);
++        reportedCodecStatus = encodeStatusReportData[0].codecStatus;
++        reportedBytes       = encodeStatusReportData[0].bitstreamSize;
+         if (MOS_STATUS_NOT_ENOUGH_BUFFER == mosStatus)
+         {
++            reportFailure("backend-not-enough-buffer", mosStatus);
+             return VA_STATUS_ERROR_NOT_ENOUGH_BUFFER;
+         } else if (MOS_STATUS_SUCCESS != mosStatus)
+         {
++            reportFailure("backend-failure", mosStatus);
+             return VA_STATUS_ERROR_ENCODING_ERROR;
+         }
+ 
+@@ -236,6 +259,7 @@
+                 m_encodeCtx->BufMgr.pCodedBufferSegment->size = 0;
+                 m_encodeCtx->BufMgr.pCodedBufferSegment->status |= VA_CODED_BUF_STATUS_BAD_BITSTREAM;
+                 m_encodeCtx->statusReportBuf.ulUpdatePosition = (m_encodeCtx->statusReportBuf.ulUpdatePosition + 1) % DDI_ENCODE_MAX_STATUS_REPORT_BUFFER;
++                reportFailure("queue-update-failure", mosStatus);
+                 return VA_STATUS_ERROR_ENCODING_ERROR;
+             }
+ 
+@@ -269,6 +293,7 @@
+                 m_encodeCtx->BufMgr.pCodedBufferSegment->status |= VA_CODED_BUF_STATUS_BAD_BITSTREAM;
+                 UpdateStatusReportBuffer(encodeStatusReportData[0].bitstreamSize, m_encodeCtx->BufMgr.pCodedBufferSegment->status);
+                 DDI_CODEC_ASSERTMESSAGE("Something unexpected happened in HW, return error to application");
++                reportFailure("incomplete-poll-expired", mosStatus);
+                 return VA_STATUS_ERROR_ENCODING_ERROR;
+             }
+         }
+@@ -279,6 +304,7 @@
+             m_encodeCtx->BufMgr.pCodedBufferSegment->size = 0;
+             m_encodeCtx->BufMgr.pCodedBufferSegment->status |= VA_CODED_BUF_STATUS_BAD_BITSTREAM;
+             UpdateStatusReportBuffer(encodeStatusReportData[0].bitstreamSize, m_encodeCtx->BufMgr.pCodedBufferSegment->status);
++            reportFailure("codec-error", mosStatus);
+             return VA_STATUS_ERROR_ENCODING_ERROR;
+         }
+         else
+@@ -289,6 +315,7 @@
+ 
+     if (eStatus != VA_STATUS_SUCCESS)
+     {
++        reportFailure("queue-or-extra-status-failure", MOS_STATUS_SUCCESS);
+         return VA_STATUS_ERROR_OPERATION_FAILED;
+     }
+ 
+--- a/media_softlet/agnostic/common/codec/hal/enc/shared/statusreport/encode_status_report.cpp
++++ b/media_softlet/agnostic/common/codec/hal/enc/shared/statusreport/encode_status_report.cpp
+@@ -25,6 +25,7 @@
+ //! \details  
+ //!
+ #include <cmath>
++#include <cstdio>
+ #include "encode_status_report.h"
+ 
+ namespace encode {
+@@ -407,6 +408,27 @@
+                              (uint32_t &)statusReportData->codecStatus,
+                              statusReportData->bitstreamSize);
+ 
++        // #458: expose the already mapped completion snapshot only on failure.
++        if (eStatus != MOS_STATUS_SUCCESS || statusReportData->codecStatus == CODECHAL_STATUS_ERROR)
++        {
++            std::fprintf(stderr,
++                "bigsurf-encode-raw-status: index=%u mos_status=%d codec_status=%u "
++                "func=%u completed=%u mfx_status=0x%x rcs_status=0x%x "
++                "huc_status=0x%x huc_status2=0x%x image_mask=0x%x "
++                "image_ctrl=0x%x last_brc_image_ctrl=0x%x hw_bytes=%u header_bytes=%u\n",
++                index, static_cast<int>(eStatus), static_cast<unsigned>(statusReportData->codecStatus),
++                static_cast<unsigned>(statusReportData->func), static_cast<unsigned>(completed),
++                encodeStatusMfx ? encodeStatusMfx->status : 0,
++                encodeStatusRcs ? encodeStatusRcs->executingStatus[statusReportFrameStatus].status : 0,
++                encodeStatusMfx ? encodeStatusMfx->hucStatusReg : 0,
++                encodeStatusMfx ? encodeStatusMfx->hucStatus2Reg : 0,
++                encodeStatusMfx ? encodeStatusMfx->imageStatusMask : 0,
++                encodeStatusMfx ? encodeStatusMfx->imageStatusCtrl.value : 0,
++                encodeStatusMfx ? encodeStatusMfx->imageStatusCtrlOfLastBRCPass.value : 0,
++                encodeStatusMfx ? encodeStatusMfx->mfcBitstreamByteCountPerFrame : 0,
++                encodeStatusMfx ? encodeStatusMfx->headerBytesInserted : 0);
++        }
++
+         *((EncodeStatusReportData *)report) = *statusReportData;
+         return eStatus;
+ 

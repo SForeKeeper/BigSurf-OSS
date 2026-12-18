@@ -1,0 +1,375 @@
+{
+ "defaults": {
+  "lease": "{\"holder\": \"D\", \"since\": \"2026-11-04T10:00:00\", \"note\": \"D1 boot 1\"}\n",
+  "boot-args": "keepsyms=1 debug=0x100 msgbuf=4194304 tlbto_us=0 bigsurfxe=1\n\u0001\nboot-args\tkeepsyms=1 debug=0x100 msgbuf=4194304 tlbto_us=0 bigsurfxe=1\n",
+  "clock": "{ sec = 1762247400, usec = 512000 } Tue Nov  4 10:10:00 2026\n1762247662\n",
+  "pmset": "System-wide power settings:\nCurrently in use:\n standby              0\n Sleep On Power Button 1\n hibernatefile        /var/vm/sleepimage\n powernap             0\n networkoversleep     0\n disksleep            0\n sleep                0 (sleep prevented by sharingd)\n hibernatemode        0\n ttyskeepawake        1\n displaysleep         0\n tcpkeepalive         1\n lowpowermode         0\n womp                 0\n",
+  "display-assertion": "1\n",
+  "processes": "/sbin/launchd\n/usr/libexec/logd\n/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer\n/usr/sbin/sshd\n-zsh\n/usr/libexec/sharingd\n/usr/sbin/cfprefsd\nps\n",
+  "gpuwrangler": "@gpuwrangler.plist",
+  "bigsurf-framebuffer": "",
+  "iondrv": "@iondrv.plist",
+  "windowserver-pid": "153\n",
+  "windowserver-cpu": "pid 153\n1762247660\n0:41.27\n1.2\n1.1\n0.9\n1.0\n1.3\n1.1\n0:41.33\n1762247665\n",
+  "echo": "bigsurfxe-alive\n",
+  "panics": "",
+  "sudo_password": "fixture-password"
+ },
+ "scenarios": {
+  "s1-pass": {
+   "stage": "1",
+   "before": {
+    "plist": "s1-before.plist",
+    "state": "armed-idle",
+    "stage": 0,
+    "progress": 0,
+    "results": [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "running_polls": 1,
+   "after": {
+    "plist": "s1-after.plist",
+    "state": "armed-idle",
+    "stage": 1,
+    "progress": 1012,
+    "results": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "log_show": "s1-log-show.ndjson",
+   "ring": "s1-ring.bin",
+   "expect": {
+    "exit": 0,
+    "verdict": "pass",
+    "flags": [],
+    "failed_prechecks": [],
+    "writes": [
+     "stage=1"
+    ]
+   }
+  },
+  "s2-gated-cfg-slow": {
+   "stage": "2",
+   "before": {
+    "plist": "s2-before.plist",
+    "state": "armed-idle",
+    "stage": 1,
+    "progress": 1012,
+    "results": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "running_polls": 2,
+   "after": {
+    "plist": "s2-gated-after.plist",
+    "state": "gated:2",
+    "stage": 2,
+    "progress": 2007,
+    "results": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "log_show": "s2-gated-log-show.ndjson",
+   "ring": "s2-gated-ring.bin",
+   "expect": {
+    "exit": 0,
+    "verdict": "pass",
+    "flags": [
+     "cfg-slow"
+    ],
+    "failed_prechecks": [],
+    "writes": [
+     "stage=2"
+    ]
+   }
+  },
+  "s2-gfx0-busy": {
+   "stage": "2",
+   "before": {
+    "plist": "s2-before.plist",
+    "state": "armed-idle",
+    "stage": 1,
+    "progress": 1012,
+    "results": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "running_polls": 0,
+   "after": {
+    "plist": "s2-busy-after.plist",
+    "state": "failed:2:-1006",
+    "stage": 1,
+    "progress": 2002,
+    "results": [
+     0,
+     1,
+     -1006,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "log_show": "s2-busy-log-show.ndjson",
+   "ring": "s2-busy-ring.bin",
+   "expect": {
+    "exit": 1,
+    "verdict": "fail",
+    "flags": [
+     "gfx0-busy"
+    ],
+    "failed_prechecks": [],
+    "writes": [
+     "stage=2"
+    ]
+   }
+  },
+  "s2-wdog-late-park": {
+   "stage": "2",
+   "before": {
+    "plist": "s2-before.plist",
+    "state": "armed-idle",
+    "stage": 1,
+    "progress": 1012,
+    "results": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "running_polls": 15,
+   "after": {
+    "plist": "s2-wdog-after.plist",
+    "state": "quarantined:2:2009",
+    "stage": 1,
+    "progress": 2009,
+    "results": [
+     0,
+     1,
+     -1008,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "log_show": "s2-wdog-log-show.ndjson",
+   "ring": "s2-wdog-ring.bin",
+   "expect": {
+    "exit": 1,
+    "verdict": "quarantine",
+    "flags": [
+     "cfg-slow",
+     "late-gate",
+     "park-forever",
+     "wdog"
+    ],
+    "failed_prechecks": [],
+    "writes": [
+     "stage=2"
+    ]
+   }
+  },
+  "s2-refused-run-conditions": {
+   "stage": "2",
+   "before": {
+    "plist": "s2-before.plist",
+    "state": "armed-idle",
+    "stage": 1,
+    "progress": 1012,
+    "results": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "running_polls": 2,
+   "after": {
+    "plist": "s2-gated-after.plist",
+    "state": "gated:2",
+    "stage": 2,
+    "progress": 2007,
+    "results": [
+     0,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "log_show": "s2-gated-log-show.ndjson",
+   "ring": "s2-gated-ring.bin",
+   "overrides": {
+    "boot-args": "-v keepsyms=1 debug=0x100 msgbuf=4194304 bigsurfxe=1\n\u0001\nboot-args\t-v keepsyms=1 debug=0x100 msgbuf=4194304 bigsurfxe=1\n",
+    "clock": "{ sec = 1762247540, usec = 0 } Tue Nov  4 10:12:20 2026\n1762247662\n",
+    "gpuwrangler": "@gpuwrangler-early.plist",
+    "windowserver-cpu": "pid 153\n1762247660\n0:41.27\n95.5\n94.0\n96.1\n95.2\n95.8\n95.0\n0:46.07\n1762247665\n",
+    "display-assertion": "0\n",
+    "processes": "/sbin/launchd\n/usr/libexec/logd\n/System/Library/PrivateFrameworks/SkyLight.framework/Resources/WindowServer\n/usr/sbin/sshd\n-zsh\n/usr/libexec/sharingd\n/usr/sbin/cfprefsd\nps\n/usr/sbin/system_profiler\n"
+   },
+   "expect": {
+    "exit": 3,
+    "verdict": "refused",
+    "flags": [],
+    "failed_prechecks": [
+     "RUN-BOOTARGS-NO-V",
+     "RUN-BOOTARGS-TLBTO",
+     "RUN-UPTIME",
+     "RUN-GPUWRANGLER-TGP",
+     "RUN-SCREENSAVER",
+     "RUN-NO-CONFIG-READERS",
+     "RUN-WINDOWSERVER-CPU"
+    ],
+    "writes": []
+   }
+  },
+  "s3-out-of-order": {
+   "stage": "3",
+   "before": {
+    "plist": "s2-before.plist",
+    "state": "armed-idle",
+    "stage": 1,
+    "progress": 1012,
+    "results": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "running_polls": 0,
+   "after": {
+    "plist": "s2-before.plist",
+    "state": "armed-idle",
+    "stage": 1,
+    "progress": 1012,
+    "results": [
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "log_show": "s1-log-show.ndjson",
+   "ring": "s1-ring.bin",
+   "expect": {
+    "exit": 3,
+    "verdict": "refused",
+    "flags": [],
+    "failed_prechecks": [
+     "RUN-STATE"
+    ],
+    "writes": []
+   }
+  },
+  "collect-quarantined": {
+   "stage": "collect",
+   "before": {
+    "plist": "s2-wdog-after.plist",
+    "state": "quarantined:2:2009",
+    "stage": 1,
+    "progress": 2009,
+    "results": [
+     0,
+     1,
+     -1008,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "running_polls": 0,
+   "after": {
+    "plist": "s2-wdog-after.plist",
+    "state": "quarantined:2:2009",
+    "stage": 1,
+    "progress": 2009,
+    "results": [
+     0,
+     1,
+     -1008,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "log_show": "s2-wdog-log-show.ndjson",
+   "ring": "s2-wdog-ring.bin",
+   "expect": {
+    "exit": 0,
+    "verdict": null,
+    "flags": [
+     "cfg-slow",
+     "late-gate",
+     "park-forever",
+     "wdog"
+    ],
+    "failed_prechecks": [],
+    "writes": []
+   }
+  }
+ }
+}

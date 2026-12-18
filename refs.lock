@@ -1,0 +1,94 @@
+# Reference repositories for the roadmap, fetched into refs/ by tools/fetch-refs.sh.
+# Columns (tab-separated): name, url, ref (tag or branch), commit, paths.
+# paths: comma-separated sparse-checkout patterns (non-cone, '/'-anchored), or '-' for the whole tree.
+# Resolved 2026-10-29. To update an entry, change ref and commit together.
+hostap	https://git.w1.fi/hostap.git	hostap_2_12	831364bf02710ad09c2f27d3efa92abeeb5634c0	/src/,/wpa_supplicant/,/COPYING
+openssl	https://github.com/openssl/openssl.git	openssl-3.5.9	45e844fa2a14ec92d146bd8f5778ac130b6625fb	/INSTALL.md,/LICENSE.txt,/Configurations/,/include/openssl/opensslv.h.in
+
+linux	https://github.com/torvalds/linux.git	v7.3	c03c1a14507dfaf8b856c2608f9ac216021fc222	/drivers/input/misc/,/drivers/idle/,/arch/x86/kernel/acpi/,/tools/power/x86/turbostat/,/drivers/cpufreq/,/drivers/thermal/intel/,/drivers/powercap/,/arch/x86/include/asm/,/drivers/gpu/drm/xe/,/drivers/gpu/drm/i915/,/drivers/gpu/drm/display/,/include/drm/,/include/uapi/drm/,/drivers/platform/surface/,/include/linux/surface_aggregator/,/Documentation/driver-api/surface_aggregator/,/drivers/platform/x86/intel/,/drivers/acpi/,/drivers/hid/,/drivers/pinctrl/intel/,/drivers/i2c/busses/,/drivers/mfd/,/drivers/tty/serial/8250/,/drivers/thunderbolt/,/drivers/usb/typec/mux/,/drivers/media/pci/intel/,/drivers/staging/media/ipu7/,/drivers/accel/ivpu/,/sound/soc/sof/,/sound/soc/intel/,/sound/soc/sdca/,/sound/soc/codecs/,/drivers/soundwire/,/drivers/net/wireless/intel/iwlwifi/,/drivers/bluetooth/,/include/net/bluetooth/,/net/bluetooth/,/drivers/power/supply/surface*,/drivers/hwmon/surface*,/drivers/thermal/surface*,/include/acpi/,/net/mac80211/,/net/wireless/,/kernel/power/,/sound/hda/,/include/sound/,/include/linux/soundwire/,/sound/soc/sdw_utils/,/drivers/rtc/rtc-mc146818-lib.c,/drivers/rtc/rtc-cmos.c,/include/linux/mc146818rtc.h
+linux-surface	https://github.com/linux-surface/linux-surface.git	master	8c62d84193a38bd097238b192a4f7262db8a9f7e	-
+linux-firmware	https://gitlab.com/kernel-firmware/linux-firmware.git	20261019	a2dcb924f0897368b0b4f305cbf9808cdda90ce0	/WHENCE,/LICENSE*,/LICENCE*,/xe/,/i915/,/intel/,/iwlwifi-*,/realtek/rt1320/,/LICENSES/LICENSE.rt1320
+xnu	https://github.com/apple-oss-distributions/xnu.git	xnu-12377.121.6	ac9718fb1af618d5ce8678d0dc6e8a58f252216f	-
+mesa	https://gitlab.freedesktop.org/mesa/mesa.git	mesa-26.2.6	8e87a503ebd91408c88596d1b9eeb5f4c0b2088d	/src/intel/,/include/,/docs/
+asahi-docs	https://github.com/AsahiLinux/docs.git	main	5acb80f669ba424b57207a1016b7a64a2ada783c	-
+libcamera	https://gitlab.freedesktop.org/camera/libcamera.git	v0.7.2	191e202178f02430b5942397c70d215cdd2056fa	-
+sof-bin	https://github.com/thesofproject/sof-bin.git	main	fcd5ae85ead7ecd67ff199335b61fac825843ca0	-
+# #615: what the SOF speaker and microphone topologies for this machine contain (the EQ, DRC and gain modules sof-bin ships compiled), and the UCM profile Linux applies to the RT1320.
+sof	https://github.com/thesofproject/sof.git	v2.15	c8e5b754f316603ac41ea651711804ce507c2b6f	/tools/topology/topology2/,/src/audio/eq_iir/,/src/audio/eq_fir/,/src/audio/drc/,/src/audio/tdfb/,/src/math/,/src/include/user/,/LICENCE
+alsa-ucm-conf	https://github.com/alsa-project/alsa-ucm-conf.git	v1.2.16.1	c68dcb174f432234dd224a3dc5270fa1f4856afd	/ucm2/sof-soundwire/,/ucm2/Intel/sof-hda-dsp/,/ucm2/blobs/sof/,/ucm2/codecs/,/ucm2/lib/,/ucm2/common/,/LICENSE,/README.md
+linux-npu-driver	https://github.com/intel/linux-npu-driver.git	main	c2e2788afac6d7f1b3d7585440bf8137a3ce89c1	-
+lilu	https://github.com/acidanthera/Lilu.git	master	0249c3a918c68a43891350f35fded615b1575776	-
+mackernelsdk	https://github.com/acidanthera/MacKernelSDK.git	master	3f750085caa17ec3a7880f11c11bf4f48cd6a164	-
+opencorepkg	https://github.com/acidanthera/OpenCorePkg.git	master	78d5ff824992d5b227f842e34d8221eb8f31baf1	/Docs/,/Include/,/Library/OcBootManagementLib/,/Library/OcAfterBootCompatLib/,/Library/OcRtcLib/
+virtualsmc	https://github.com/acidanthera/VirtualSMC.git	master	b5c62c2311540c529c00996d0d9cec33f8e571c9	-
+whatevergreen	https://github.com/acidanthera/WhateverGreen.git	master	093e76fec5655001f38b367dd22459c756ee89fa	-
+hibernationfixup	https://github.com/acidanthera/HibernationFixup.git	master	86a5f8a96ada4c90b9285203d2e7970d06b66cab	-
+powermanagement	https://github.com/apple-oss-distributions/PowerManagement.git	PowerManagement-1846.120.8.0.1	dc081c6cca8184bd1f49987ac70a800f2b19b0de	-
+voodooinput	https://github.com/acidanthera/VoodooInput.git	master	d897813718c2ef9ad143b6a86240fe52dcb1693e	-
+voodooi2c	https://github.com/VoodooI2C/VoodooI2C.git	master	6be653a2d2234ac1f7464ebf12716314975c3920	-
+voodoogpio	https://github.com/VoodooI2C/VoodooGPIO.git	master	44fc744d26b3e4971d6d8f0027d75c25e1388637	-
+voodooi2chid	https://github.com/VoodooI2C/VoodooI2CHID.git	master	27277936bc16c215ae7f9b31e76e3231778d04bd	-
+itlwm	https://github.com/OpenIntelWireless/itlwm.git	master	53c51c2cdd6e4b69beb91f310d74c53422b0f8bd	-
+intelbluetoothfirmware	https://github.com/OpenIntelWireless/IntelBluetoothFirmware.git	master	a414375505fa3b014be32f8fca31b5bbfdf9f10f	-
+nootedred	https://github.com/ChefKissInc/NootedRed.git	master	9ff85a6636a3f01d3d1dc02ae09d057605b76c3c	-
+bigsurface	https://github.com/Xiashangning/BigSurface.git	dev	82826312a429ede6e6f8441d49de2e2096b69ae4	-
+voodooserial	https://github.com/Xiashangning/VoodooSerial.git	master	71e459e2dae79593808dc968f7e4c8e5bbb56163	-
+bigsurfacehid	https://github.com/Xiashangning/BigSurfaceHIDDriver.git	f1aab181c3050602780a7ef34b3a123928a4d53f	f1aab181c3050602780a7ef34b3a123928a4d53f	-
+ipsw	https://github.com/blacktop/ipsw.git	master	5dd5140c4118bc9fc10816d4aca13ade42100dcd	/pkg/ota/ridiff/
+brcmpatchram	https://github.com/acidanthera/BrcmPatchRAM.git	master	65389020769837e92e9fb939bac34bd9a3e25bb2	/BrcmPatchRAM/BlueToolFixup.cpp
+heliport	https://github.com/OpenIntelWireless/HeliPort.git	master	898bcd8366844fdcfe047d7ebdf90631e4642b66	/ClientKit/
+corebinder	https://github.com/junjie1475/MacOS_CoreBinder.git	main	12b7a643987cc98973c37fcf59faffcc43da87c8	-
+
+intel-suspend	https://github.com/AndreGilerson/linux-surface.git	955b9447608cb205823041671e216d3ab28f5278	955b9447608cb205823041671e216d3ab28f5278	/contrib/surface-pro-11-suspend/
+sp12-linux	https://github.com/turbineBMW/surface-pro-12-linux.git	5eb8c1de20750287bec3add9f6fbe66a0f3d28f9	5eb8c1de20750287bec3add9f6fbe66a0f3d28f9	/dkms/patches/
+iohidfamily	https://github.com/apple-oss-distributions/IOHIDFamily.git	777ccd9698845aadf711e32d843c8c9b777431d9	777ccd9698845aadf711e32d843c8c9b777431d9	/IOHIDFamily/,/IOHIDSystem/
+wacom-scribble	https://github.com/Wacom-Developer/wacom-device-kit-macos-scribble-demo.git	dedc982fd1efe9409eaef5d2dd6e20e84bd9579d	dedc982fd1efe9409eaef5d2dd6e20e84bd9579d	/ScribbleDemo/,/README.md,/THIRD-PARTY.md
+opentabletdriver	https://github.com/OpenTabletDriver/OpenTabletDriver.git	f3927ac11146cb7dd5c3b43277d5d1e33e36f6d6	f3927ac11146cb7dd5c3b43277d5d1e33e36f6d6	/OpenTabletDriver.Desktop/Interop/Input/,/OpenTabletDriver.Native/OSX/,/OpenTabletDriver.UX.MacOS/PermissionHelper.cs,/README.md,/LICENSE
+omarchy-pkgs	https://github.com/omacom/omarchy-pkgs.git	4ccdc0e24fb2dd957b2e53a839e6e5c5ba04850f	4ccdc0e24fb2dd957b2e53a839e6e5c5ba04850f	/pkgbuilds/surface-pro-11-support/
+sp11-linux	https://github.com/turbineBMW/surface-pro-11-linux.git	15e590c3c3298dd75a0b79256efa815c15dc0897	15e590c3c3298dd75a0b79256efa815c15dc0897	-
+iopcifamily	https://github.com/apple-oss-distributions/IOPCIFamily.git	IOPCIFamily-726.100.6	503b7da7c8d67bc2dedecd83dd07b72f4644ec4b	-
+
+# GPU acceleration predecessors (lane D, #48); resolved 2026-11-03. Reading material only.
+nullmoth-gpu	https://github.com/nullmoth/nvidia-macos-driver.git	main	470e391e8cf8d7e499cdabfa7f2daadb6e14bcfd	-
+nullmoth-xe	https://github.com/VedCloud/Meteor-Lake-Xe-LPG-Metal-Graphics.git	main	62de794b8a810c51369901a5b98579a4dfb17db9	/NullMoth-Xe/,/README.md,/ROADMAP.md,/LICENSE*,/research/,/docs/
+wtlintelgfx	https://github.com/watchthelight-labs/WTLIntelGfx.git	main	ff64f8361a11a0995dae2cf5c4528752f388d5bb	-
+irisxe-macos	https://github.com/zep245/IrisXe-macos-driver.git	main	a8b2e91a8d922550afd6f95fa47f6f415a82e623	-
+air2ir3	https://github.com/Snapintosh/air2ir3.git	main	55865cc84c1523d48fa469fff693c2164bf9c1b9	-
+metal2vulkan	https://github.com/steelbrain/metal2vulkan.git	master	219f01365dc4c8eb346816c405b5b17403793764	/crates/metal2vulkan-air/,/docs/,/LICENSE*,/README.md,/Cargo.toml
+nullmoth-gpuport	https://github.com/nullmoth/nvidia-macos-driver.git	d96eaca3f47e748ce5b1f5fa3913a85e48f1f5fb	d96eaca3f47e748ce5b1f5fa3913a85e48f1f5fb	/gpu-port/,/LICENSE,/NOTICE,/licenses/
+
+# Lane D D0 (#96) xe port sources; resolved 2026-11-03. Reading material only: xe and the DRM core from Linux 6.14, drm-kmod and FreeBSD LinuxKPI.
+linux-6.14	https://github.com/torvalds/linux.git	v6.14	38fec10eb60d687e30c8c6b5420d86e8149f7557	/drivers/gpu/drm/xe/,/drivers/gpu/drm/i915/,/drivers/gpu/drm/display/,/drivers/gpu/drm/ttm/,/drivers/gpu/drm/scheduler/,/drivers/gpu/drm/*.c,/drivers/gpu/drm/*.h,/drivers/gpu/drm/Makefile,/drivers/gpu/drm/Kconfig,/include/drm/,/include/uapi/drm/,/include/linux/,/LICENSES/,/COPYING,/Documentation/gpu/
+drm-kmod	https://github.com/freebsd/drm-kmod.git	master	c16de0f9fa84f70b9551f69fde837a7f3a73c0e9	-
+freebsd-src	https://github.com/freebsd/freebsd-src.git	main	c01c0a27cb82ca40ed507889c8f78fb2dcf76568	/sys/compat/linuxkpi/,/sys/sys/,/sys/vm/,/sys/amd64/include/,/sys/x86/include/,/sys/contrib/ck/,/sys/contrib/dev/acpica/include/,/sys/dev/pci/,/sys/kern/subr_eventhandler.c,/sys/kern/*_if.m,/COPYRIGHT
+
+# Lane D D2 (#98) userspace sources; resolved 2026-11-04 from WTLIntelGfx userland/BUILD.md. Reading material only; the build
+# fetches the same commits into build/src-cache/. mesa-xe is the base of the NullMoth-Xe/WTL Mesa patches.
+mesa-xe	https://gitlab.freedesktop.org/mesa/mesa.git	main	bffd91947efc1932da99aca69fc540d6d4201b0c	-
+libdrm	https://gitlab.freedesktop.org/mesa/drm.git	main	b97cbde15c5c3abfe44d78e8f57139e50f612fec	-
+iographicsfamily	https://github.com/apple-oss-distributions/IOGraphics.git	IOGraphics-600	76285384ff0ce63965a21b8023bf6d7e447fcc19	-
+
+# Video (#112), decode track; resolved 2026-11-12 (gh api repos/FFmpeg/FFmpeg/commits/n9.0.2).
+# Reading material only; tools/build-video.py fetches the same commit into build/src-cache/ (userspace/BigSurfVideo/sources.lock).
+ffmpeg	https://github.com/FFmpeg/FFmpeg.git	n9.0.2	946fcce07b6dcd0331c8cc609192aeff5e1924f8	/libavcodec/,/libavutil/,/libavformat/,/tests/fate/,/tests/ref/fate/,/LICENSE.md,/COPYING.LGPLv2.1,/configure
+# AV1 software decode for the V4 sw back end (#435), resolved 2026-11-14 (git ls-remote refs/tags/1.5.4^{}).
+dav1d	https://code.videolan.org/videolan/dav1d.git	1.5.4	54706fc6bc0cdecab7e9593974a4039cc038fca7	/src/,/include/,/meson.build,/meson_options.txt,/COPYING
+# How Safari's GPU process enables VP9 and AV1 through VideoToolbox (#435 V4), resolved 2026-11-14 (gh api repos/WebKit/WebKit/commits/main).
+webkit	https://github.com/WebKit/WebKit.git	main	2bf46fd6df9f0b039d98fad732d1f620b0e032fd	/Source/WebCore/platform/graphics/cocoa/VP9UtilitiesCocoa.*,/Source/WebCore/platform/graphics/cocoa/AV1UtilitiesCocoa.*,/Source/WebCore/platform/graphics/cocoa/VideoToolboxSoftLink.*,/Source/WebCore/PAL/pal/cocoa/VideoToolboxSoftLink.*,/Source/WebKit/GPUProcess/GPUProcess.cpp,/Source/WebKit/GPUProcess/GPUConnectionToWebProcess.cpp,/Source/WebKit/GPUProcess/cocoa/,/Source/WebKit/GPUProcess/mac/,/Source/WebKit/Shared/GPUProcessConnectionInfo.*,/Source/WebKit/WebProcess/GPU/GPUProcessConnection.cpp,/Source/WebKit/UIProcess/GPU/GPUProcessProxy.cpp,/Source/WebKit/UIProcess/Cocoa/WebProcessPoolCocoa.mm,/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml,/Source/ThirdParty/libwebrtc/Source/webrtc/webkit_sdk/WebKit/VTVideoDecoderSPI.h
+# Video encode track (#447 E1, #450 E2), resolved 2026-11-14 (gh api repos/intel/<repo>/commits/<tag>):
+# media-driver intel-media-26.3.5 is the latest release and names gmmlib 22.10.2 and libva 2.24.1; libva-utils 2.24.0 is the same series.
+# Reading material only; tools/build-va.py fetches the same commits into build/src-cache/ (userspace/BigSurfVA/sources.lock).
+libva	https://github.com/intel/libva.git	2.24.1	710eb465c6277ee2cac3e6948767b01eebe7e77a	-
+libva-utils	https://github.com/intel/libva-utils.git	2.24.0	c3ba9e07e61841f1bc2c9932d957b44e5827a852	-
+gmmlib	https://github.com/intel/gmmlib.git	intel-gmmlib-22.10.2	733c91a19baa65c40f4b1cf95a3991cc8c84d866	-
+media-driver	https://github.com/intel/media-driver.git	intel-media-26.3.5	1b5e6626308a50878b2cd593f7fddc63902597bd	/media_softlet/linux/,/media_softlet/agnostic/Xe2_M_plus/,/media_driver/linux/,/media_common/linux/,/media_driver/cmake/,/Tools/bldsys/,/CMakeLists.txt,/README.md,/LICENSE.md,/docs/
+stats	https://github.com/exelban/stats.git	v3.0.26	1a4a9a6079196cf1ba87124eca2b6ba4e674024a	/Modules/,/Kit/,/SMC/,/LICENSE,/README.md
+
+# #691: Chrome 157 (the Surface runs 157.0.8103.79): GPU feature blocklists, the GPU-mode fallback, the GPU process sandbox and VideoToolbox decode.
+chromium	https://chromium.googlesource.com/chromium/src.git	157.0.8103.79	6dc9bc3bdaea5c35ed6d41fceab2f7a3a2227c4f	/gpu/config/,/content/browser/gpu/,/content/gpu/,/gpu/ipc/service/,/gpu/ipc/common/,/ui/gl/,/sandbox/policy/mac/,/sandbox/mac/,/media/gpu/mac/,/media/gpu/gpu_video_decode_accelerator_factory.cc,/components/viz/service/main/,/LICENSE
+
+# Upstream GPU test suites (#106: #475 IGT xe subset, #481 Vulkan CTS subset); resolved 2026-12-02.
+# Reading material only; tools/build-igt-xe.py and tools/build-vulkan-cts.py fetch the same commits into
+# build/src-cache/ (tests/sources.lock).
+igt-gpu-tools	https://gitlab.freedesktop.org/drm/igt-gpu-tools.git	v2.6	916c79cfb7675ca01607dcd821f8c49d4f633a6f	-
+VK-GL-CTS	https://github.com/KhronosGroup/VK-GL-CTS.git	vulkan-cts-1.4.7.1	0d18b347943e5e843529a05c95220e27fe30c538	/CMakeLists.txt,/LICENSE,/NOTICE,/external/,/framework/,/scripts/,/targets/

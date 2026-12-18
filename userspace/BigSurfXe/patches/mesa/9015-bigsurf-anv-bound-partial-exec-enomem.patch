@@ -1,0 +1,403 @@
+Subject: [PATCH] anv/xe: bound exec retries and publish traces after admission
+
+Generated-by: LLM
+---
+diff --git a/src/intel/vulkan/anv_private.h b/src/intel/vulkan/anv_private.h
+--- a/src/intel/vulkan/anv_private.h
++++ b/src/intel/vulkan/anv_private.h
+@@ -3518,6 +3518,7 @@
+    struct anv_bo_pool *bo_pool;
+ 
+    bool use_companion_rcs;
++   bool xe_exec_accepted;
+ 
+    bool owns_sync;
+    struct vk_sync_signal signal;
+@@ -5187,6 +5188,7 @@
+     * Structure holding tracepoints recorded in the command buffer.
+     */
+    struct u_trace                               trace;
++   struct anv_one_time_trace                   *pending_trace;
+ 
+    struct {
+       struct anv_video_session *vid;
+@@ -7687,8 +7689,14 @@
+ 
+    /* Memcpy state tracking (only used for timestamp copies on compute engine) */
+    struct anv_simple_shader simple_state;
+-};
+-
++
++   /* BigSurf: keep trace data private until xe accepts its signalling exec. */
++   uint32_t one_time_count;
++   struct anv_one_time_trace *one_time[];
++};
++
++void anv_utrace_unref_one_time(struct anv_one_time_trace *trace);
++void anv_utrace_finish_xe_submit(struct anv_utrace_submit *submit);
+ void anv_device_utrace_init(struct anv_device *device);
+ void anv_device_utrace_finish(struct anv_device *device);
+ VkResult
+diff --git a/src/intel/vulkan/anv_cmd_buffer.c b/src/intel/vulkan/anv_cmd_buffer.c
+--- a/src/intel/vulkan/anv_cmd_buffer.c
++++ b/src/intel/vulkan/anv_cmd_buffer.c
+@@ -209,6 +209,8 @@
+ static void
+ destroy_cmd_buffer(struct anv_cmd_buffer *cmd_buffer)
+ {
++   anv_utrace_unref_one_time(cmd_buffer->pending_trace);
++   cmd_buffer->pending_trace = NULL;
+    u_trace_fini(&cmd_buffer->trace);
+ 
+    anv_measure_destroy(cmd_buffer);
+@@ -304,6 +306,8 @@
+ 
+    anv_measure_reset(cmd_buffer);
+ 
++   anv_utrace_unref_one_time(cmd_buffer->pending_trace);
++   cmd_buffer->pending_trace = NULL;
+    u_trace_fini(&cmd_buffer->trace);
+    u_trace_init(&cmd_buffer->trace, &cmd_buffer->device->ds.trace_context);
+ 
+diff --git a/src/intel/vulkan/anv_utrace.c b/src/intel/vulkan/anv_utrace.c
+--- a/src/intel/vulkan/anv_utrace.c
++++ b/src/intel/vulkan/anv_utrace.c
+@@ -65,6 +65,24 @@
+    uint64_t gfx20_postsync_data[4];
+ };
+ 
++/* BigSurf: the command buffer keeps its timestamp BOs on a refused exec.
++ * The submit owns a second reference so it can publish after the kernel
++ * accepts the signal, even if the application has already reset the buffer.
++ */
++struct anv_one_time_trace {
++   int refs;
++   struct u_trace trace;
++};
++
++void
++anv_utrace_unref_one_time(struct anv_one_time_trace *trace)
++{
++   if (trace && p_atomic_dec_zero(&trace->refs)) {
++      u_trace_fini(&trace->trace);
++      free(trace);
++   }
++}
++
+ static uint32_t
+ command_buffers_count_utraces(struct anv_device *device,
+                               uint32_t cmd_buffer_count,
+@@ -76,7 +94,7 @@
+ 
+    uint32_t utraces = 0;
+    for (uint32_t i = 0; i < cmd_buffer_count; i++) {
+-      if (u_trace_has_points(&cmd_buffers[i]->trace)) {
++      if (cmd_buffers[i]->pending_trace || u_trace_has_points(&cmd_buffers[i]->trace)) {
+          utraces++;
+          if (!(cmd_buffers[i]->usage_flags & VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT))
+             (*utrace_copies)++;
+@@ -101,6 +119,30 @@
+    anv_async_submit_fini(&submit->base);
+ 
+    vk_free(&device->vk.alloc, submit);
++}
++
++void
++anv_utrace_finish_xe_submit(struct anv_utrace_submit *submit)
++{
++   struct anv_queue *queue = submit->base.queue;
++   struct anv_device *device = queue->device;
++   const bool accepted = submit->base.xe_exec_accepted;
++   const bool copy = submit->base.batch_bos.size != 0;
++   const uint32_t count = submit->one_time_count;
++   const uint32_t frame = device->vk.current_frame;
++
++   for (uint32_t i = 0; i < count; i++) {
++      struct anv_one_time_trace *held = submit->one_time[i];
++      if (accepted)
++         intel_ds_queue_flush_data(&queue->ds, &held->trace, &submit->ds,
++                                   frame, !copy && i + 1 == count);
++      anv_utrace_unref_one_time(held);
++   }
++   if (!accepted)
++      anv_utrace_delete_submit(&device->ds.trace_context, &submit->ds);
++   else if (copy)
++      intel_ds_queue_flush_data(&queue->ds, &submit->ds.trace, &submit->ds,
++                                frame, true);
+ }
+ 
+ void
+@@ -170,9 +212,12 @@
+       return VK_SUCCESS;
+    }
+ 
++   const bool defer = device->bigsurf_exec_enomem_once &&
++                      device->info->kmd_type == INTEL_KMD_TYPE_XE;
+    VkResult result;
+    struct anv_utrace_submit *submit =
+-      vk_zalloc(&device->vk.alloc, sizeof(struct anv_utrace_submit),
++      vk_zalloc(&device->vk.alloc, sizeof(*submit) +
++                (defer ? cmd_buffer_count * sizeof(submit->one_time[0]) : 0),
+                 8, VK_SYSTEM_ALLOCATION_SCOPE_DEVICE);
+    if (!submit)
+       return vk_error(device, VK_ERROR_OUT_OF_HOST_MEMORY);
+@@ -184,6 +229,27 @@
+       goto error_async;
+ 
+    intel_ds_flush_data_init(&submit->ds, &queue->ds, queue->ds.submission_id);
++
++   if (defer) {
++      for (uint32_t i = 0; i < cmd_buffer_count; i++) {
++         struct anv_cmd_buffer *cmd = cmd_buffers[i];
++         if (!(cmd->usage_flags & VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT))
++            continue;
++         if (!cmd->pending_trace) {
++            if (!u_trace_has_points(&cmd->trace))
++               continue;
++            cmd->pending_trace = calloc(1, sizeof(*cmd->pending_trace));
++            if (!cmd->pending_trace) {
++               result = vk_error(device, VK_ERROR_OUT_OF_HOST_MEMORY);
++               goto error_sync;
++            }
++            cmd->pending_trace->refs = 1;
++            u_trace_move(&cmd->pending_trace->trace, &cmd->trace);
++         }
++         p_atomic_inc(&cmd->pending_trace->refs);
++         submit->one_time[submit->one_time_count++] = cmd->pending_trace;
++      }
++   }
+ 
+    struct anv_batch *batch = &submit->base.batch;
+    if (utrace_copies > 0) {
+@@ -205,8 +271,9 @@
+          uint32_t num_traces = 0;
+          for (uint32_t i = 0; i < cmd_buffer_count; i++) {
+             if (cmd_buffers[i]->usage_flags & VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT) {
+-               intel_ds_queue_flush_data(&queue->ds, &cmd_buffers[i]->trace,
+-                                         &submit->ds, device->vk.current_frame, false);
++               if (!defer)
++                  intel_ds_queue_flush_data(&queue->ds, &cmd_buffers[i]->trace,
++                                            &submit->ds, device->vk.current_frame, false);
+             } else {
+                num_traces += u_trace_num_events(&cmd_buffers[i]->trace);
+                u_trace_clone_append(u_trace_begin_iterator(&cmd_buffers[i]->trace),
+@@ -243,8 +310,9 @@
+          for (uint32_t i = 0; i < cmd_buffer_count; i++) {
+             num_traces += u_trace_num_events(&cmd_buffers[i]->trace);
+             if (cmd_buffers[i]->usage_flags & VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT) {
+-               intel_ds_queue_flush_data(&queue->ds, &cmd_buffers[i]->trace,
+-                                         &submit->ds, device->vk.current_frame, false);
++               if (!defer)
++                  intel_ds_queue_flush_data(&queue->ds, &cmd_buffers[i]->trace,
++                                            &submit->ds, device->vk.current_frame, false);
+             } else {
+                num_traces += u_trace_num_events(&cmd_buffers[i]->trace);
+                u_trace_clone_append(u_trace_begin_iterator(&cmd_buffers[i]->trace),
+@@ -266,9 +334,10 @@
+          goto error_sync;
+       }
+ 
+-      intel_ds_queue_flush_data(&queue->ds, &submit->ds.trace, &submit->ds,
+-                                device->vk.current_frame, true);
+-   } else {
++      if (!defer)
++         intel_ds_queue_flush_data(&queue->ds, &submit->ds.trace, &submit->ds,
++                                   device->vk.current_frame, true);
++   } else if (!defer) {
+       for (uint32_t i = 0; i < cmd_buffer_count; i++) {
+          assert(cmd_buffers[i]->usage_flags & VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT);
+          intel_ds_queue_flush_data(&queue->ds, &cmd_buffers[i]->trace,
+@@ -282,6 +351,10 @@
+    return VK_SUCCESS;
+ 
+  error_sync:
++   if (defer) {
++      anv_utrace_finish_xe_submit(submit);
++      return result;
++   }
+    intel_ds_flush_data_fini(&submit->ds);
+    anv_async_submit_fini(&submit->base);
+  error_async:
+@@ -635,13 +708,20 @@
+       goto error_batch;
+    }
+ 
+-   intel_ds_queue_flush_data(&queue->ds, &submit->ds.trace, &submit->ds,
+-                             device->vk.current_frame, true);
++   const bool defer = device->bigsurf_exec_enomem_once &&
++                      device->info->kmd_type == INTEL_KMD_TYPE_XE;
++   if (!defer)
++      intel_ds_queue_flush_data(&queue->ds, &submit->ds.trace, &submit->ds,
++                                device->vk.current_frame, true);
+ 
+    result =
+       device->kmd_backend->queue_exec_async(&submit->base,
+                                             0, NULL, 0, NULL);
+-   if (result != VK_SUCCESS)
++   if (defer) {
++      anv_utrace_finish_xe_submit(submit);
++      if (result != VK_SUCCESS)
++         return;
++   } else if (result != VK_SUCCESS)
+       goto error_batch;
+ 
+    if (frame && !begin)
+diff --git a/src/intel/vulkan/anv_batch_chain.c b/src/intel/vulkan/anv_batch_chain.c
+--- a/src/intel/vulkan/anv_batch_chain.c
++++ b/src/intel/vulkan/anv_batch_chain.c
+@@ -1654,6 +1654,13 @@
+       return VK_SUCCESS;
+    }
+ 
++   if (device->physical->perf && device->physical->perf->use_metrics_library && queue->metrics_library_configuration) {
++      if (!intel_perf_metrics_library_activate_configuration(device->physical->perf,
++                                                             queue->metrics_library_configuration)) {
++         return VK_ERROR_UNKNOWN;
++      }
++   }
++
+    /* Flush the trace points first before taking the lock as the flushing
+     * might try to take that same lock.
+     */
+@@ -1666,13 +1673,6 @@
+    if (result != VK_SUCCESS)
+       return result;
+ 
+-   if (device->physical->perf && device->physical->perf->use_metrics_library && queue->metrics_library_configuration) {
+-      if (!intel_perf_metrics_library_activate_configuration(device->physical->perf,
+-                                                             queue->metrics_library_configuration)) {
+-         return VK_ERROR_UNKNOWN;
+-      }
+-   }
+-
+    uint64_t start_ts = intel_ds_begin_submit(&queue->ds);
+ 
+    if (submit->buffer_bind_count ||
+@@ -1686,6 +1686,9 @@
+       simple_mtx_unlock(&device->mutex);
+    }
+ 
++   if (utrace_submit && device->bigsurf_exec_enomem_once &&
++       device->info->kmd_type == INTEL_KMD_TYPE_XE)
++      anv_utrace_finish_xe_submit(utrace_submit);
+    intel_ds_end_submit(&queue->ds, start_ts);
+    intel_ds_device_process(&device->ds, false);
+ 
+diff --git a/src/intel/vulkan/xe/anv_batch_chain.c b/src/intel/vulkan/xe/anv_batch_chain.c
+--- a/src/intel/vulkan/xe/anv_batch_chain.c
++++ b/src/intel/vulkan/xe/anv_batch_chain.c
+@@ -153,19 +153,11 @@
+    struct anv_device *device = queue->device;
+    int ret = 0;
+ 
+-   /* xe_gem_exec_ioctl (common/xe/intel_gem.h) with one addition on its
+-    * ENOMEM path. Upstream retries ENOMEM up to 80 times with 100*n*n us
+-    * sleeps under device->mutex, and the kernel's own validation retry
+-    * (xe_validation_should_retry, Linux xe_validation.c) adds up to about
+-    * 1 s per attempt: about 97 s with the device mutex held, then the queue
+-    * is lost. A client that opted in can free memory itself and cannot wait
+-    * that long (WindowServer's watchdog fires at 40 s), so the first exec of
+-    * its submission fails after one attempt. That is safe to submit again:
+-    * Linux xe_exec_ioctl returns a validation failure through
+-    * err_unlock_list before it creates a job or touches a sync, and
+-    * vk_queue_submit_final installs no signal point on a failed
+-    * driver_submit. The success path is upstream's: one ioctl and the ret
+-    * test.
++   /* xe_gem_exec_ioctl retries ENOMEM under device->mutex. On an opted-in
++    * device, release the mutex to let the client reclaim memory. A refused
++    * first exec leaves no job or fence in xe_exec_ioctl. For companion and
++    * trace execs, earlier work can already be running, so only the normal
++    * queue-loss path is safe.
+     */
+    if (likely(!device->info->no_hw)) {
+       for (int retries = 0; retries < INTEL_EXEC_IOCTL_MAX_RETRIES; retries++) {
+@@ -174,8 +166,11 @@
+          if (likely(!(ret && errno == ENOMEM)))
+             break;
+ 
+-         if (first_exec && device->bigsurf_exec_enomem_once)
+-            return VK_ERROR_OUT_OF_DEVICE_MEMORY;
++         if (device->bigsurf_exec_enomem_once) {
++            if (first_exec)
++               return VK_ERROR_OUT_OF_DEVICE_MEMORY;
++            break;
++         }
+ 
+          if (unlikely(retries == INTEL_EXEC_IOCTL_RETRY_WARN))
+             fprintf(stderr, "intel: the execbuf ioctl keeps returning ENOMEM\n");
+@@ -262,6 +257,8 @@
+    if (result != VK_SUCCESS)
+       return result;
+ 
++   if (device->bigsurf_exec_enomem_once)
++      submit->xe_exec_accepted = true;
+    return anv_queue_post_submit(queue, VK_SUCCESS);
+ }
+ 
+@@ -348,10 +345,13 @@
+    /* If there is a utrace submission but no batch, it means there is no
+     * commands to run for utrace so ignore the submission.
+     */
++   struct anv_utrace_submit *main_trace = NULL;
+    if (utrace_submit &&
+        util_dynarray_num_elements(&utrace_submit->base.batch_bos,
+-                                  struct anv_bo *) == 0)
++                                  struct anv_bo *) == 0) {
++      main_trace = utrace_submit;
+       utrace_submit = NULL;
++   }
+ 
+    struct drm_xe_exec exec = {
+       .exec_queue_id = queue->exec_queue_id,
+@@ -442,6 +442,9 @@
+       result = xe_exec_ioctl(queue, &exec,
+                              !(perf_query_pool && cmd_buffer_count));
+ 
++   if (main_trace && device->bigsurf_exec_enomem_once && result == VK_SUCCESS)
++      main_trace->base.xe_exec_accepted = true;
++
+    vk_free(&device->vk.alloc, xe_syncs);
+ 
+    if (cmd_buffer_count != 0 && cmd_buffers[0]->companion_rcs_cmd_buffer &&
+diff --git a/src/intel/vulkan/anv_slab_bo.c b/src/intel/vulkan/anv_slab_bo.c
+--- a/src/intel/vulkan/anv_slab_bo.c
++++ b/src/intel/vulkan/anv_slab_bo.c
+@@ -64,6 +64,25 @@
+  */
+ static simple_mtx_t slab_spare_mutex = SIMPLE_MTX_INITIALIZER;
+ 
++/* Metal calls between a refused exec and its single retry. Detach the
++ * idle parents under their cache lock before VM unbind takes any BO locks.
++ */
++PUBLIC void bigsurf_anv_trim_slab_spares(VkDevice _device);
++PUBLIC void
++bigsurf_anv_trim_slab_spares(VkDevice _device)
++{
++   ANV_FROM_HANDLE(anv_device, device, _device);
++   struct anv_bo *idle[ARRAY_SIZE(device->slab_spare)];
++   simple_mtx_lock(&slab_spare_mutex);
++   memcpy(idle, device->slab_spare, sizeof(idle));
++   memset(device->slab_spare, 0, sizeof(idle));
++   simple_mtx_unlock(&slab_spare_mutex);
++   for (unsigned i = 0; i < ARRAY_SIZE(idle); i++) {
++      if (idle[i])
++         anv_device_release_bo(device, idle[i]);
++   }
++}
++
+ /* Parks a freed slab's parent; false when every slot is taken. */
+ static bool
+ anv_slab_spare_put(struct anv_device *device, struct anv_bo *bo)
+@@ -476,11 +495,6 @@
+ 
+ #ifdef __APPLE__
+    /* after pb_slabs_deinit, whose reclaim parks the last batch parents */
+-   for (unsigned i = 0; i < ARRAY_SIZE(device->slab_spare); i++) {
+-      if (device->slab_spare[i] != NULL) {
+-         anv_device_release_bo(device, device->slab_spare[i]);
+-         device->slab_spare[i] = NULL;
+-      }
+-   }
++   bigsurf_anv_trim_slab_spares(anv_device_to_handle(device));
+ #endif
+ }

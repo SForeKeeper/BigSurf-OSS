@@ -1,0 +1,68 @@
+[
+  {
+    "name": "selftest-sched-control-tsan",
+    "sources": [
+      "tests/selftest/host/kenv_st_runner.c",
+      "tests/selftest/host/kenv_st_pm.c",
+      "tests/selftest/host/kenv_st_sched.c",
+      "tests/selftest/host/kenv_st_rcu.c",
+      "tests/selftest/host/kenv_st_taskq.c",
+      "tests/selftest/host/kenv_st_g2h.c",
+      "tests/selftest/host/kenv_linux_schedule.c",
+      "tests/selftest/host/kenv_nmx_sleep.c",
+      "tests/selftest/host/kenv_nmx_task.c",
+      "tests/selftest/host/kenv_linux_rcu.c",
+      "tests/selftest/host/kenv_ck_epoch.c",
+      "tests/selftest/host/hostkpi_k.c",
+      "tests/selftest/host/host_os.c",
+      "tests/selftest/host/bsxe_port_host.c",
+      "tests/selftest/host/bsxe_st_host_main.cpp",
+      "glue/core/LogLine.cpp"
+    ],
+    "flags": [
+      "-Ikexts/BigSurfXe/tests/selftest/host/kinclude",
+      "-idirafter",
+      "kexts/BigSurfXe/shim/nullmoth/bsdcompat/include",
+      "-DCK_USE_CC_BUILTINS=1",
+      "-Wno-unused-parameter",
+      "-Wno-sign-compare",
+      "-Wno-pointer-sign",
+      "-DBSXE_ST_EXPECT_FAIL=\"sched-window-woken,taskq-drain-busy\"",
+      "-DBSXE_ST_SUITE=\"selftest-sched-control-tsan\""
+    ],
+    "sanitize": "thread"
+  },
+  {
+    "name": "selftest-sched-control-asan",
+    "sources": [
+      "tests/selftest/host/kenv_st_runner.c",
+      "tests/selftest/host/kenv_st_pm.c",
+      "tests/selftest/host/kenv_st_sched.c",
+      "tests/selftest/host/kenv_st_rcu.c",
+      "tests/selftest/host/kenv_st_taskq.c",
+      "tests/selftest/host/kenv_st_g2h.c",
+      "tests/selftest/host/kenv_linux_schedule.c",
+      "tests/selftest/host/kenv_nmx_sleep.c",
+      "tests/selftest/host/kenv_nmx_task.c",
+      "tests/selftest/host/kenv_linux_rcu.c",
+      "tests/selftest/host/kenv_ck_epoch.c",
+      "tests/selftest/host/hostkpi_k.c",
+      "tests/selftest/host/host_os.c",
+      "tests/selftest/host/bsxe_port_host.c",
+      "tests/selftest/host/bsxe_st_host_main.cpp",
+      "glue/core/LogLine.cpp"
+    ],
+    "flags": [
+      "-Ikexts/BigSurfXe/tests/selftest/host/kinclude",
+      "-idirafter",
+      "kexts/BigSurfXe/shim/nullmoth/bsdcompat/include",
+      "-DCK_USE_CC_BUILTINS=1",
+      "-Wno-unused-parameter",
+      "-Wno-sign-compare",
+      "-Wno-pointer-sign",
+      "-DBSXE_ST_EXPECT_FAIL=\"sched-window-woken,taskq-drain-busy\"",
+      "-DBSXE_ST_SUITE=\"selftest-sched-control-asan\""
+    ],
+    "sanitize": "address,undefined"
+  }
+]

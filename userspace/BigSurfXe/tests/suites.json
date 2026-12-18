@@ -1,0 +1,20 @@
+[
+  {
+    "name": "fake-xe",
+    "sources": [
+      "../fake/fake_xe.c",
+      "fake_xe_tests.c"
+    ],
+    "flags": [
+      "-std=c17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-Wshadow",
+      "-Wconversion",
+      "-Wno-sign-conversion",
+      "-g"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

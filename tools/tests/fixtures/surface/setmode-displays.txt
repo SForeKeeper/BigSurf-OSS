@@ -1,0 +1,2 @@
+display 0 0x3901eaa0 main 1 builtin 1 mirror-of 0x0 origin 0,0 size 1440x960 vendor 0x30e4 model 0x7ac serial 0x0000000
+display 1 0x42bf9d5 main 0 builtin 0 mirror-of 0x0 origin 1440,0 size 2560x1440 vendor 0x610 model 0xae42 serial 0x00000000

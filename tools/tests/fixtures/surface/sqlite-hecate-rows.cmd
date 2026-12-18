@@ -1,0 +1,1 @@
+/usr/bin/sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "SELECT service,client,client_type,auth_value,auth_reason FROM access WHERE client='/opt/bigsurf-hecate/bin/sunshine-0.0.0.946d72be' AND service IN ('kTCCServiceScreenCapture','kTCCServiceLocalNetwork') ORDER BY service;"	# Surface macOS 26, read-only root capture 2026-11-25; no rows

@@ -1,0 +1,103 @@
+BigSurf 9001: xe deadlines and ENGINE_CYCLES on the kernel clock (Darwin)
+
+Convention: every absolute time in the
+xe uAPI is the kernel's clock, and clockids use Linux numbering. On BigSurfXe the
+kernel clock is NullMoth's ktime_get = mach_absolute_time in ns = Darwin
+CLOCK_UPTIME_RAW, and Linux clockid 1 (CLOCK_MONOTONIC) names it. The kext does
+not translate, so Mesa does, on __APPLE__ only:
+
+  vk_drm_syncobj_wait_many: the one place ANV passes a computed absolute
+    deadline to the kernel (SYNCOBJ_WAIT / SYNCOBJ_TIMELINE_WAIT through the
+    sync provider; vkWaitForFences, vkWaitSemaphores, queue-submit waits). The
+    deadline is on os_time_get_nano() = Darwin CLOCK_MONOTONIC, a different
+    clock (about 4.2 s behind CLOCK_UPTIME_RAW on the build Mac, so a 5 s wait
+    reached the kernel as 0.78 s); it is moved to CLOCK_UPTIME_RAW with the
+    time left unchanged. 0 and INT64_MAX pass through. Mesa's own
+    clock (os_time, u_cnd_monotonic, the CPU-side spin loops) is unchanged.
+  xe_gem_read_correlate_cpu_gpu_timestamp: DEVICE_QUERY_ENGINE_CYCLES gets
+    clockid 1 instead of the Darwin clockid (Darwin CLOCK_MONOTONIC is 6, Linux
+    CLOCK_MONOTONIC_COARSE, refused by xe), and the CPU timestamp is moved back
+    onto the clock the caller asked for.
+
+Other xe waits in ANV use 0 or INT64_MAX (xe/anv_queue.c, intel_bind_timeline.c,
+intel_gem.c) and ANV issues no XE_WAIT_USER_FENCE. libdrm is unaffected.
+Applies after 0008 (NullMoth-Xe series); generated with git diff.
+
+diff --git a/src/intel/common/xe/intel_gem.c b/src/intel/common/xe/intel_gem.c
+index 6bbd6b08bde9ec2e55e0be95abf77387c0ea7202..a69d91d0f787cfee2dbe4adb6b1f8b0d0359f919 100644
+--- a/src/intel/common/xe/intel_gem.c
++++ b/src/intel/common/xe/intel_gem.c
+@@ -90,12 +90,28 @@ xe_gem_read_correlate_cpu_gpu_timestamp(int fd,
+    engine_cycles.eci.engine_class = intel_engine_class_to_xe(engine_class);
+    engine_cycles.eci.engine_instance = engine_instance;
+    engine_cycles.eci.gt_id = 0;
++#ifdef __APPLE__
++   /* BigSurf (A-K2-8): xe takes Linux clockids, and Darwin's differ
++    * (CLOCK_MONOTONIC is 6, Linux CLOCK_MONOTONIC_COARSE, which xe refuses).
++    * Ask for 1, Linux CLOCK_MONOTONIC = ktime_get = mach_absolute_time on
++    * BigSurfXe (Darwin CLOCK_UPTIME_RAW), then move the CPU timestamp onto
++    * the caller's Darwin clock.
++    */
++   engine_cycles.clockid = 1;
++   const int64_t offset = (int64_t)clock_gettime_nsec_np(cpu_clock_id) -
++                          (int64_t)clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
++#else
+    engine_cycles.clockid = cpu_clock_id;
++#endif
+ 
+    if (intel_ioctl(fd, DRM_IOCTL_XE_DEVICE_QUERY, &query))
+          return false;
+ 
++#ifdef __APPLE__
++   *cpu_timestamp = engine_cycles.cpu_timestamp + offset;
++#else
+    *cpu_timestamp = engine_cycles.cpu_timestamp;
++#endif
+    *gpu_timestamp = engine_cycles.engine_cycles;
+    if (cpu_delta)
+       *cpu_delta = engine_cycles.cpu_delta;
+diff --git a/src/vulkan/runtime/vk_drm_syncobj.c b/src/vulkan/runtime/vk_drm_syncobj.c
+index 57de98eaffb0994f2fa2af8ca68343840fc45b7a..567492fdf608dbdb13fc4159dedb570bc77f4196 100644
+--- a/src/vulkan/runtime/vk_drm_syncobj.c
++++ b/src/vulkan/runtime/vk_drm_syncobj.c
+@@ -278,6 +278,30 @@ spin_wait_for_sync_file(struct vk_device *device,
+    return VK_SUCCESS;
+ }
+ 
++#ifdef __APPLE__
++/* BigSurf (A-K2-8): an absolute syncobj deadline is on the kernel's clock,
++ * which on BigSurfXe is mach_absolute_time (NullMoth's ktime_get), i.e.
++ * CLOCK_UPTIME_RAW.  Mesa's os_time_get_nano() is Darwin's CLOCK_MONOTONIC,
++ * a different clock (its own origin, and it counts sleep), so move the
++ * deadline across with the time left unchanged.  0 (poll) and INT64_MAX
++ * (forever) are not times and pass through.
++ */
++static int64_t
++vk_drm_syncobj_kernel_timeout(int64_t abs_timeout_ns)
++{
++   if (abs_timeout_ns <= 0 || abs_timeout_ns == INT64_MAX)
++      return abs_timeout_ns;
++
++   const int64_t kernel_now = (int64_t)clock_gettime_nsec_np(CLOCK_UPTIME_RAW);
++   const int64_t left = abs_timeout_ns - os_time_get_nano();
++   if (left <= 0)
++      return kernel_now; /* already due: the kernel polls once */
++   if (left > INT64_MAX - kernel_now)
++      return INT64_MAX;
++   return kernel_now + left;
++}
++#endif
++
+ static VkResult
+ vk_drm_syncobj_wait_many(struct vk_device *device,
+                          uint32_t wait_count,
+@@ -297,6 +321,9 @@ vk_drm_syncobj_wait_many(struct vk_device *device,
+ 
+    /* Syncobj timeouts are signed */
+    abs_timeout_ns = MIN2(abs_timeout_ns, (uint64_t)INT64_MAX);
++#ifdef __APPLE__
++   abs_timeout_ns = vk_drm_syncobj_kernel_timeout(abs_timeout_ns);
++#endif
+ 
+    STACK_ARRAY(uint32_t, handles, wait_count);
+    STACK_ARRAY(uint64_t, wait_values, wait_count);

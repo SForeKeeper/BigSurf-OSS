@@ -1,0 +1,34 @@
+Subject: [TEST KIT ONLY] Exercise the GuC scheduler-disable timeout on the Surface
+
+Apply in an isolated validation worktree before building the display profile.
+The existing preemptible timeout client supplies the job. After its scheduling
+disable completes, present one missing reply to the production TDR handler.
+The driver's ban, real GT reset, fence cleanup and restart run normally.
+Both command names are accepted because XNU can truncate the BSD process name.
+The ordinary display build excludes this patch.
+
+--- a/kexts/BigSurfXe/fork_edits.py
++++ b/kexts/BigSurfXe/fork_edits.py
+@@ -21,6 +21,22 @@
+ DRM = "vendor/drm-kmod/drivers/gpu/drm/"
+ 
+ EDITS = [
++    # Test kit only: expose one missing GuC disable reply to the shipping timeout handler.
++    Edit("E-TEST-GUC-ACK", XE + "xe_guc_submit.c",
++         "\t\tif (!ret || xe_guc_read_stopped(guc)) {\ntrigger_reset:\n",
++         "\t\t/* BigSurf E-TEST-GUC-ACK: suppress the first disable acknowledgement for the timeout client. */\n"
++         "\t\tif (ret && !skip_timeout_check && q->vm && q->vm->xef && q->vm->xef->process_name &&\n"
++         "\t\t    !(q->flags & (EXEC_QUEUE_FLAG_VM | EXEC_QUEUE_FLAG_KERNEL)) && xe_sched_job_started(job)) {\n"
++         "\t\t\tstatic atomic_t consumed = ATOMIC_INIT(0);\n"
++         "\t\t\tconst char *comm = q->vm->xef->process_name;\n"
++         "\t\t\tif ((!strcmp(comm, \"xe-timeout-client\") || !strcmp(comm, \"xe-timeout-clien\")) &&\n"
++         "\t\t\t    atomic_cmpxchg(&consumed, 0, 1) == 0) {\n"
++         "\t\t\t\txe_gt_notice(q->gt, \"reset drill: GuC disable reply withheld, guc_id=%d\\n\", q->guc->id);\n"
++         "\t\t\t\tret = 0;\n"
++         "\t\t\t}\n"
++         "\t\t}\n"
++         "\t\tif (!ret || xe_guc_read_stopped(guc)) {\ntrigger_reset:\n",
++         1, "exercise missing schedule-disable notification on one test-client TDR", "#779; guc_exec_queue_timedout_job"),
+     # #974: retain the selected source beside each committed DRM timestamp during an armed capture.
+     Edit("E-DISP-VBL-CAPTURE-STATE", "vendor/drm-kmod/include/drm/drm_vblank.h",
+          'struct drm_vblank_crtc {\n',

@@ -1,0 +1,60 @@
++-o BigSurfThunderbolt  <class BigSurfThunderbolt, id 0x100000308, registered, matched, active, busy 0 (6 ms), retain 5>
+    {
+      "commands" = 4
+      "IOMatchCategory" = "IODefaultMatchCategory"
+      "connect-1-ms" = 5000
+      "connect-2-ms" = 4
+      "state" = "tunnel absent"
+      "requests" = 1
+      "prepare-reset-ms" = 2
+      "link-after" = No
+      "pmcsr" = 8
+      "pmcsr-after" = 11
+      "IOMatchedAtBoot" = Yes
+      "prepare-reset-done" = Yes
+      "acpi-itfp" = 500
+      "IOProbeScore" = 0
+      "acpi-scme" = 0
+      "IOClass" = "BigSurfThunderbolt"
+      "power-released" = Yes
+      "vs-cap-22" = 570822658
+      "connect-2-done" = Yes
+      "link-ms" = 3000
+      "acpi-u4se" = 1
+      "trigger" = "start"
+      "CFBundleIdentifier" = "org.bigsurf.BigSurfThunderbolt"
+      "vs-cap-18" = 67
+      "operations" = 5099
+      "mode-ms" = 6
+      "automatic" = Yes
+      "mode-done" = Yes
+      "connect-1-done" = No
+      "acpi-tables" = 25
+      "iom-d3cold-at-start" = "clear"
+      "CFBundleIdentifierKernel" = "org.bigsurf.BigSurfThunderbolt"
+      "link-before" = No
+      "iom-exit" = No
+      "acpi-osu4" = 0
+      "pci-command" = 6
+      "IOPCIMatch" = "0xa8338086 0xa8348086"
+      "iom-d3cold-ack" = "clear"
+      "acpi-cmsk" = 1
+      "cmos-f3" = 255
+      "cmos-f4" = 255
+      "cmos-extended-used" = 24
+      "acpi-oscm" = 255
+      "ready-ms" = 0
+      "IOProviderClass" = "IOPCIDevice"
+      "step" = 0
+      "acpi-u4cm" = 161
+      "d3hot" = Yes
+      "iom-port-status-after" = (2147483880,40,104,0)
+      "sent" = 4
+      "iom-port-status" = (2147483880,40,104,0)
+      "root-port-link-status" = (4097,4097)
+      "iom-d3cold" = "clear"
+      "acpi-itct" = 5000
+      "vs-cap-9" = 2147487489
+    }
+    
+

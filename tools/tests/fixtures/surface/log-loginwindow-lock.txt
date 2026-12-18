@@ -1,0 +1,40 @@
+    }
+)
+2026-11-21 13:56:12.747 Df loginwindow[205:5223] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport setPersistentApps:] | enter
+2026-11-21 13:56:12.747 A  loginwindow[205:5223] (libsystem_containermanager.dylib) container_create_or_lookup_app_group_path_by_app_group_identifier
+2026-11-21 13:56:12.747 Df loginwindow[205:5223] [com.apple.containermanager:unspecified] container_create_or_lookup_app_group_path_by_app_group_identifier: success
+2026-11-21 13:56:12.747 Df loginwindow[205:5223] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport setPersistentApps:] | Container loaded from file:///Users/user/Library/Group%20Containers/group.com.apple.loginwindow.persistent-apps/persistantApps
+2026-11-21 13:56:12.747 Df loginwindow[205:5223] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport setPersistentApps:] | Setting the persistant apps list in the container
+2026-11-21 13:56:12.747 Df loginwindow[205:5223] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport setPersistentApps:] | Saving the container to file:///Users/user/Library/Group%20Containers/group.com.apple.loginwindow.persistent-apps/persistantApps
+2026-11-21 13:56:12.750 Df loginwindow[205:5223] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport setPersistentApps:] | Persistant app list saved
+2026-11-21 13:56:12.750 Df loginwindow[205:5223] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport saveLogoutPersistentState:finalSnapshot:] |      setting _stateSaveInProgress to NO and exiting
+2026-11-21 13:56:32.751 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[Application _updateInformationInternal] | Got App URL: file:///Users/user/Applications/BigSurfGUI.app/
+2026-11-21 13:56:32.751 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[Application setState:] | enter: <Application: 0x600002c79d60: BigSurfGUI> state 2
+2026-11-21 13:56:32.751 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport applicationLaunched:] | enter. clearing logout in progress and last logout time
+2026-11-21 13:56:32.751 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ApplicationManager checkInAppContext:eventData:] | ApplicationManager: Checked in app : BigSurfGUI
+2026-11-21 13:56:32.751 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ApplicationManager handleCASEvent:withData:] | kLSNotifyApplicationCoalitionMembersChanged: asn: LSASN:{hi=0x0;lo=0x33033}
+2026-11-21 13:56:49.096 Df loginwindow[205:5223] [com.apple.xpc:connection] [0x7fdf6b604740] invalidated because the client process (pid 2694) either cancelled the connection or exited
+2026-11-21 13:56:49.099 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:AppExit] -[ApplicationManager handleCASEvent:withData:] | CAS notification for appDeath for com.apple.accessibility.AXVisualSupportAgent with asn: LSASN:{hi=0x0;lo=0x31031} for bundle path: /System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/AXVisualSupportAgent.app with URL: file:///System/Library/PrivateFrameworks/UniversalAccess.framework/Versions/A/Resources/AXVisualSupportAgent.app/
+2026-11-21 13:56:49.099 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[Application setState:] | enter: <Application: 0x600002c68b40: Accessibility Services> state 3
+2026-11-21 13:56:49.099 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport applicationQuit:] | for app:Accessibility Services, _appTrackingState = 2
+2026-11-21 13:56:49.099 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ApplicationManager handleCASEvent:withData:] | kLSNotifyApplicationExitedIncludingSubordinateProcesses for asn: LSASN:{hi=0x0;lo=0x31031}
+2026-11-21 13:56:49.099 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[Application setState:] | enter: <Application: 0x600002c68b40: Accessibility Services> state 4
+2026-11-21 13:56:49.099 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport applicationQuit:] | for app:Accessibility Services, _appTrackingState = 2
+2026-11-21 13:57:11.270 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[Application _updateInformationInternal] | Got App URL: file:///System/Applications/Maps.app/
+2026-11-21 13:57:12.367 Df loginwindow[205:5951] [com.apple.xpc:connection] [0x7fdf6b508040] invalidated because the client process (pid 2729) either cancelled the connection or exited
+2026-11-21 13:57:12.382 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:AppExit] -[ApplicationManager handleCASEvent:withData:] | CAS notification for appDeath for com.apple.Maps with asn: LSASN:{hi=0x0;lo=0x32032} for bundle path: /System/Applications/Maps.app with URL: file:///System/Applications/Maps.app/
+2026-11-21 13:57:12.382 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[Application setState:] | enter: <Application: 0x600002c79ea0: Maps> state 3
+2026-11-21 13:57:12.382 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport applicationQuit:] | for app:Maps, _appTrackingState = 2
+2026-11-21 13:57:12.383 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ApplicationManager handleCASEvent:withData:] | kLSNotifyApplicationExitedIncludingSubordinateProcesses for asn: LSASN:{hi=0x0;lo=0x32032}
+2026-11-21 13:57:12.383 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[Application setState:] | enter: <Application: 0x600002c79ea0: Maps> state 4
+2026-11-21 13:57:12.383 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:TAL] -[PersistentAppsSupport applicationQuit:] | for app:Maps, _appTrackingState = 2
+2026-11-21 13:57:52.078 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ScreenSaverDaemon _checkUserIdle] | enter
+2026-11-21 13:57:52.078 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ScreenSaverDaemon _checkUserIdleDuringReset:] | enter: is during reset 0
+2026-11-21 13:57:52.078 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ScreenSaverDaemon _idleTimerCancel] | enter
+2026-11-21 13:57:52.078 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ScreenSaverDaemon _checkUserIdleDuringReset:] |           user = user, actualUserIdle = 57.2, targetUserIdle = 1200.0)
+2026-11-21 13:57:52.078 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ScreenSaverDaemon userSwitchedOut] | userSwitchedOut returning 0
+2026-11-21 13:57:52.078 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ScreenSaverDaemon _checkUserIdleDuringReset:] |           ActiveDisplayList count = 2
+2026-11-21 13:57:52.078 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] PMDisplaySleepIsBlocked |      intValue for preventIdleDisplaySleep = 1
+2026-11-21 13:57:52.079 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] PMDisplaySleepIsBlocked | PMDisplaySleepIsBlocked IS blocked, by assertionType: PreventUserIdleDisplaySleep, Assert Name: caffeinate command-line tool pid: 1671,
+2026-11-21 13:57:52.079 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ScreenSaverDaemon _checkUserIdleDuringReset:] |      PMNoDisplaySleepEnabled so do not launch screen saver
+2026-11-21 13:57:52.079 Df loginwindow[205:3f7] [com.apple.loginwindow.logging:Standard] -[ScreenSaverDaemon _checkUserIdleDuringReset:] |      scheduling idle timer in 1200.0s

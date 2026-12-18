@@ -1,0 +1,8 @@
+# BigSurfVideo third-party sources (#112), fetched by tools/build-video.py by full SHA into build/src-cache/<name>.git
+# (or <output>/src-cache/<name>.git when absent from the shared cache) and checked against commit and tree.
+# Columns (tab-separated): source, name, url, commit, tree.
+source	ffmpeg	https://github.com/FFmpeg/FFmpeg.git	946fcce07b6dcd0331c8cc609192aeff5e1924f8	f314f188666de54687c464fc975e5ee43fae26e1
+source	dav1d	https://code.videolan.org/videolan/dav1d.git	54706fc6bc0cdecab7e9593974a4039cc038fca7	37c883895a0fe6cf3fdf3f975525fe8beefdd9c2
+source	libva	https://github.com/intel/libva.git	710eb465c6277ee2cac3e6948767b01eebe7e77a	bbf3837dfe0cadd987fd6a501554ef55edc94d8a
+source	x264	https://code.videolan.org/videolan/x264.git	b35605ace3ddf7c1a5d67a2eb553f034aef41d55	0700538866963f968154ea768289bf100350e84e
+source	x265	https://bitbucket.org/multicoreware/x265_git.git	1d117bed4747758b51bd2c124d738527e30392cb	3a3b8f436dd26fd125d16c66ea5fda0515d97b71

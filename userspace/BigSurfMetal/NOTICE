@@ -1,0 +1,12 @@
+BigSurfMetal source provenance
+
+vendor/nullmoth/{plugin,translator,LICENSE,NOTICE} are from nullmoth/nvidia-macos-driver
+commit d96eaca3f47e748ce5b1f5fa3913a85e48f1f5fb, pinned as nullmoth-gpuport in refs.lock.
+The plugin is subject to the upstream PolyForm Noncommercial License 1.0.0 (vendor/nullmoth/LICENSE);
+the translator carries its own licenses and notices in vendor/nullmoth/translator.
+
+plugin/ is the upstream plugin with plugin-only hunks from patches 0001, 0016, 0020,
+0024–0027 and 0043 of VedCloud/Meteor-Lake-Xe-LPG-Metal-Graphics commit
+62de794b8a810c51369901a5b98579a4dfb17db9, pinned as nullmoth-xe in refs.lock,
+followed by BigSurf's Objective-C class renames, BigSurfAccel vendor selection, probe-only Vulkan teardown, and canonical system AIR-reader selection with no global helper fallback.
+The original patch files remain in patches/ and their project license is vendor/nullmoth-xe/LICENSE. No source from refs/ is executed.

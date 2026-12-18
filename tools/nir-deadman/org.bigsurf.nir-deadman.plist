@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- #105 N6.5 dead-man revert: /Library/LaunchDaemons/org.bigsurf.nir-deadman.plist, root:wheel 0644.
+     Runs bigsurf-nir-deadman.sh once at boot; the script removes this file and itself. -->
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.bigsurf.nir-deadman</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/bin/sh</string>
+		<string>/usr/local/libexec/bigsurf-nir-deadman.sh</string>
+	</array>
+	<key>EnvironmentVariables</key>
+	<dict>
+		<key>BIGSURF_DEADMAN_DELAY</key>
+		<string>300</string>
+		<key>BIGSURF_DEADMAN_REHEARSAL</key>
+		<string>0</string>
+	</dict>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>LaunchOnlyOnce</key>
+	<true/>
+	<key>StandardOutPath</key>
+	<string>/var/log/bigsurf-nir-deadman.log</string>
+	<key>StandardErrorPath</key>
+	<string>/var/log/bigsurf-nir-deadman.log</string>
+</dict>
+</plist>

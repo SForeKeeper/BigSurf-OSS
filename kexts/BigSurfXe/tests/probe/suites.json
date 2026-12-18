@@ -1,0 +1,34 @@
+[
+  {
+    "name": "probe",
+    "sources": [
+      "glue/core/BalloonPlan.cpp",
+      "glue/core/CfgStats.cpp",
+      "glue/core/DmaPolicy.cpp",
+      "glue/core/Dmar.cpp",
+      "glue/core/FirmwareTable.cpp",
+      "glue/core/LogLine.cpp",
+      "glue/core/ResultSink.cpp",
+      "glue/core/ScanoutCheck.cpp",
+      "glue/core/Sha256.cpp",
+      "glue/core/StageMachine.cpp",
+      "glue/core/Watchdog.cpp",
+      "glue/xnu/probe/ProbeCore.cpp",
+      "glue/xnu/probe/ProbeLnl.cpp",
+      "../../drivers/GPU/GpuRegisters.cpp",
+      "../../drivers/GPU/GpuMemory.cpp",
+      "tests/probe/ProbeTests.cpp"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g",
+      "-Ikexts/BigSurfXe/glue/core",
+      "-Ikexts/BigSurfXe/glue/xnu/probe",
+      "-Idrivers/GPU"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

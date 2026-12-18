@@ -1,0 +1,177 @@
++-o BigSurfAudioDriver  <class BigSurfAudioDriver, id 0x1000004a7, registered, matched, active, busy 0 (1 ms), retain 11>
+  | {
+  |   "IOClass" = "BigSurfAudioDriver"
+  |   "CFBundleIdentifier" = "org.bigsurf.Audio"
+  |   "IOProviderClass" = "IOPCIDevice"
+  |   "BigSurfAudioCeiling" = {"AmpAttempts"=1,"AmpResyncWritten"=85,"DSPCeilingReadR"=2147483647,"AmpReinits"=1,"AmpVerifies"=1,"RequestedVolumeStep"=35,"Detaches"=1,"FU21VolumeReadL"=0,"FU21CeilingStep"=47,"Resets"=1,"FaultLatched"=1,"Attaches"=2,"Level"=0,"HostGainReadR"=321314048,"DSPCeilingReadL"=2147483647,"HostGainReadL"=321314048,"AmpStatus"="ok","DSPCeilingVerified"=0,"FU21VolumeReadR"=0,"FU21CeilingValue"=57856,"AmpFunctionStatusBefore"=97,"AmpRewritten"=0,"HostGainVerified"=0,"AmpWithdrawn"=0}
+  |   "IOPowerManagement" = {"CapabilityFlags"=0,"CurrentPowerState"=0}
+  |   "BigSurfAudio" = {"AudioDevice"="SOF-duplex-published"}
+  |   "IOProbeScore" = 0
+  |   "IOPCIMatch" = "0xa8288086"
+  |   "IOMatchCategory" = "IODefaultMatchCategory"
+  |   "BigSurfAudioSOFOnline" = Yes
+  |   "IOPersonalityPublisher" = "org.bigsurf.Audio"
+  |   "CFBundleIdentifierKernel" = "org.bigsurf.Audio"
+  |   "BigSurfAudioOutputError" = "control"
+  | }
+  | 
+  +-o BigSurfAudioDevice  <class BigSurfAudioDevice, id 0x100000514, registered, matched, active, busy 0 (1 ms), retain 8>
+    | {
+    |   "IOAudioDeviceShortName" = "BigSurf"
+    |   "IOAudioDeviceCanBeDefaults" = 7
+    |   "IOAudioDeviceName" = "BigSurf Audio"
+    |   "IOAudioDeviceTransportType" = 1651274862
+    |   "IOAudioDeviceModelID" = "BigSurfAudioDevice:BigSurf Audio"
+    |   "IOAudioDeviceManufacturerName" = "Realtek"
+    | }
+    | 
+    +-o BigSurfAudioOutputEngine  <class BigSurfAudioOutputEngine, id 0x100000515, registered, matched, active, busy 0 (1 ms), retain 11>
+    | | {
+    | |   "IOAudioEngineFlavor" = 1
+    | |   "IOAudioEngineSampleOffset" = 64
+    | |   "IOAudioEngineDescription" = "BigSurf Speakers"
+    | |   "IOGeneralInterest" = "IOCommand is not serializable"
+    | |   "IOAudioEngineClockDomain" = 1966944128
+    | |   "IOAudioSampleRate" = {"IOAudioSampleRateWholeNumber"=48000,"IOAudioSampleRateFraction"=0}
+    | |   "IOAudioEngineNumSampleFramesPerBuffer" = 32768
+    | |   "IOAudioEngineNumActiveUserClients" = 0
+    | |   "IOAudioEngineState" = 0
+    | |   "IOAudioEngineGlobalUniqueID" = "BigSurfAudioOutputEngine:0"
+    | | }
+    | | 
+    | +-o IOAudioStream  <class IOAudioStream, id 0x100000516, registered, matched, active, busy 0 (1 ms), retain 7>
+    | |   {
+    | |     "IOAudioStreamAvailableFormats" = ({"IOAudioStreamMinimumSampleRate"={"IOAudioSampleRateWholeNumber"=48000,"IOAudioSampleRateFraction"=0},"IOAudioStreamSampleFormat"=1819304813,"IOAudioStreamIsMixable"=1,"IOAudioStreamNumChannels"=2,"IOAudioStreamNumericRepresentation"=1936289396,"IOAudioStreamBitWidth"=32,"IOAudioStreamDriverTag"=0,"IOAudioStreamAlignment"=1,"IOAudioStreamBitDepth"=32,"IOAudioStreamMaximumSampleRate"={"IOAudioSampleRateWholeNumber"=48000,"IOAudioSampleRateFraction"=0},"IOAudioStreamByteOrder"=1})
+    | |     "IOAudioStreamDirection" = 0
+    | |     "IOAudioStreamID" = 0
+    | |     "IOAudioStreamStartingChannelID" = 1
+    | |     "IOAudioStreamTerminalType" = 769
+    | |     "IOAudioStreamFormat" = {"IOAudioStreamSampleFormat"=1819304813,"IOAudioStreamIsMixable"=1,"IOAudioStreamNumChannels"=2,"IOAudioStreamNumericRepresentation"=1936289396,"IOAudioStreamBitWidth"=32,"IOAudioStreamDriverTag"=0,"IOAudioStreamAlignment"=1,"IOAudioStreamBitDepth"=32,"IOAudioStreamByteOrder"=1}
+    | |     "IOAudioStreamAvailable" = 1
+    | |     "IOAudioStreamNumClients" = 0
+    | |     "IOAudioStreamStartingChannelNumber" = 1
+    | |   }
+    | |   
+    | +-o IOAudioToggleControl  <class IOAudioToggleControl, id 0x100000518, !registered, !matched, active, busy 0, retain 7>
+    | | | {
+    | | |   "IOAudioControlType" = 1953458028
+    | | |   "IOAudioControlChannelNumber" = 0
+    | | |   "IOAudioControlChannelID" = 0
+    | | |   "IOAudioControlUsage" = 1869968496
+    | | |   "IOAudioControlChannelName" = "All Channels"
+    | | |   "IOAudioControlValue" = 0
+    | | |   "IOAudioControlID" = 2
+    | | |   "IOAudioControlSubType" = 1836414053
+    | | | }
+    | | | 
+    | | +-o IOAudioControlUserClient  <class IOAudioControlUserClient, id 0x100000520, !registered, !matched, active, busy 0, retain 6>
+    | |     {
+    | |       "IOUserClientCreator" = "pid 218, coreaudiod"
+    | |       "IOUserClientDefaultLocking" = Yes
+    | |     }
+    | |     
+    | +-o IOAudioEngineUserClient  <class IOAudioEngineUserClient, id 0x100000521, !registered, !matched, active, busy 0, retain 6>
+    | |   {
+    | |     "IOAudioEngineUserClientActive" = 0
+    | |     "IOUserClientCreator" = "pid 218, coreaudiod"
+    | |     "IOUserClientDefaultLocking" = Yes
+    | |   }
+    | |   
+    | +-o IOAudioLevelControl  <class IOAudioLevelControl, id 0x1000010ad, !registered, !matched, active, busy 0, retain 8>
+    |   | {
+    |   |   "IOAudioLevelControlMinValue" = 0
+    |   |   "IOAudioLevelControlMinDB" = 18446744073703309312
+    |   |   "IOAudioControlChannelNumber" = 0
+    |   |   "IOAudioLevelControlMaxValue" = 47
+    |   |   "IOAudioControlID" = 1
+    |   |   "IOAudioControlValue" = 35
+    |   |   "IOAudioLevelControlMaxDB" = 18446744073705619456
+    |   |   "IOAudioControlType" = 1818588780
+    |   |   "IOAudioControlChannelID" = 0
+    |   |   "IOAudioControlSubType" = 1986817381
+    |   |   "IOAudioControlChannelName" = "All Channels"
+    |   |   "IOAudioControlUsage" = 1869968496
+    |   | }
+    |   | 
+    |   +-o IOAudioControlUserClient  <class IOAudioControlUserClient, id 0x1000010ae, !registered, !matched, active, busy 0, retain 6>
+    |       {
+    |         "IOUserClientCreator" = "pid 218, coreaudiod"
+    |         "IOUserClientDefaultLocking" = Yes
+    |       }
+    |       
+    +-o BigSurfAudioInputEngine  <class BigSurfAudioInputEngine, id 0x100000519, registered, matched, active, busy 0 (1 ms), retain 11>
+      | {
+      |   "IOAudioEngineFlavor" = 1
+      |   "IOAudioEngineInputSampleOffset" = 64
+      |   "IOAudioEngineSampleOffset" = 0
+      |   "IOAudioEngineDescription" = "BigSurf Microphones"
+      |   "IOGeneralInterest" = "IOCommand is not serializable"
+      |   "IOAudioEngineClockDomain" = 251241728
+      |   "IOAudioSampleRate" = {"IOAudioSampleRateWholeNumber"=48000,"IOAudioSampleRateFraction"=0}
+      |   "IOAudioEngineNumSampleFramesPerBuffer" = 32768
+      |   "IOAudioEngineNumActiveUserClients" = 0
+      |   "IOAudioEngineState" = 0
+      |   "IOAudioEngineGlobalUniqueID" = "BigSurfAudioInputEngine:1"
+      | }
+      | 
+      +-o IOAudioStream  <class IOAudioStream, id 0x10000051a, registered, matched, active, busy 0 (1 ms), retain 7>
+      |   {
+      |     "IOAudioStreamAvailableFormats" = ({"IOAudioStreamMinimumSampleRate"={"IOAudioSampleRateWholeNumber"=48000,"IOAudioSampleRateFraction"=0},"IOAudioStreamSampleFormat"=1819304813,"IOAudioStreamIsMixable"=1,"IOAudioStreamNumChannels"=2,"IOAudioStreamNumericRepresentation"=1936289396,"IOAudioStreamBitWidth"=32,"IOAudioStreamDriverTag"=0,"IOAudioStreamAlignment"=1,"IOAudioStreamBitDepth"=32,"IOAudioStreamMaximumSampleRate"={"IOAudioSampleRateWholeNumber"=48000,"IOAudioSampleRateFraction"=0},"IOAudioStreamByteOrder"=1})
+      |     "IOAudioStreamDirection" = 1
+      |     "IOAudioStreamID" = 0
+      |     "IOAudioStreamStartingChannelID" = 1
+      |     "IOAudioStreamTerminalType" = 517
+      |     "IOAudioStreamFormat" = {"IOAudioStreamSampleFormat"=1819304813,"IOAudioStreamIsMixable"=1,"IOAudioStreamNumChannels"=2,"IOAudioStreamNumericRepresentation"=1936289396,"IOAudioStreamBitWidth"=32,"IOAudioStreamDriverTag"=0,"IOAudioStreamAlignment"=1,"IOAudioStreamBitDepth"=32,"IOAudioStreamByteOrder"=1}
+      |     "IOAudioStreamAvailable" = 1
+      |     "IOAudioStreamNumClients" = 0
+      |     "IOAudioStreamStartingChannelNumber" = 1
+      |   }
+      |   
+      +-o IOAudioLevelControl  <class IOAudioLevelControl, id 0x10000051b, !registered, !matched, active, busy 0, retain 7>
+      | | {
+      | |   "IOAudioLevelControlMinValue" = 0
+      | |   "IOAudioLevelControlMinDB" = 18446744073708421120
+      | |   "IOAudioControlChannelNumber" = 0
+      | |   "IOAudioLevelControlMaxValue" = 63
+      | |   "IOAudioControlID" = 3
+      | |   "IOAudioControlValue" = 53
+      | |   "IOAudioLevelControlMaxDB" = 1966080
+      | |   "IOAudioControlType" = 1818588780
+      | |   "IOAudioControlChannelID" = 0
+      | |   "IOAudioControlSubType" = 1986817381
+      | |   "IOAudioControlChannelName" = "All Channels"
+      | |   "IOAudioControlUsage" = 1768845428
+      | | }
+      | | 
+      | +-o IOAudioControlUserClient  <class IOAudioControlUserClient, id 0x100000522, !registered, !matched, active, busy 0, retain 6>
+      |     {
+      |       "IOUserClientCreator" = "pid 218, coreaudiod"
+      |       "IOUserClientDefaultLocking" = Yes
+      |     }
+      |     
+      +-o IOAudioToggleControl  <class IOAudioToggleControl, id 0x10000051c, !registered, !matched, active, busy 0, retain 7>
+      | | {
+      | |   "IOAudioControlType" = 1953458028
+      | |   "IOAudioControlChannelNumber" = 0
+      | |   "IOAudioControlChannelID" = 0
+      | |   "IOAudioControlUsage" = 1768845428
+      | |   "IOAudioControlChannelName" = "All Channels"
+      | |   "IOAudioControlValue" = 0
+      | |   "IOAudioControlID" = 4
+      | |   "IOAudioControlSubType" = 1836414053
+      | | }
+      | | 
+      | +-o IOAudioControlUserClient  <class IOAudioControlUserClient, id 0x100000523, !registered, !matched, active, busy 0, retain 6>
+      |     {
+      |       "IOUserClientCreator" = "pid 218, coreaudiod"
+      |       "IOUserClientDefaultLocking" = Yes
+      |     }
+      |     
+      +-o IOAudioEngineUserClient  <class IOAudioEngineUserClient, id 0x100000524, !registered, !matched, active, busy 0, retain 6>
+          {
+            "IOAudioEngineUserClientActive" = 0
+            "IOUserClientCreator" = "pid 218, coreaudiod"
+            "IOUserClientDefaultLocking" = Yes
+          }
+          
+

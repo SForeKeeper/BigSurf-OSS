@@ -1,0 +1,303 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# BigSurf Bluetooth bridge installer.
+#
+#   sudo ./bigsurf-bluetooth-install /path/to/bigsurf-btusb
+#   sudo ./bigsurf-bluetooth-install --without-connect-helper /path/to/bigsurf-btusb
+#
+# The default package requires a sibling bigsurf-flex-connect. The explicit
+# second form installs a package whose bridge has no helper and removes any
+# helper left by a newer package. All inputs are staged and hashed before the
+# running launchd job is stopped. The old bridge/helper/wrapper/plist and the
+# other managed files are snapshotted; any later failure restores that complete
+# set and reloads the old job when it was loaded.
+#
+# Prerequisites that live outside this installer (OpenCore, tools/surface.py):
+# the BigSurfBluetooth kext with bigsurfbt=1, BlueToolFixup with
+# -btlfxboardid, and AppleUSBUserHCI-isoch=1 in boot-args.
+set -eu
+umask 022
+
+PREFIX=${BIGSURF_BLUETOOTH_INSTALL_PREFIX-}
+if [ -n "$PREFIX" ]; then
+    # Host tests run the production transaction under an empty filesystem root
+    # and command doubles. A real install never sets this prefix.
+    : "${PATH:=/usr/bin:/bin:/usr/sbin:/sbin}"
+else
+    PATH=/usr/bin:/bin:/usr/sbin:/sbin
+fi
+LC_ALL=C
+export PATH LC_ALL
+LABEL=org.bigsurf.bluetooth
+SUPPORT="$PREFIX/Library/Application Support/BigSurf"
+ROOT="$SUPPORT/Bluetooth"
+BIN="$ROOT/bin"
+PLIST="$PREFIX/Library/LaunchDaemons/$LABEL.plist"
+LOGDIR="$PREFIX/Library/Logs/BigSurf"
+NEWSYSLOG="$PREFIX/etc/newsyslog.d/bigsurf-bluetooth.conf"
+SKIP="$PREFIX/etc/bluetool/SkipBluetoothAutomaticFirmwareUpdate"
+MARK="$ROOT/created-bluetool-skip"
+KEYBOARD_STATE="$ROOT/state/flex-keyboard"
+FAIL_AT=${BIGSURF_BLUETOOTH_INSTALL_FAIL_AT-}
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'bigsurf-bluetooth-install: %s\n' "$*" >&2; exit 1; }
+checkpoint() { [ "$FAIL_AT" != "$1" ] || die "injected failure at $1"; }
+hash() { shasum -a 256 "$1" | cut -d ' ' -f 1; }
+
+# `codesign --entitlements` changed from XML to bracketed diagnostic output on
+# 25G241. Prefer its explicit XML mode and ask plutil for the exact Boolean key;
+# fall back only when that mode itself fails, accepting the legacy output only
+# when one dictionary key is immediately followed by its true Boolean value.
+helper_has_system_entitlement() {
+    entitlement_dir=$(mktemp -d "${TMPDIR:-/tmp}/bigsurf-bluetooth-entitlements.XXXXXX") || return 1
+    entitlement_xml="$entitlement_dir/entitlements.plist"
+    entitlement_text="$entitlement_dir/entitlements.txt"
+    entitlement_ok=1
+    if codesign -d --entitlements - --xml "$HELPER" > "$entitlement_xml" 2> "$entitlement_dir/codesign.err"; then
+        if entitlement_type=$(plutil -type 'com\.apple\.bluetooth\.system' "$entitlement_xml" 2>/dev/null) &&
+           entitlement_value=$(plutil -extract 'com\.apple\.bluetooth\.system' raw -o - "$entitlement_xml" 2>/dev/null) &&
+           [ "$entitlement_type" = bool ] && [ "$entitlement_value" = true ]; then
+            entitlement_ok=0
+        fi
+    elif codesign -d --entitlements - "$HELPER" > "$entitlement_text" 2>&1 &&
+         awk '
+             {
+                 line = $0
+                 sub(/\r$/, "", line)
+                 if (line == "[Dict]") {
+                     dictionaries++
+                     next
+                 }
+                 if (line == "\t[Key] com.apple.bluetooth.system" ||
+                     line == "    [Key] com.apple.bluetooth.system") {
+                     keys++
+                     if (dictionaries != 1 || state != 0) invalid = 1
+                     state = 1
+                     next
+                 }
+                 if (state == 1) {
+                     if (line == "\t[Value]" || line == "    [Value]") state = 2
+                     else { invalid = 1; state = 0 }
+                     next
+                 }
+                 if (state == 2) {
+                     if (line == "\t\t[Bool] true" || line == "        [Bool] true") found = 1
+                     else invalid = 1
+                     state = 0
+                 }
+             }
+             END { exit (!invalid && dictionaries == 1 && keys == 1 && found) ? 0 : 1 }
+         ' "$entitlement_text"; then
+        entitlement_ok=0
+    fi
+    rm -rf "$entitlement_dir"
+    return "$entitlement_ok"
+}
+
+WITH_HELPER=1
+if [ "${1-}" = --without-connect-helper ]; then
+    WITH_HELPER=0
+    shift
+fi
+[ -n "$PREFIX" ] || [ "$(id -u)" = 0 ] || die "must be run as root, for example: sudo $0 BINARY"
+[ $# = 1 ] || die "usage: sudo $0 [--without-connect-helper] /path/to/bigsurf-btusb"
+SRC=$1
+HELPER=$(dirname "$SRC")/bigsurf-flex-connect
+HFP=$(dirname "$SRC")/bigsurf-hfp-input
+# Older bridge packages predate the foreground microphone probe.
+with_hfp=0
+if [ -e "$HFP" ] || [ -L "$HFP" ]; then
+    [ -f "$HFP" ] && [ ! -L "$HFP" ] || die "$HFP is not a regular file"
+    with_hfp=1
+fi
+HERE=$(cd "$(dirname "$0")" && pwd -P)
+[ -f "$SRC" ] && [ ! -L "$SRC" ] || die "$SRC is not a regular file"
+if [ "$WITH_HELPER" = 1 ]; then
+    [ -f "$HELPER" ] && [ ! -L "$HELPER" ] || die "$HELPER is not a regular file"
+fi
+[ -f "$HERE/$LABEL.plist" ] && [ ! -L "$HERE/$LABEL.plist" ] || die "$HERE/$LABEL.plist is missing"
+[ -f "$HERE/bigsurf-btusb-launch" ] && [ ! -L "$HERE/bigsurf-btusb-launch" ] || die "$HERE/bigsurf-btusb-launch is missing"
+sh -n "$HERE/bigsurf-btusb-launch" || die "bigsurf-btusb-launch does not parse"
+plutil -lint "$HERE/$LABEL.plist" >/dev/null || die "$LABEL.plist does not parse"
+if [ -z "$PREFIX" ]; then
+    file "$SRC" | grep -q 'Mach-O 64-bit executable x86_64' || die "$SRC is not an x86_64 executable"
+    "$SRC" --help 2>&1 | grep -q -- '--service' || die "$SRC has no --service mode"
+    if [ "$WITH_HELPER" = 1 ]; then
+        file "$HELPER" | grep -q 'Mach-O 64-bit executable x86_64' || die "$HELPER is not an x86_64 executable"
+    fi
+fi
+if [ "$WITH_HELPER" = 1 ]; then
+    codesign --verify --strict "$HELPER" || die "$HELPER has an invalid signature"
+    codesign -dvv "$HELPER" 2>&1 | grep -q '^Identifier=com.apple.BluetoothSettings$' ||
+        die "$HELPER has the wrong signing identity"
+    helper_has_system_entitlement || die "$HELPER lacks com.apple.bluetooth.system"
+fi
+
+# Prepare all directories and immutable transaction inputs while the old job is
+# still running. A target symlink is refused rather than followed by cp or mv.
+for d in "$SUPPORT" "$ROOT" "$BIN" "$LOGDIR" "$(dirname "$PLIST")" "$(dirname "$NEWSYSLOG")"; do
+    [ ! -L "$d" ] || die "$d is a symbolic link"
+    [ -d "$d" ] || mkdir -p -m 755 "$d"
+    if [ -z "$PREFIX" ]; then chown 0:0 "$d"; fi
+    chmod 755 "$d"
+done
+for target in "$BIN/bigsurf-btusb" "$BIN/bigsurf-flex-connect" "$BIN/bigsurf-btusb-launch" "$BIN/bigsurf-hfp-input" "$PLIST" "$NEWSYSLOG" "$SKIP" "$MARK" "$KEYBOARD_STATE"; do
+    [ ! -L "$target" ] || die "$target is a symbolic link"
+done
+TX=$(mktemp -d "$SUPPORT/.bluetooth-install.XXXXXX")
+STAGE="$TX/stage"
+BACKUP="$TX/backup"
+cleanup_transaction_dir() {
+    status=$?
+    trap - EXIT HUP INT TERM
+    rm -rf "$TX"
+    exit "$status"
+}
+trap cleanup_transaction_dir EXIT
+trap 'exit 1' HUP INT TERM
+mkdir "$STAGE" "$BACKUP"
+
+stage_file() {
+    source=$1 name=$2 mode=$3
+    cp "$source" "$STAGE/$name"
+    chmod "$mode" "$STAGE/$name"
+    if [ -z "$PREFIX" ]; then chown 0:0 "$STAGE/$name"; fi
+    [ "$(hash "$STAGE/$name")" = "$(hash "$source")" ] || die "staged $name differs"
+}
+stage_file "$SRC" bigsurf-btusb 755
+if [ "$with_hfp" = 1 ]; then
+    stage_file "$HFP" bigsurf-hfp-input 755
+    codesign --verify --strict -R '=identifier "org.bigsurf.hfp-input"' "$STAGE/bigsurf-hfp-input" ||
+        die "$HFP has an invalid signature or identifier"
+    lipo "$STAGE/bigsurf-hfp-input" -verify_arch x86_64 || die "$HFP lacks x86_64 code"
+fi
+if [ "$WITH_HELPER" = 1 ]; then stage_file "$HELPER" bigsurf-flex-connect 755; fi
+stage_file "$HERE/bigsurf-btusb-launch" bigsurf-btusb-launch 755
+stage_file "$HERE/$LABEL.plist" "$LABEL.plist" 644
+printf '# logfilename\t\t\t\t[owner:group]\tmode\tcount\tsize\twhen\tflags\n%s\troot:wheel\t644\t3\t1024\t*\tN\n' \
+    "$LOGDIR/bluetooth.log" > "$STAGE/newsyslog"
+chmod 644 "$STAGE/newsyslog"
+migrate_keyboard_state=0
+if [ "$WITH_HELPER" = 0 ] && [ -e "$KEYBOARD_STATE" ]; then
+    [ -f "$KEYBOARD_STATE" ] && [ ! -L "$KEYBOARD_STATE" ] || die "$KEYBOARD_STATE is not a regular file"
+    if grep -q 'stale-repair-ready' "$KEYBOARD_STATE"; then
+        ready_record=
+        IFS= read -r ready_record < "$KEYBOARD_STATE" ||
+            die "$KEYBOARD_STATE has an invalid stale-repair-ready record"
+        printf '%s\n' "$ready_record" |
+            grep -Eq '^[0-9A-Fa-f]{2}(:[0-9A-Fa-f]{2}){5} (public|random) stale-repair-ready$' ||
+            die "$KEYBOARD_STATE has an invalid stale-repair-ready record"
+        state_bytes=$(wc -c < "$KEYBOARD_STATE" | tr -d ' ')
+        [ "$state_bytes" -eq "$((${#ready_record} + 1))" ] ||
+            die "$KEYBOARD_STATE has an invalid stale-repair-ready record"
+        # The helperless bridge's parser accepts one newline-terminated record
+        # and knows bonded and stale only. Preserve the stale verdict while
+        # discarding the one-shot helper authorization.
+        printf '%s\n' "${ready_record% stale-repair-ready} stale" > "$STAGE/flex-keyboard"
+        chmod 600 "$STAGE/flex-keyboard"
+        if [ -z "$PREFIX" ]; then chown 0:0 "$STAGE/flex-keyboard"; fi
+        migrate_keyboard_state=1
+    fi
+fi
+
+snapshot() {
+    source=$1 name=$2
+    if [ -e "$source" ]; then cp -p "$source" "$BACKUP/$name"; fi
+}
+snapshot "$BIN/bigsurf-btusb" bigsurf-btusb
+snapshot "$BIN/bigsurf-flex-connect" bigsurf-flex-connect
+if [ "$with_hfp" = 1 ]; then snapshot "$BIN/bigsurf-hfp-input" bigsurf-hfp-input; fi
+snapshot "$BIN/bigsurf-btusb-launch" bigsurf-btusb-launch
+snapshot "$PLIST" "$LABEL.plist"
+snapshot "$NEWSYSLOG" newsyslog
+snapshot "$SKIP" skip
+snapshot "$MARK" mark
+snapshot "$KEYBOARD_STATE" flex-keyboard
+old_loaded=0
+if launchctl print "system/$LABEL" >/dev/null 2>&1; then old_loaded=1; fi
+
+restore() {
+    destination=$1 name=$2
+    rm -f "$destination"
+    if [ -f "$BACKUP/$name" ]; then
+        cp -p "$BACKUP/$name" "$destination"
+    fi
+}
+transaction=0
+committed=0
+rollback() {
+    status=$?
+    trap - EXIT HUP INT TERM
+    if [ "$transaction" = 1 ] && [ "$committed" = 0 ]; then
+        set +e
+        launchctl bootout "system/$LABEL" >/dev/null 2>&1
+        restore "$BIN/bigsurf-btusb" bigsurf-btusb
+        restore "$BIN/bigsurf-flex-connect" bigsurf-flex-connect
+        if [ "$with_hfp" = 1 ]; then restore "$BIN/bigsurf-hfp-input" bigsurf-hfp-input; fi
+        restore "$BIN/bigsurf-btusb-launch" bigsurf-btusb-launch
+        restore "$PLIST" "$LABEL.plist"
+        restore "$NEWSYSLOG" newsyslog
+        restore "$SKIP" skip
+        restore "$MARK" mark
+        restore "$KEYBOARD_STATE" flex-keyboard
+        if [ "$old_loaded" = 1 ] && [ -f "$PLIST" ]; then
+            launchctl bootstrap system "$PLIST" >/dev/null 2>&1 ||
+                printf 'bigsurf-bluetooth-install: rollback could not bootstrap %s\n' "$LABEL" >&2
+        fi
+    fi
+    rm -rf "$TX"
+    exit "$status"
+}
+trap rollback EXIT
+trap 'exit 1' HUP INT TERM
+
+# The mutation window starts here. Each installed file is a same-filesystem
+# rename from the validated stage; the EXIT trap restores every old target.
+transaction=1
+if [ "$old_loaded" = 1 ]; then launchctl bootout "system/$LABEL"; fi
+checkpoint bootout
+pkill -TERM -x bigsurf-btusb 2>/dev/null || true
+i=0
+while pgrep -x bigsurf-btusb >/dev/null 2>&1; do
+    i=$((i + 1)); [ $i -le 50 ] || die "a bigsurf-btusb process did not exit"
+    sleep 0.2
+done
+checkpoint stopped
+mv "$STAGE/bigsurf-btusb" "$BIN/bigsurf-btusb"
+checkpoint bridge
+if [ "$WITH_HELPER" = 1 ]; then
+    mv "$STAGE/bigsurf-flex-connect" "$BIN/bigsurf-flex-connect"
+else
+    rm -f "$BIN/bigsurf-flex-connect"
+fi
+if [ "$with_hfp" = 1 ]; then mv "$STAGE/bigsurf-hfp-input" "$BIN/bigsurf-hfp-input"; fi
+checkpoint helper
+if [ "$migrate_keyboard_state" = 1 ]; then
+    mv "$STAGE/flex-keyboard" "$KEYBOARD_STATE"
+fi
+checkpoint state
+mv "$STAGE/bigsurf-btusb-launch" "$BIN/bigsurf-btusb-launch"
+checkpoint wrapper
+mv "$STAGE/$LABEL.plist" "$PLIST"
+checkpoint plist
+mv "$STAGE/newsyslog" "$NEWSYSLOG"
+checkpoint newsyslog
+if [ ! -e "$SKIP" ]; then
+    mkdir -p "$(dirname "$SKIP")"
+    : > "$SKIP"
+    chmod 644 "$SKIP"
+    : > "$MARK"
+    say "created $SKIP"
+fi
+checkpoint skip
+launchctl bootstrap system "$PLIST"
+checkpoint bootstrap
+committed=1
+trap - EXIT HUP INT TERM
+rm -rf "$TX"
+if [ "$WITH_HELPER" = 1 ]; then
+    say "installed $LABEL (bridge $(hash "$BIN/bigsurf-btusb" | cut -c1-16), helper $(hash "$BIN/bigsurf-flex-connect" | cut -c1-16)); log: $LOGDIR/bluetooth.log"
+else
+    say "installed $LABEL without a connection helper (bridge $(hash "$BIN/bigsurf-btusb" | cut -c1-16)); log: $LOGDIR/bluetooth.log"
+fi

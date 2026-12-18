@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>org.bigsurf.hecate</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>/opt/bigsurf-hecate/bin/sunshine</string>
+		<string>@HOME@/.config/sunshine/bigsurf-hecate.conf</string>
+	</array>
+	<key>RunAtLoad</key>
+	<true/>
+	<key>KeepAlive</key>
+	<dict>
+		<key>SuccessfulExit</key>
+		<false/>
+	</dict>
+	<!-- Interactive: an agent with no ProcessType runs under launchd's light resource limits, which
+	     coalesce its timers (a 60 Hz capture timer fell to 10-25 Hz on macOS 26, #1058) and throttle
+	     its CPU and I/O; a streaming host needs the limits of a foreground app. -->
+	<key>ProcessType</key>
+	<string>Interactive</string>
+	<key>ThrottleInterval</key>
+	<integer>1</integer>
+	<key>LimitLoadToSessionType</key>
+	<string>Aqua</string>
+	<key>StandardOutPath</key>
+	<string>/Users/Shared/bigsurf-hecate/stdout.log</string>
+	<key>StandardErrorPath</key>
+	<string>/Users/Shared/bigsurf-hecate/stdout.log</string>
+</dict>
+</plist>

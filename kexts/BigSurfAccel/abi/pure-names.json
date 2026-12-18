@@ -1,0 +1,14 @@
+{
+ "comment": "Names for pure slots no 25G241 binary implements, taken from the vendored WTL headers (vendor/wtl, ff64f83). Used by tools/inspect-accel-abi.py extract after the AppleIntelICLGraphics and sibling-class sources; the audit then checks that a class built from those headers puts each one at this offset.",
+ "IOAccelVidMemory": {
+  "504": {"key": "allocPhysical()", "source": "vendor/wtl/iofam/IOAccelVidMemory.h"},
+  "512": {"key": "deallocPhysical()", "source": "vendor/wtl/iofam/IOAccelVidMemory.h"}
+ },
+ "IOAccelLegacySurface": {
+  "2632": {"key": "submitSwapBlit(IOAccelEvent*, IOAccelResource2*, IOAccelResource2*, void*, unsigned int, unsigned int, unsigned int, void*)", "source": "vendor/wtl/iofam/IOAccelLegacySurface.h (BigSurf: arguments from the 25G241 call sites 0x1586f and 0x154ab)"},
+  "2680": {"key": "_pure335()", "source": "vendor/wtl/iofam/IOAccelLegacySurface.h (placeholder: the 25G241 name and parameters are in no KDK binary)"}
+ },
+ "AppleGraphicsDeviceControl": {
+  "2144": {"key": "vendor_doDeviceAttribute(unsigned int, unsigned long*, unsigned long, unsigned long*, unsigned long*, IOExternalMethodArguments*)", "source": "vendor/wtl/agdc/AppleGraphicsDeviceControl_re.h"}
+ }
+}

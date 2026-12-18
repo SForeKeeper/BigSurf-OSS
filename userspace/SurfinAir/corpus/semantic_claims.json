@@ -1,0 +1,1931 @@
+{
+  "schema": 1,
+  "meaning": "Explicitly tested behaviors, not full opcode/type/domain coverage",
+  "cases": {
+    "framebuffer-read-1": {
+      "operations": [
+        "llvm:shufflevector"
+      ],
+      "scope": "RGBA8 attachment-zero fetch reads the clear value and rotates channels"
+    },
+    "framebuffer-read-2": {
+      "operations": [
+        "llvm:shufflevector"
+      ],
+      "scope": "two consecutive full-screen draws observe coherent framebuffer values"
+    },
+    "constexpr-edge": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "constexpr normalized nearest sampler with clamp-to-edge and out-of-range UVs"
+    },
+    "constexpr-repeat": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "constexpr normalized nearest repeat wrapping across negative and positive UVs"
+    },
+    "constexpr-mirror": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "constexpr normalized nearest mirrored-repeat addressing"
+    },
+    "constexpr-zero": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "constexpr normalized nearest zero border with transparent out-of-range samples"
+    },
+    "constexpr-linear": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "constexpr normalized linear clamp-to-edge sampling of exact channel ramps"
+    },
+    "vector-splats": {
+      "operations": [
+        "llvm:fmul",
+        "llvm:fadd",
+        "llvm:mul",
+        "llvm:xor",
+        "llvm:fptrunc",
+        "llvm:fpext"
+      ],
+      "scope": "four-lane fp32, half and uint32 splat constants with exact arithmetic and integer wrapping"
+    },
+    "integer-branch-guard": {
+      "operations": [
+        "llvm:add",
+        "llvm:shl",
+        "llvm:xor",
+        "llvm:and",
+        "llvm:icmp",
+        "llvm:br",
+        "llvm:load",
+        "llvm:store"
+      ],
+      "scope": "u32 wrapping branch and buffer guard with sentinel outputs"
+    },
+    "function-constant-0": {
+      "operations": [
+        "llvm:mul",
+        "llvm:add"
+      ],
+      "scope": "uint specialization with scale zero"
+    },
+    "function-constant-7": {
+      "operations": [
+        "llvm:mul",
+        "llvm:add"
+      ],
+      "scope": "uint specialization with scale seven and wrapping inputs"
+    },
+    "float-exact": {
+      "operations": [
+        "llvm:fmul",
+        "llvm:fadd"
+      ],
+      "scope": "finite exact binary fp32 arithmetic"
+    },
+    "half-round": {
+      "operations": [
+        "llvm:fptrunc",
+        "llvm:fpext"
+      ],
+      "scope": "fp32 to half round-to-nearest-even ties, signed zero and half maximum"
+    },
+    "shared-reverse": {
+      "operations": [
+        "llvm:load",
+        "llvm:store",
+        "air:air.wg.barrier"
+      ],
+      "scope": "32-lane shared-memory exchange with workgroup barrier"
+    },
+    "atomic-total": {
+      "operations": [
+        "air:air.atomic.global.add.u.i32"
+      ],
+      "scope": "relaxed device-scope uint32 add across two workgroups"
+    },
+    "nearest-texture": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "nearest RGBA8 sample through explicit sampler; no constexpr sampler coverage"
+    },
+    "subgroup-ops": {
+      "operations": [
+        "air:air.simd_sum.f32",
+        "air:air.simd_shuffle_xor.f32",
+        "air:air.simd_shuffle.f32"
+      ],
+      "scope": "full even-width subgroup alternating values; no divergence or partial-group claim"
+    },
+    "fused-rounding": {
+      "operations": [
+        "air:air.fma.f32"
+      ],
+      "scope": "two fp32 cancellation cases distinguishing fused arithmetic"
+    },
+    "nan-comparisons": {
+      "operations": [
+        "llvm:fcmp"
+      ],
+      "scope": "ordered/unordered comparisons with NaNs, infinities and signed zero"
+    },
+    "integer-boundaries": {
+      "operations": [
+        "llvm:sub",
+        "llvm:or",
+        "llvm:xor",
+        "llvm:and",
+        "llvm:lshr",
+        "llvm:shl",
+        "llvm:udiv",
+        "llvm:urem",
+        "llvm:sdiv",
+        "llvm:srem",
+        "llvm:ashr",
+        "llvm:sext",
+        "llvm:zext",
+        "llvm:trunc",
+        "llvm:icmp",
+        "air:air.min.s.i32",
+        "air:air.max.s.i32",
+        "air:air.abs.s.i32",
+        "air:air.min.u.i32",
+        "air:air.max.u.i32",
+        "air:air.clamp.s.i32",
+        "air:air.clamp.u.i32"
+      ],
+      "scope": "eight signed/unsigned boundary rows, nonzero divisors excluding signed overflow, modulo shifts, 8/16-bit narrowing/extension and bounded min/max/clamp"
+    },
+    "float2-math": {
+      "operations": [
+        "air:air.fast_fabs.v2f32",
+        "air:air.fast_floor.v2f32",
+        "air:air.fast_ceil.v2f32",
+        "air:air.fast_fmin.v2f32",
+        "air:air.fast_fmax.v2f32",
+        "air:air.fast_saturate.v2f32",
+        "llvm:fsub",
+        "llvm:fmul",
+        "llvm:fneg",
+        "llvm:alloca",
+        "llvm:getelementptr",
+        "llvm:load",
+        "llvm:store"
+      ],
+      "scope": "float2 finite exact quarter increments: abs/floor/ceil/min/max/saturate/subtract/half-scale/negate, negative-zero ceil and private array round-trip; no NaN/subnormal fast-math claim"
+    },
+    "float3-math": {
+      "operations": [
+        "air:air.fast_fabs.v3f32",
+        "air:air.fast_floor.v3f32",
+        "air:air.fast_ceil.v3f32",
+        "air:air.fast_fmin.v3f32",
+        "air:air.fast_fmax.v3f32",
+        "air:air.fast_saturate.v3f32",
+        "llvm:fsub",
+        "llvm:fmul",
+        "llvm:fneg",
+        "llvm:alloca",
+        "llvm:getelementptr",
+        "llvm:load",
+        "llvm:store"
+      ],
+      "scope": "float3 finite exact quarter increments: abs/floor/ceil/min/max/saturate/subtract/half-scale/negate, negative-zero ceil and private array round-trip; no NaN/subnormal fast-math claim"
+    },
+    "float4-math": {
+      "operations": [
+        "air:air.fast_fabs.v4f32",
+        "air:air.fast_floor.v4f32",
+        "air:air.fast_ceil.v4f32",
+        "air:air.fast_fmin.v4f32",
+        "air:air.fast_fmax.v4f32",
+        "air:air.fast_saturate.v4f32",
+        "llvm:fsub",
+        "llvm:fmul",
+        "llvm:fneg",
+        "llvm:alloca",
+        "llvm:getelementptr",
+        "llvm:load",
+        "llvm:store"
+      ],
+      "scope": "float4 finite exact quarter increments: abs/floor/ceil/min/max/saturate/subtract/half-scale/negate, negative-zero ceil and private array round-trip; no NaN/subnormal fast-math claim"
+    },
+    "half2-math": {
+      "operations": [
+        "air:air.fabs.v2f16",
+        "air:air.floor.v2f16",
+        "air:air.ceil.v2f16",
+        "air:air.fmin.v2f16",
+        "air:air.fmax.v2f16",
+        "air:air.saturate.v2f16",
+        "llvm:fsub",
+        "llvm:fmul",
+        "llvm:fneg",
+        "llvm:alloca",
+        "llvm:getelementptr",
+        "llvm:load",
+        "llvm:store"
+      ],
+      "scope": "half2 finite exact quarter increments: abs/floor/ceil/min/max/saturate/subtract/half-scale/negate, negative-zero ceil and private array round-trip; no NaN/subnormal fast-math claim"
+    },
+    "half3-math": {
+      "operations": [
+        "air:air.fabs.v3f16",
+        "air:air.floor.v3f16",
+        "air:air.ceil.v3f16",
+        "air:air.fmin.v3f16",
+        "air:air.fmax.v3f16",
+        "air:air.saturate.v3f16",
+        "llvm:fsub",
+        "llvm:fmul",
+        "llvm:fneg",
+        "llvm:alloca",
+        "llvm:getelementptr",
+        "llvm:load",
+        "llvm:store"
+      ],
+      "scope": "half3 finite exact quarter increments: abs/floor/ceil/min/max/saturate/subtract/half-scale/negate, negative-zero ceil and private array round-trip; no NaN/subnormal fast-math claim"
+    },
+    "half4-math": {
+      "operations": [
+        "air:air.fabs.v4f16",
+        "air:air.floor.v4f16",
+        "air:air.ceil.v4f16",
+        "air:air.fmin.v4f16",
+        "air:air.fmax.v4f16",
+        "air:air.saturate.v4f16",
+        "llvm:fsub",
+        "llvm:fmul",
+        "llvm:fneg",
+        "llvm:alloca",
+        "llvm:getelementptr",
+        "llvm:load",
+        "llvm:store"
+      ],
+      "scope": "half4 finite exact quarter increments: abs/floor/ceil/min/max/saturate/subtract/half-scale/negate, negative-zero ceil and private array round-trip; no NaN/subnormal fast-math claim"
+    },
+    "derivative-float": {
+      "operations": [
+        "air:air.dfdx.f32",
+        "air:air.dfdy.f32",
+        "air:air.fwidth.f32"
+      ],
+      "scope": "nonlinear xy fragment input; per-row/per-column quad derivatives with analytic integer oracle; full float/half graphics execution"
+    },
+    "derivative-half": {
+      "operations": [
+        "air:air.dfdx.f16",
+        "air:air.dfdy.f16",
+        "air:air.fwidth.f16"
+      ],
+      "scope": "nonlinear xy fragment input; per-row/per-column quad derivatives with analytic integer oracle; full float/half graphics execution"
+    },
+    "sparse-textures": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32",
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "sparse texture slots with independent nearest/linear samplers; BGRA8 channel mapping and half-float filtering at an exact midpoint"
+    },
+    "volume-texture": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "single depth-plane 3D BGRA8 nearest sample at a nonzero texture/sampler slot; no general 3D interpolation claim"
+    },
+    "byte-switch-default": {
+      "operations": [
+        "llvm:switch",
+        "llvm:phi"
+      ],
+      "scope": "48-way byte switch with per-pixel case selectors, unmatched defaults, and high-bit byte values; exact output per case"
+    },
+    "byte-switch-uniform-default": {
+      "operations": [
+        "llvm:switch",
+        "llvm:phi"
+      ],
+      "scope": "uniform unmatched selector takes the default edge of a 48-way byte switch and preserves its sampled value"
+    },
+    "framebuffer-discard-order": {
+      "operations": [
+        "air:air.discard_fragment"
+      ],
+      "scope": "mixed discarded/live lanes preserve ordered framebuffer state across three overlapping primitives"
+    },
+    "framebuffer-discard-all": {
+      "operations": [
+        "air:air.discard_fragment"
+      ],
+      "scope": "three fully discarded draws preserve saved pixels and complete interlock release"
+    },
+    "float-scalar-round": {
+      "operations": [
+        "air:air.fast_fract.f32",
+        "air:air.fast_ceil.f32",
+        "air:air.fast_floor.f32",
+        "air:air.fast_fabs.f32"
+      ],
+      "scope": "finite rows spanning negative integers/fractions, small negative normal inputs, positive fractions and the strict-versus-fast upper rounding boundary (including neighboring float/half values); exact independent oracle"
+    },
+    "half-scalar-round": {
+      "operations": [
+        "air:air.fract.f16",
+        "air:air.ceil.f16",
+        "air:air.floor.f16",
+        "air:air.fabs.f16"
+      ],
+      "scope": "finite rows spanning negative integers/fractions, small negative normal inputs, positive fractions and the strict-versus-fast upper rounding boundary (including neighboring float/half values); exact independent oracle"
+    },
+    "float2-fract": {
+      "operations": [
+        "air:air.fast_fract.v2f32"
+      ],
+      "scope": "finite rows spanning negative integers/fractions, small negative normal inputs, positive fractions and the strict-versus-fast upper rounding boundary (including neighboring float/half values); exact independent oracle"
+    },
+    "float3-fract": {
+      "operations": [
+        "air:air.fast_fract.v3f32"
+      ],
+      "scope": "finite rows spanning negative integers/fractions, small negative normal inputs, positive fractions and the strict-versus-fast upper rounding boundary (including neighboring float/half values); exact independent oracle"
+    },
+    "half3-fract": {
+      "operations": [
+        "air:air.fract.v3f16"
+      ],
+      "scope": "finite rows spanning negative integers/fractions, small negative normal inputs, positive fractions and the strict-versus-fast upper rounding boundary (including neighboring float/half values); exact independent oracle"
+    },
+    "float-strict-fract": {
+      "operations": [
+        "air:air.fract.f32"
+      ],
+      "scope": "finite rows spanning negative integers/fractions, small negative normal inputs, positive fractions and the strict-versus-fast upper rounding boundary (including neighboring float/half values); exact independent oracle"
+    },
+    "float-mix-sign": {
+      "operations": [
+        "air:air.mix.f32",
+        "air:air.sign.f32"
+      ],
+      "scope": "eight exactly representable finite rows; mix endpoints and interior weights within [0,1], positive/negative nonzero sign; no non-finite or signed-zero credit"
+    },
+    "float2-mix-sign": {
+      "operations": [
+        "air:air.mix.v2f32",
+        "air:air.sign.v2f32"
+      ],
+      "scope": "eight exactly representable finite rows; mix endpoints and interior weights within [0,1], positive/negative nonzero sign; no non-finite or signed-zero credit"
+    },
+    "float3-mix-sign": {
+      "operations": [
+        "air:air.mix.v3f32",
+        "air:air.sign.v3f32"
+      ],
+      "scope": "eight exactly representable finite rows; mix endpoints and interior weights within [0,1], positive/negative nonzero sign; no non-finite or signed-zero credit"
+    },
+    "float4-mix-sign": {
+      "operations": [
+        "air:air.mix.v4f32",
+        "air:air.sign.v4f32"
+      ],
+      "scope": "eight exactly representable finite rows; mix endpoints and interior weights within [0,1], positive/negative nonzero sign; no non-finite or signed-zero credit"
+    },
+    "half-mix-sign": {
+      "operations": [
+        "air:air.mix.f16",
+        "air:air.sign.f16"
+      ],
+      "scope": "eight exactly representable finite rows; mix endpoints and interior weights within [0,1], positive/negative nonzero sign; no non-finite or signed-zero credit"
+    },
+    "half2-mix-sign": {
+      "operations": [
+        "air:air.mix.v2f16",
+        "air:air.sign.v2f16"
+      ],
+      "scope": "eight exactly representable finite rows; mix endpoints and interior weights within [0,1], positive/negative nonzero sign; no non-finite or signed-zero credit"
+    },
+    "half3-mix-sign": {
+      "operations": [
+        "air:air.mix.v3f16",
+        "air:air.sign.v3f16"
+      ],
+      "scope": "eight exactly representable finite rows; mix endpoints and interior weights within [0,1], positive/negative nonzero sign; no non-finite or signed-zero credit"
+    },
+    "half4-mix-sign": {
+      "operations": [
+        "air:air.mix.v4f16",
+        "air:air.sign.v4f16"
+      ],
+      "scope": "eight exactly representable finite rows; mix endpoints and interior weights within [0,1], positive/negative nonzero sign; no non-finite or signed-zero credit"
+    },
+    "float-clamp": {
+      "operations": [
+        "air:air.fast_clamp.f32",
+        "air:air.fast_fmin.f32",
+        "air:air.fast_fmax.f32",
+        "air:air.fast_saturate.f32"
+      ],
+      "scope": "finite exactly representable endpoint, out-of-range, equal-bound and asymmetric clamp inputs; scalar min/max/saturate"
+    },
+    "float2-clamp": {
+      "operations": [
+        "air:air.fast_clamp.v2f32"
+      ],
+      "scope": "finite exactly representable endpoint, out-of-range, equal-bound and asymmetric clamp inputs; scalar min/max/saturate"
+    },
+    "float3-clamp": {
+      "operations": [
+        "air:air.fast_clamp.v3f32"
+      ],
+      "scope": "finite exactly representable endpoint, out-of-range, equal-bound and asymmetric clamp inputs; scalar min/max/saturate"
+    },
+    "float4-clamp": {
+      "operations": [
+        "air:air.fast_clamp.v4f32"
+      ],
+      "scope": "finite exactly representable endpoint, out-of-range, equal-bound and asymmetric clamp inputs; scalar min/max/saturate"
+    },
+    "float2-dot": {
+      "operations": [
+        "air:air.dot.v2f32"
+      ],
+      "scope": "eight mixed-sign vectors with exactly representable products and sums; no rounding or nonfinite claim"
+    },
+    "float3-dot": {
+      "operations": [
+        "air:air.dot.v3f32"
+      ],
+      "scope": "eight mixed-sign vectors with exactly representable products and sums; no rounding or nonfinite claim"
+    },
+    "float4-dot": {
+      "operations": [
+        "air:air.dot.v4f32"
+      ],
+      "scope": "eight mixed-sign vectors with exactly representable products and sums; no rounding or nonfinite claim"
+    },
+    "half-clamp": {
+      "operations": [
+        "air:air.clamp.f16",
+        "air:air.fmin.f16",
+        "air:air.fmax.f16",
+        "air:air.saturate.f16"
+      ],
+      "scope": "finite exactly representable endpoint, out-of-range, equal-bound and asymmetric clamp inputs; scalar min/max/saturate"
+    },
+    "half2-clamp": {
+      "operations": [
+        "air:air.clamp.v2f16"
+      ],
+      "scope": "finite exactly representable endpoint, out-of-range, equal-bound and asymmetric clamp inputs; scalar min/max/saturate"
+    },
+    "half3-clamp": {
+      "operations": [
+        "air:air.clamp.v3f16"
+      ],
+      "scope": "finite exactly representable endpoint, out-of-range, equal-bound and asymmetric clamp inputs; scalar min/max/saturate"
+    },
+    "half4-clamp": {
+      "operations": [
+        "air:air.clamp.v4f16"
+      ],
+      "scope": "finite exactly representable endpoint, out-of-range, equal-bound and asymmetric clamp inputs; scalar min/max/saturate"
+    },
+    "half2-dot": {
+      "operations": [
+        "air:air.dot.v2f16"
+      ],
+      "scope": "eight mixed-sign vectors with exactly representable products and sums; no rounding or nonfinite claim"
+    },
+    "half3-dot": {
+      "operations": [
+        "air:air.dot.v3f16"
+      ],
+      "scope": "eight mixed-sign vectors with exactly representable products and sums; no rounding or nonfinite claim"
+    },
+    "half4-dot": {
+      "operations": [
+        "air:air.dot.v4f16"
+      ],
+      "scope": "eight mixed-sign vectors with exactly representable products and sums; no rounding or nonfinite claim"
+    },
+    "bool2-reduce": {
+      "operations": [
+        "air:air.all.v2i1",
+        "air:air.any.v2i1"
+      ],
+      "scope": "every boolean lane mask, constructed from zero and multiple nonzero integer bit patterns"
+    },
+    "bool3-reduce": {
+      "operations": [
+        "air:air.all.v3i1",
+        "air:air.any.v3i1"
+      ],
+      "scope": "every boolean lane mask, constructed from zero and multiple nonzero integer bit patterns"
+    },
+    "bool4-reduce": {
+      "operations": [
+        "air:air.all.v4i1",
+        "air:air.any.v4i1"
+      ],
+      "scope": "every boolean lane mask, constructed from zero and multiple nonzero integer bit patterns"
+    },
+    "half-round2": {
+      "operations": [
+        "air:air.convert.f.v2f16.f.v2f32",
+        "air:air.convert.f.v2f32.f.v2f16"
+      ],
+      "scope": "RNE ties, signed zero, half subnormal/min-normal and finite-to-infinity boundaries"
+    },
+    "half-round3": {
+      "operations": [
+        "air:air.convert.f.v3f16.f.v3f32",
+        "air:air.convert.f.v3f32.f.v3f16"
+      ],
+      "scope": "RNE ties, signed zero, half subnormal/min-normal and finite-to-infinity boundaries"
+    },
+    "half-round4": {
+      "operations": [
+        "air:air.convert.f.v4f16.f.v4f32",
+        "air:air.convert.f.v4f32.f.v4f16"
+      ],
+      "scope": "RNE ties, signed zero, half subnormal/min-normal and finite-to-infinity boundaries"
+    },
+    "int-to-float1": {
+      "operations": [
+        "air:air.convert.f.f32.s.i32"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "int-to-float2": {
+      "operations": [
+        "air:air.convert.f.v2f32.s.v2i32"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "uint-to-float1": {
+      "operations": [
+        "air:air.convert.f.f32.u.i32"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "uint-to-float2": {
+      "operations": [
+        "air:air.convert.f.v2f32.u.v2i32"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "ushort-to-float1": {
+      "operations": [
+        "air:air.convert.f.f32.u.i16"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "ushort-to-float2": {
+      "operations": [
+        "air:air.convert.f.v2f32.u.v2i16"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "uchar-to-float1": {
+      "operations": [
+        "air:air.convert.f.f32.u.i8"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "int-to-half1": {
+      "operations": [
+        "air:air.convert.f.f16.s.i32"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "uint-to-half1": {
+      "operations": [
+        "air:air.convert.f.f16.u.i32"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "uint-to-half2": {
+      "operations": [
+        "air:air.convert.f.v2f16.u.v2i32"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "uchar-to-half1": {
+      "operations": [
+        "air:air.convert.f.f16.u.i8"
+      ],
+      "scope": "integer endpoints and nearest-even rounding ties; half overflow included"
+    },
+    "float-cast-int1": {
+      "operations": [
+        "air:air.convert.s.i32.f.f32"
+      ],
+      "scope": "finite in-range conversion, truncation toward zero and representable endpoint inputs; undefined conversions excluded"
+    },
+    "float-cast-int2": {
+      "operations": [
+        "air:air.convert.s.v2i32.f.v2f32"
+      ],
+      "scope": "finite in-range conversion, truncation toward zero and representable endpoint inputs; undefined conversions excluded"
+    },
+    "half-cast-int1": {
+      "operations": [
+        "air:air.convert.s.i32.f.f16"
+      ],
+      "scope": "finite in-range conversion, truncation toward zero and representable endpoint inputs; undefined conversions excluded"
+    },
+    "float-cast-uint1": {
+      "operations": [
+        "air:air.convert.u.i32.f.f32"
+      ],
+      "scope": "finite in-range conversion, truncation toward zero and representable endpoint inputs; undefined conversions excluded"
+    },
+    "float-cast-uint2": {
+      "operations": [
+        "air:air.convert.u.v2i32.f.v2f32"
+      ],
+      "scope": "finite in-range conversion, truncation toward zero and representable endpoint inputs; undefined conversions excluded"
+    },
+    "half-cast-uint1": {
+      "operations": [
+        "air:air.convert.u.i32.f.f16"
+      ],
+      "scope": "finite in-range conversion, truncation toward zero and representable endpoint inputs; undefined conversions excluded"
+    },
+    "float-cast-ushort1": {
+      "operations": [
+        "air:air.convert.u.i16.f.f32"
+      ],
+      "scope": "finite in-range conversion, truncation toward zero and representable endpoint inputs; undefined conversions excluded"
+    },
+    "float-cast-ushort2": {
+      "operations": [
+        "air:air.convert.u.v2i16.f.v2f32"
+      ],
+      "scope": "finite in-range conversion, truncation toward zero and representable endpoint inputs; undefined conversions excluded"
+    },
+    "float-cast-bool1": {
+      "operations": [
+        "air:air.convert.u.i1.f.f32"
+      ],
+      "scope": "both zero signs, finite fractions, infinities and NaNs for float-to-bool; integer bool masks for bool-to-float"
+    },
+    "half-cast-bool1": {
+      "operations": [
+        "air:air.convert.u.i1.f.f32"
+      ],
+      "scope": "half-rounded values widened to float before Boolean conversion, including half underflow, signed zero, infinities and NaNs; current compiler does not emit the installed f16-to-bool signature"
+    },
+    "bool-cast-float1": {
+      "operations": [
+        "air:air.convert.f.f32.u.i1"
+      ],
+      "scope": "both zero signs, finite fractions, infinities and NaNs for float-to-bool; integer bool masks for bool-to-float"
+    },
+    "bool-cast-float3": {
+      "operations": [
+        "air:air.convert.f.v3f32.u.v3i1"
+      ],
+      "scope": "both zero signs, finite fractions, infinities and NaNs for float-to-bool; integer bool masks for bool-to-float"
+    },
+    "bool-cast-half3": {
+      "operations": [
+        "air:air.convert.f.v3f16.u.v3i1"
+      ],
+      "scope": "both zero signs, finite fractions, infinities and NaNs for float-to-bool; integer bool masks for bool-to-float"
+    },
+    "half1-fused-boundary": {
+      "operations": [
+        "air:air.fma.f16"
+      ],
+      "scope": "required fused cancellation, finite result despite intermediate product overflow, small normal inputs, signed zero and exact cancellation"
+    },
+    "half3-fused-boundary": {
+      "operations": [
+        "air:air.fma.v3f16"
+      ],
+      "scope": "required fused cancellation, finite result despite intermediate product overflow, small normal inputs, signed zero and exact cancellation"
+    },
+    "half4-fused-boundary": {
+      "operations": [
+        "air:air.fma.v4f16"
+      ],
+      "scope": "required fused cancellation, finite result despite intermediate product overflow, small normal inputs, signed zero and exact cancellation"
+    },
+    "float3-fused-boundary": {
+      "operations": [
+        "air:air.fma.v3f32"
+      ],
+      "scope": "required fused cancellation, finite result despite intermediate product overflow, small normal inputs, signed zero and exact cancellation"
+    },
+    "float4-fused-boundary": {
+      "operations": [
+        "air:air.fma.v4f32"
+      ],
+      "scope": "required fused cancellation, finite result despite intermediate product overflow, small normal inputs, signed zero and exact cancellation"
+    },
+    "half1-sqrt-exhaustive": {
+      "operations": [
+        "air:air.sqrt.f16"
+      ],
+      "scope": "every nonnegative finite binary16 input, negative zero and positive infinity; correctly rounded output, rotated vector lanes"
+    },
+    "half3-sqrt-exhaustive": {
+      "operations": [
+        "air:air.sqrt.v3f16"
+      ],
+      "scope": "every nonnegative finite binary16 input, negative zero and positive infinity; correctly rounded output, rotated vector lanes"
+    },
+    "half1-rsqrt-exhaustive": {
+      "operations": [
+        "air:air.rsqrt.f16"
+      ],
+      "scope": "every nonnegative finite binary16 input, negative zero and positive infinity; correctly rounded output, rotated vector lanes"
+    },
+    "unpack-unorm-half": {
+      "operations": [
+        "air:air.unpack.unorm4x8.v4f16"
+      ],
+      "scope": "each of 256 byte values independently in all four channels, fixed neighboring sentinel bytes, plus mixed-channel permutations; rational byte/255 oracle"
+    },
+    "unpack-unorm-float": {
+      "operations": [
+        "air:air.unpack.unorm4x8.v4f32"
+      ],
+      "scope": "each of 256 byte values independently in all four channels, fixed neighboring sentinel bytes, plus mixed-channel permutations; rational byte/255 oracle"
+    },
+    "half-sample-nearest-precision": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "all byte-valued channels with half primary readback, exact texel centers and nearest-even half conversion"
+    },
+    "half-sample-linear-precision": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "all byte-valued channels with half primary readback, exact quarter-weight bilinear averages and nearest-even half conversion"
+    },
+    "vector-derivatives-float": {
+      "operations": [
+        "air:air.dfdx.v2f32",
+        "air:air.dfdy.v2f32"
+      ],
+      "scope": "independent vector lanes from quadratic and mixed-sign bilinear fields; fine row/column quad differences, half input rounding above 2048, unclamped half output"
+    },
+    "vector-width-float": {
+      "operations": [
+        "air:air.fwidth.v2f32"
+      ],
+      "scope": "independent vector lanes from quadratic and mixed-sign bilinear fields; fine row/column quad differences, half input rounding above 2048, unclamped half output"
+    },
+    "vector-derivatives-half": {
+      "operations": [
+        "air:air.dfdx.v2f16",
+        "air:air.dfdy.v2f16"
+      ],
+      "scope": "independent vector lanes from quadratic and mixed-sign bilinear fields; fine row/column quad differences, half input rounding above 2048, unclamped half output"
+    },
+    "vector-width-half": {
+      "operations": [
+        "air:air.fwidth.v2f16"
+      ],
+      "scope": "independent vector lanes from quadratic and mixed-sign bilinear fields; fine row/column quad differences, half input rounding above 2048, unclamped half output"
+    },
+    "quad-vector-float-1": {
+      "operations": [
+        "air:air.quad_shuffle_xor.v2f32",
+        "llvm:freeze"
+      ],
+      "scope": "horizontal/vertical/diagonal quad neighbor values from independent signed integer fields; odd scissor origin requires helper neighbors and preserves saved half attachment; fully assembled defined float2/half4 lanes survive freeze before shuffle; no poison/undef selection claim"
+    },
+    "quad-vector-float-2": {
+      "operations": [
+        "air:air.quad_shuffle_xor.v2f32",
+        "llvm:freeze"
+      ],
+      "scope": "horizontal/vertical/diagonal quad neighbor values from independent signed integer fields; odd scissor origin requires helper neighbors and preserves saved half attachment; fully assembled defined float2/half4 lanes survive freeze before shuffle; no poison/undef selection claim"
+    },
+    "quad-vector-float-3": {
+      "operations": [
+        "air:air.quad_shuffle_xor.v2f32",
+        "llvm:freeze"
+      ],
+      "scope": "horizontal/vertical/diagonal quad neighbor values from independent signed integer fields; odd scissor origin requires helper neighbors and preserves saved half attachment; fully assembled defined float2/half4 lanes survive freeze before shuffle; no poison/undef selection claim"
+    },
+    "quad-vector-float-3-clipped": {
+      "operations": [
+        "air:air.quad_shuffle_xor.v2f32",
+        "llvm:freeze"
+      ],
+      "scope": "horizontal/vertical/diagonal quad neighbor values from independent signed integer fields; odd scissor origin requires helper neighbors and preserves saved half attachment; fully assembled defined float2/half4 lanes survive freeze before shuffle; no poison/undef selection claim"
+    },
+    "quad-vector-half-1": {
+      "operations": [
+        "air:air.quad_shuffle_xor.v4f16",
+        "llvm:freeze"
+      ],
+      "scope": "horizontal/vertical/diagonal quad neighbor values from independent signed integer fields; odd scissor origin requires helper neighbors and preserves saved half attachment; fully assembled defined float2/half4 lanes survive freeze before shuffle; no poison/undef selection claim"
+    },
+    "quad-vector-half-2": {
+      "operations": [
+        "air:air.quad_shuffle_xor.v4f16",
+        "llvm:freeze"
+      ],
+      "scope": "horizontal/vertical/diagonal quad neighbor values from independent signed integer fields; odd scissor origin requires helper neighbors and preserves saved half attachment; fully assembled defined float2/half4 lanes survive freeze before shuffle; no poison/undef selection claim"
+    },
+    "quad-vector-half-3": {
+      "operations": [
+        "air:air.quad_shuffle_xor.v4f16",
+        "llvm:freeze"
+      ],
+      "scope": "horizontal/vertical/diagonal quad neighbor values from independent signed integer fields; odd scissor origin requires helper neighbors and preserves saved half attachment; fully assembled defined float2/half4 lanes survive freeze before shuffle; no poison/undef selection claim"
+    },
+    "quad-vector-half-3-clipped": {
+      "operations": [
+        "air:air.quad_shuffle_xor.v4f16",
+        "llvm:freeze"
+      ],
+      "scope": "horizontal/vertical/diagonal quad neighbor values from independent signed integer fields; odd scissor origin requires helper neighbors and preserves saved half attachment; fully assembled defined float2/half4 lanes survive freeze before shuffle; no poison/undef selection claim"
+    },
+    "texture-read-float-uint-rgba8unorm": {
+      "operations": [
+        "air:air.read_texture_2d.v4f32",
+        "air:air.get_width_texture_2d",
+        "air:air.get_height_texture_2d"
+      ],
+      "scope": "direct reads over all 35 texels of a 7x5 texture; channel-distinct UNORM bytes or half signed-zero/subnormal/finite-range values; dimension-derived coordinates and exact half primary readback"
+    },
+    "texture-read-float-uint-rgba16float": {
+      "operations": [
+        "air:air.read_texture_2d.v4f32",
+        "air:air.get_width_texture_2d",
+        "air:air.get_height_texture_2d"
+      ],
+      "scope": "direct reads over all 35 texels of a 7x5 texture; channel-distinct UNORM bytes or half signed-zero/subnormal/finite-range values; dimension-derived coordinates and exact half primary readback"
+    },
+    "texture-read-float-ushort-rgba8unorm": {
+      "operations": [
+        "air:air.read_texture_2d.i16.v4f32",
+        "air:air.get_width_texture_2d",
+        "air:air.get_height_texture_2d"
+      ],
+      "scope": "direct reads over all 35 texels of a 7x5 texture; channel-distinct UNORM bytes or half signed-zero/subnormal/finite-range values; dimension-derived coordinates and exact half primary readback"
+    },
+    "texture-read-float-ushort-rgba16float": {
+      "operations": [
+        "air:air.read_texture_2d.i16.v4f32",
+        "air:air.get_width_texture_2d",
+        "air:air.get_height_texture_2d"
+      ],
+      "scope": "direct reads over all 35 texels of a 7x5 texture; channel-distinct UNORM bytes or half signed-zero/subnormal/finite-range values; dimension-derived coordinates and exact half primary readback"
+    },
+    "texture-read-half-uint-rgba8unorm": {
+      "operations": [
+        "air:air.read_texture_2d.v4f16",
+        "air:air.get_width_texture_2d",
+        "air:air.get_height_texture_2d"
+      ],
+      "scope": "direct reads over all 35 texels of a 7x5 texture; channel-distinct UNORM bytes or half signed-zero/subnormal/finite-range values; dimension-derived coordinates and exact half primary readback"
+    },
+    "texture-read-half-uint-rgba16float": {
+      "operations": [
+        "air:air.read_texture_2d.v4f16",
+        "air:air.get_width_texture_2d",
+        "air:air.get_height_texture_2d"
+      ],
+      "scope": "direct reads over all 35 texels of a 7x5 texture; channel-distinct UNORM bytes or half signed-zero/subnormal/finite-range values; dimension-derived coordinates and exact half primary readback"
+    },
+    "texture-read-half-ushort-rgba8unorm": {
+      "operations": [
+        "air:air.read_texture_2d.i16.v4f16",
+        "air:air.get_width_texture_2d",
+        "air:air.get_height_texture_2d"
+      ],
+      "scope": "direct reads over all 35 texels of a 7x5 texture; channel-distinct UNORM bytes or half signed-zero/subnormal/finite-range values; dimension-derived coordinates and exact half primary readback"
+    },
+    "texture-read-half-ushort-rgba16float": {
+      "operations": [
+        "air:air.read_texture_2d.i16.v4f16",
+        "air:air.get_width_texture_2d",
+        "air:air.get_height_texture_2d"
+      ],
+      "scope": "direct reads over all 35 texels of a 7x5 texture; channel-distinct UNORM bytes or half signed-zero/subnormal/finite-range values; dimension-derived coordinates and exact half primary readback"
+    },
+    "desktop-read-surf-rgba8unorm": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read_surf_frag AIR 2.9 six-operand read with read-sampler handle, zero offset, buffer-selected base mip and exact half output; 512 channel-distinct texels"
+    },
+    "desktop-read-surf-rgba16float": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read_surf_frag AIR 2.9 six-operand read with read-sampler handle, zero offset, buffer-selected base mip and exact half output; 512 channel-distinct texels"
+    },
+    "desktop-read-mip-rgba8unorm-0": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read with buffer-selected mip; full 67x17 to 1x1 chain, distinct level contents, exact half output at levels 0/1/2/6"
+    },
+    "desktop-read-mip-rgba8unorm-1": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read with buffer-selected mip; full 67x17 to 1x1 chain, distinct level contents, exact half output at levels 0/1/2/6"
+    },
+    "desktop-read-mip-rgba8unorm-2": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read with buffer-selected mip; full 67x17 to 1x1 chain, distinct level contents, exact half output at levels 0/1/2/6"
+    },
+    "desktop-read-mip-rgba8unorm-6": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read with buffer-selected mip; full 67x17 to 1x1 chain, distinct level contents, exact half output at levels 0/1/2/6"
+    },
+    "desktop-read-mip-rgba16float-0": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read with buffer-selected mip; full 67x17 to 1x1 chain, distinct level contents, exact half output at levels 0/1/2/6"
+    },
+    "desktop-read-mip-rgba16float-1": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read with buffer-selected mip; full 67x17 to 1x1 chain, distinct level contents, exact half output at levels 0/1/2/6"
+    },
+    "desktop-read-mip-rgba16float-2": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read with buffer-selected mip; full 67x17 to 1x1 chain, distinct level contents, exact half output at levels 0/1/2/6"
+    },
+    "desktop-read-mip-rgba16float-6": {
+      "operations": [
+        "air:air.get_read_sampler",
+        "air:air.read_texture_2d.v4f16"
+      ],
+      "scope": "installed QuartzCore read with buffer-selected mip; full 67x17 to 1x1 chain, distinct level contents, exact half output at levels 0/1/2/6"
+    },
+    "mip-filter-float-nearest-full": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-float-nearest-clamped": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-float-nearest-constexpr": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-float-linear-full": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-float-linear-clamped": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-float-linear-constexpr": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f32"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-half-nearest-full": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-half-nearest-clamped": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-half-nearest-constexpr": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-half-linear-full": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-half-linear-clamped": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "mip-filter-half-linear-constexpr": {
+      "operations": [
+        "air:air.sample_texture_2d.v4f16"
+      ],
+      "scope": "level-distinct half texture colors; nearest/linear explicit fractional LOD with runtime/constexpr samplers, full range and clamp-to-levels 1..2; exact half output"
+    },
+    "volume-sample-float-nearest-0": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-float-nearest-1": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-float-nearest-2": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-float-nearest-3": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-float-linear-0": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-float-linear-1": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-float-linear-2": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-float-linear-3": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f32"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-half-nearest-0": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f16"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-half-nearest-1": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f16"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-half-nearest-2": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f16"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-half-nearest-3": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f16"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-half-linear-0": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f16"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-half-linear-1": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f16"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-half-linear-2": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f16"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "volume-sample-half-linear-3": {
+      "operations": [
+        "air:air.sample_texture_3d.v4f16"
+      ],
+      "scope": "4x4x8 volume through all four mip levels; per-axis/channel data, nearest texel centers, trilinear interpolation and clamped volume edges, exact half output"
+    },
+    "line-sample-float-plain-nearest": {
+      "operations": [
+        "air:air.sample_texture_1d.v4f32"
+      ],
+      "scope": "1D width-eight texture or three-layer array; distinct per-layer/channel ramps, nearest/linear filtering, edge clamps and exact half output"
+    },
+    "line-sample-float-plain-linear": {
+      "operations": [
+        "air:air.sample_texture_1d.v4f32"
+      ],
+      "scope": "1D width-eight texture or three-layer array; distinct per-layer/channel ramps, nearest/linear filtering, edge clamps and exact half output"
+    },
+    "line-sample-float-array-nearest": {
+      "operations": [
+        "air:air.sample_texture_1d_array.v4f32"
+      ],
+      "scope": "1D width-eight texture or three-layer array; distinct per-layer/channel ramps, nearest/linear filtering, edge clamps and exact half output"
+    },
+    "line-sample-float-array-linear": {
+      "operations": [
+        "air:air.sample_texture_1d_array.v4f32"
+      ],
+      "scope": "1D width-eight texture or three-layer array; distinct per-layer/channel ramps, nearest/linear filtering, edge clamps and exact half output"
+    },
+    "line-sample-half-plain-nearest": {
+      "operations": [
+        "air:air.sample_texture_1d.v4f16"
+      ],
+      "scope": "1D width-eight texture or three-layer array; distinct per-layer/channel ramps, nearest/linear filtering, edge clamps and exact half output"
+    },
+    "line-sample-half-plain-linear": {
+      "operations": [
+        "air:air.sample_texture_1d.v4f16"
+      ],
+      "scope": "1D width-eight texture or three-layer array; distinct per-layer/channel ramps, nearest/linear filtering, edge clamps and exact half output"
+    },
+    "line-sample-half-array-nearest": {
+      "operations": [
+        "air:air.sample_texture_1d_array.v4f16"
+      ],
+      "scope": "1D width-eight texture or three-layer array; distinct per-layer/channel ramps, nearest/linear filtering, edge clamps and exact half output"
+    },
+    "line-sample-half-array-linear": {
+      "operations": [
+        "air:air.sample_texture_1d_array.v4f16"
+      ],
+      "scope": "1D width-eight texture or three-layer array; distinct per-layer/channel ramps, nearest/linear filtering, edge clamps and exact half output"
+    },
+    "subgroup-sum2": {
+      "operations": [
+        "air:air.simd_sum.v2f32"
+      ],
+      "scope": "Complete even-width subgroups: alternating +1/-1 sums to zero; a second all-one component sums to the runtime subgroup width, normalized to one."
+    },
+    "subgroup-sum3": {
+      "operations": [
+        "air:air.simd_sum.v3f32"
+      ],
+      "scope": "Complete even-width subgroups: alternating values, all-one values and twice-lane-index values have exact independent sums 0, width and width*(width-1)."
+    },
+    "subgroup-fill-half4": {
+      "operations": [
+        "air:air.simd_shuffle_and_fill_down.v4f16",
+        "air:air.get_simdgroup_size.i16"
+      ],
+      "scope": "64 threads in complete subgroups; distinct finite half4 data/fill lanes; deltas 0, 1, width-1 and width. Results checked against independent device-memory lane lookups using the subgroup-size argument; the AIR size query selects the shuffle modulo."
+    },
+    "subgroup-fill-half4-windows": {
+      "operations": [
+        "air:air.simd_shuffle_and_fill_down.v4f16"
+      ],
+      "scope": "Four-lane windows within complete subgroups; distinct finite half4 data/fill lanes; deltas 0, 1, 3 and 4 checked against independent device-memory window lookups."
+    },
+    "short2-clamp-sweep": {
+      "operations": [
+        "air:air.clamp.s.v2i16"
+      ],
+      "scope": "Every signed 16-bit input encoding in both vector lanes, crossed with eight ordered bound pairs including full range, zero, endpoint-degenerate and mixed-sign intervals; exact host clamp oracle and sentinel outputs."
+    },
+    "ushort2-min-sweep": {
+      "operations": [
+        "air:air.min.u.v2i16"
+      ],
+      "scope": "Every unsigned 16-bit encoding in both lanes, paired with opposed/permuted values and explicit equality at six boundary rows; exact host minimum oracle and sentinel outputs."
+    },
+    "half-bits-bool-intrinsic": {
+      "operations": [
+        "air:air.convert.u.i1.f.f16"
+      ],
+      "scope": "Controlled compiler-derived typed AIR calls the installed legacy half intrinsic directly; all 65536 half encodings checked against integer-bit nonzero truth, including signed zeros, subnormals, infinities and every NaN encoding."
+    },
+    "half-bits-bool-sweep": {
+      "operations": [
+        "air:air.convert.u.i1.f.f32"
+      ],
+      "scope": "MSL half-to-bool route widens to float in the current compiler; all 65536 source half encodings checked against integer-bit nonzero truth, with sentinel outputs."
+    },
+    "half-max3-grid": {
+      "operations": [
+        "air:air.fmax3.f16",
+        "llvm:select",
+        "llvm:bitcast"
+      ],
+      "scope": "Every half encoding in each max3 operand plus a 12-value special Cartesian product; NaNs are ignored unless all inputs are NaN. The output uses half-to-i16 bitcast and two selects with all numeric/zero/NaN paths observed; zero sign and NaN payload are normalized."
+    },
+    "float-fast-max3-grid": {
+      "operations": [
+        "air:air.fast_fmax3.f32",
+        "llvm:bitcast"
+      ],
+      "scope": "65536 deterministic finite normal float triples spanning signed exponent/mantissa ranges plus 512 finite/zero boundary triples; output bitcast matches the exact selected maximum with zero sign normalized. Fast nonfinite behavior is outside this claim."
+    },
+    "texture-read-uint-8": {
+      "operations": [
+        "air:air.read_texture_2d.u.v4i32"
+      ],
+      "scope": "RGBA8Uint texture at slot 3, all 187 texels and four channels, integer sign/exponent boundaries and distinct payloads; all 32 returned bits encoded into four exact RGBA8 pixels per texel, including zero extension."
+    },
+    "texture-read-uint-16": {
+      "operations": [
+        "air:air.read_texture_2d.u.v4i32"
+      ],
+      "scope": "RGBA16Uint texture at slot 3, all 187 texels and four channels, integer sign/exponent boundaries and distinct payloads; all 32 returned bits encoded into four exact RGBA8 pixels per texel, including zero extension."
+    },
+    "texture-read-uint-32": {
+      "operations": [
+        "air:air.read_texture_2d.u.v4i32"
+      ],
+      "scope": "RGBA32Uint texture at slot 3, all 187 texels and four channels, integer sign/exponent boundaries and distinct payloads; all 32 returned bits encoded into four exact RGBA8 pixels per texel, including zero extension."
+    },
+    "half-exp-normal-domain": {
+      "operations": [
+        "air:air.exp.f16"
+      ],
+      "scope": "every half encoding in [-9,11] (including signed zero); normal finite results, 80-digit Decimal oracle, MSL table8.3 one binary16 ULP with exact zero/one anchors; native and portable conformance recorded separately from byte equality"
+    },
+    "half-log-normal-domain": {
+      "operations": [
+        "air:air.log.f16"
+      ],
+      "scope": "all 30,720 positive normal half encodings; normal finite results, 80-digit Decimal oracle, MSL table8.3 one binary16 ULP with exact zero/one anchors; native and portable conformance recorded separately from byte equality"
+    },
+    "half-log2-normal-domain": {
+      "operations": [
+        "air:air.log2.f16"
+      ],
+      "scope": "all 30,720 positive normal half encodings; normal finite results, 80-digit Decimal oracle, MSL table8.3 one binary16 ULP with exact zero/one anchors; native and portable conformance recorded separately from byte equality"
+    },
+    "optional-constant-word-unset": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i32"
+      ],
+      "scope": "32-bit optional constant unset; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-word-zero": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i32"
+      ],
+      "scope": "32-bit optional constant zero; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-word-one": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i32"
+      ],
+      "scope": "32-bit optional constant one; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-word-high": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i32"
+      ],
+      "scope": "32-bit optional constant high; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-word-max": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i32"
+      ],
+      "scope": "32-bit optional constant max; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-byte-unset": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i8"
+      ],
+      "scope": "8-bit optional constant unset; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-byte-zero": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i8"
+      ],
+      "scope": "8-bit optional constant zero; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-byte-one": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i8"
+      ],
+      "scope": "8-bit optional constant one; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-byte-high": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i8"
+      ],
+      "scope": "8-bit optional constant high; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "optional-constant-byte-max": {
+      "operations": [
+        "air:air.is_function_constant_defined",
+        "air:air.normalize_function_constant_predicate.i8"
+      ],
+      "scope": "8-bit optional constant max; unset differs from defined zero, raw nonzero predicate controls an optional buffer, disabled bindings genuinely absent; enabled output preserves constant value and u32 wrap"
+    },
+    "local-copy-148": {
+      "operations": [
+        "intrinsic:llvm.memcpy.p0.p0.i64",
+        "intrinsic:llvm.lifetime.start.p0",
+        "intrinsic:llvm.lifetime.end.p0"
+      ],
+      "scope": "148-byte private struct copy with permuted reads after independently mutating the source; every byte is defined within distinct active private-storage lifetimes"
+    },
+    "local-copy-tail": {
+      "operations": [
+        "intrinsic:llvm.memcpy.p0.p0.i64",
+        "intrinsic:llvm.lifetime.start.p0",
+        "intrinsic:llvm.lifetime.end.p0"
+      ],
+      "scope": "17-byte copy from source+1 to destination+3; untouched canaries and independent source mutation; every byte is defined within distinct active private-storage lifetimes"
+    },
+    "local-copy-tail-dynamic": {
+      "operations": [
+        "intrinsic:llvm.memcpy.p0.p0.i64",
+        "intrinsic:llvm.lifetime.start.p0",
+        "intrinsic:llvm.lifetime.end.p0"
+      ],
+      "scope": "runtime lengths zero through17 with native zero-length guard; offset copy, canaries and source mutation; every byte is defined within distinct active private-storage lifetimes"
+    },
+    "aggregate-flat": {
+      "operations": [
+        "llvm:call",
+        "llvm:ret",
+        "llvm:extractelement",
+        "llvm:insertelement",
+        "llvm:extractvalue",
+        "llvm:insertvalue",
+        "llvm:sext",
+        "llvm:fadd"
+      ],
+      "scope": "By-value struct helper returns, dynamic vector lane replacement and preservation; all signed byte encodings crossed with all four lanes, exact finite quarter-value addition; flat float4 and signed integer fields"
+    },
+    "aggregate-nested": {
+      "operations": [
+        "llvm:call",
+        "llvm:ret",
+        "llvm:extractelement",
+        "llvm:insertelement",
+        "llvm:extractvalue",
+        "llvm:insertvalue",
+        "llvm:sext",
+        "llvm:fadd"
+      ],
+      "scope": "By-value struct helper returns, dynamic vector lane replacement and preservation; all signed byte encodings crossed with all four lanes, exact finite quarter-value addition; nested independently transformed aggregates and trailer"
+    },
+    "fast-rsqrt-normal-v1": {
+      "operations": [
+        "air:air.fast_rsqrt.f32"
+      ],
+      "scope": "Positive normal binary32 inputs spanning every exponent and boundary/stratified mantissas; Decimal80 oracle with MSL table8.2 two-ULP rsqrt or propagated rounded-product sqrt interval; independently permuted vector lanes; native-byte equality retained separately"
+    },
+    "fast-sqrt-normal-v1": {
+      "operations": [
+        "air:air.fast_sqrt.f32"
+      ],
+      "scope": "Positive normal binary32 inputs spanning every exponent and boundary/stratified mantissas; Decimal80 oracle with MSL table8.2 two-ULP rsqrt or propagated rounded-product sqrt interval; independently permuted vector lanes; native-byte equality retained separately"
+    },
+    "fast-sqrt-normal-v2": {
+      "operations": [
+        "air:air.fast_sqrt.v2f32"
+      ],
+      "scope": "Positive normal binary32 inputs spanning every exponent and boundary/stratified mantissas; Decimal80 oracle with MSL table8.2 two-ULP rsqrt or propagated rounded-product sqrt interval; independently permuted vector lanes; native-byte equality retained separately"
+    },
+    "fast-sqrt-normal-v3": {
+      "operations": [
+        "air:air.fast_sqrt.v3f32"
+      ],
+      "scope": "Positive normal binary32 inputs spanning every exponent and boundary/stratified mantissas; Decimal80 oracle with MSL table8.2 two-ULP rsqrt or propagated rounded-product sqrt interval; independently permuted vector lanes; native-byte equality retained separately"
+    },
+    "image-write-float-u32": {
+      "operations": [
+        "air:air.write_texture_2d.v4f32"
+      ],
+      "scope": "Compute storage-image writes to RGBA16Float at base mip, slot3; sparse 17x9 coordinates preserve initialized canaries; exact signed quarter-value float4/half4 colors verify lane order and unclamped storage"
+    },
+    "image-write-float-u16": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f32"
+      ],
+      "scope": "Compute storage-image writes to RGBA16Float at base mip, slot3; sparse 17x9 coordinates preserve initialized canaries; exact signed quarter-value float4/half4 colors verify lane order and unclamped storage"
+    },
+    "image-write-half-u32": {
+      "operations": [
+        "air:air.write_texture_2d.v4f16"
+      ],
+      "scope": "Compute storage-image writes to RGBA16Float at base mip, slot3; sparse 17x9 coordinates preserve initialized canaries; exact signed quarter-value float4/half4 colors verify lane order and unclamped storage"
+    },
+    "image-write-half-u16": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f16"
+      ],
+      "scope": "Compute storage-image writes to RGBA16Float at base mip, slot3; sparse 17x9 coordinates preserve initialized canaries; exact signed quarter-value float4/half4 colors verify lane order and unclamped storage"
+    },
+    "image-mips-float-u32": {
+      "operations": [
+        "air:air.write_texture_2d.v4f32"
+      ],
+      "scope": "Five-level RGBA16Float chain from17x9 through1x1; interleaved per-invocation coordinates, per-level canaries, every mip read back; runtime mip0..4 and float4/half4 values with16/32-bit coordinates/LOD"
+    },
+    "image-mips-float-u16": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f32"
+      ],
+      "scope": "Five-level RGBA16Float chain from17x9 through1x1; interleaved per-invocation coordinates, per-level canaries, every mip read back; runtime mip0..4 and float4/half4 values with16/32-bit coordinates/LOD"
+    },
+    "image-mips-half-u32": {
+      "operations": [
+        "air:air.write_texture_2d.v4f16"
+      ],
+      "scope": "Five-level RGBA16Float chain from17x9 through1x1; interleaved per-invocation coordinates, per-level canaries, every mip read back; runtime mip0..4 and float4/half4 values with16/32-bit coordinates/LOD"
+    },
+    "image-mips-half-u16": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f16"
+      ],
+      "scope": "Five-level RGBA16Float chain from17x9 through1x1; interleaved per-invocation coordinates, per-level canaries, every mip read back; runtime mip0..4 and float4/half4 values with16/32-bit coordinates/LOD"
+    },
+    "image-mips-constant-two": {
+      "operations": [
+        "air:air.write_texture_2d.v4f32"
+      ],
+      "scope": "Five-level RGBA16Float chain from17x9 through1x1; interleaved per-invocation coordinates, per-level canaries, every mip read back; constant mip2 preserves all other levels"
+    },
+    "image-format-rgba8unorm-float-u32-native": {
+      "operations": [
+        "air:air.write_texture_2d.v4f32"
+      ],
+      "scope": "rgba8unorm storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-float-u16-native": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f32"
+      ],
+      "scope": "rgba8unorm storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-half-u32-native": {
+      "operations": [
+        "air:air.write_texture_2d.v4f16"
+      ],
+      "scope": "rgba8unorm storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-half-u16-native": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f16"
+      ],
+      "scope": "rgba8unorm storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-float-u32-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.v4f32"
+      ],
+      "scope": "rgba8unorm storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-float-u16-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.i16.v4f32"
+      ],
+      "scope": "rgba8unorm storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-half-u32-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.v4f16"
+      ],
+      "scope": "rgba8unorm storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-half-u16-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.i16.v4f16"
+      ],
+      "scope": "rgba8unorm storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-float-u32-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.v4f32"
+      ],
+      "scope": "rgba8unorm storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-float-u16-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.i16.v4f32"
+      ],
+      "scope": "rgba8unorm storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-half-u32-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.v4f16"
+      ],
+      "scope": "rgba8unorm storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba8unorm-half-u16-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.i16.v4f16"
+      ],
+      "scope": "rgba8unorm storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-float-u32-native": {
+      "operations": [
+        "air:air.write_texture_2d.v4f32"
+      ],
+      "scope": "rgba16float storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-float-u16-native": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f32"
+      ],
+      "scope": "rgba16float storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-half-u32-native": {
+      "operations": [
+        "air:air.write_texture_2d.v4f16"
+      ],
+      "scope": "rgba16float storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-half-u16-native": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f16"
+      ],
+      "scope": "rgba16float storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-float-u32-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.v4f32"
+      ],
+      "scope": "rgba16float storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-float-u16-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.i16.v4f32"
+      ],
+      "scope": "rgba16float storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-half-u32-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.v4f16"
+      ],
+      "scope": "rgba16float storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-half-u16-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.i16.v4f16"
+      ],
+      "scope": "rgba16float storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-float-u32-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.v4f32"
+      ],
+      "scope": "rgba16float storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-float-u16-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.i16.v4f32"
+      ],
+      "scope": "rgba16float storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-half-u32-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.v4f16"
+      ],
+      "scope": "rgba16float storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba16float-half-u16-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.i16.v4f16"
+      ],
+      "scope": "rgba16float storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-float-u32-native": {
+      "operations": [
+        "air:air.write_texture_2d.v4f32"
+      ],
+      "scope": "rgba32float storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-float-u16-native": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f32"
+      ],
+      "scope": "rgba32float storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-half-u32-native": {
+      "operations": [
+        "air:air.write_texture_2d.v4f16"
+      ],
+      "scope": "rgba32float storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-half-u16-native": {
+      "operations": [
+        "air:air.write_texture_2d.i16.v4f16"
+      ],
+      "scope": "rgba32float storage conversion; native texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-float-u32-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.v4f32"
+      ],
+      "scope": "rgba32float storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-float-u16-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.i16.v4f32"
+      ],
+      "scope": "rgba32float storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-half-u32-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.v4f16"
+      ],
+      "scope": "rgba32float storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-half-u16-rte": {
+      "operations": [
+        "air:air.write_texture_2d.rte.i16.v4f16"
+      ],
+      "scope": "rgba32float storage conversion; rte texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-float-u32-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.v4f32"
+      ],
+      "scope": "rgba32float storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-float-u16-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.i16.v4f32"
+      ],
+      "scope": "rgba32float storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-half-u32-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.v4f16"
+      ],
+      "scope": "rgba32float storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "image-format-rgba32float-half-u16-rtz": {
+      "operations": [
+        "air:air.write_texture_2d.rtz.i16.v4f16"
+      ],
+      "scope": "rgba32float storage conversion; rtz texture write rounding (captured native RTZ profile); float/half source boundaries, subnormals, signed zero, overflow, wide exponents, UNORM byte grid/clamping and256canary texels"
+    },
+    "fast-exp-normal-domain": {
+      "operations": [
+        "air:air.fast_exp.f32"
+      ],
+      "scope": "Decimal80 MSL table8.2 accuracy: exp inputs -87..88 at1/32 spacing plus signed zero and near-zero powers; normal finite results; input-dependent ULP limit; native bytes recorded separately"
+    },
+    "fast-log-normal-domain": {
+      "operations": [
+        "air:air.fast_log.f32"
+      ],
+      "scope": "Decimal80 MSL table8.2 accuracy: positive normal floats, all254exponents x101boundary/stratified mantissas; absolute error near1, ULP limit elsewhere; native bytes recorded separately"
+    },
+    "fast-log2-normal-domain": {
+      "operations": [
+        "air:air.fast_log2.f32"
+      ],
+      "scope": "Decimal80 MSL table8.2 accuracy: positive normal floats, all254exponents x101boundary/stratified mantissas; absolute error near1, ULP limit elsewhere; native bytes recorded separately"
+    },
+    "fast-sin-normal-domain": {
+      "operations": [
+        "air:air.fast_sin.f32"
+      ],
+      "scope": "Decimal80 Taylor oracle; MSL table8.2 absolute error <=2^-13 within[-pi,pi];49392inputs cover dense1/8192 grid plus representable pi/pi2/pi4 neighbors, near-zero powers and signedzeros; native bytes retained separately"
+    },
+    "fast-cos-normal-domain": {
+      "operations": [
+        "air:air.fast_cos.f32"
+      ],
+      "scope": "Decimal80 Taylor oracle; MSL table8.2 absolute error <=2^-13 within[-pi,pi];49392inputs cover dense1/8192 grid plus representable pi/pi2/pi4 neighbors, near-zero powers and signedzeros; native bytes retained separately"
+    },
+    "strict-power-half": {
+      "operations": [
+        "air:air.pow.f16"
+      ],
+      "scope": "425 runtime pairs: exact normal power-of-two witnesses, negative bases/integer parity, signed zero, infinities, NaN and identities; half widened then rounded once"
+    },
+    "strict-power-float": {
+      "operations": [
+        "air:air.pow.f32"
+      ],
+      "scope": "429 runtime pairs: normal power-of-two witnesses within MSL16ULP, negative bases/parity through large float exponents, exact special classifications and identities"
+    },
+    "half-powr-powers-v1": {
+      "operations": [
+        "air:air.powr.f16"
+      ],
+      "scope": "207 nonnegative exact power-of-two witnesses with integer and half-integer exponents, zero and large exponents at base one"
+    },
+    "half-powr-powers-v4": {
+      "operations": [
+        "air:air.powr.v4f16"
+      ],
+      "scope": "Four independently permuted lanes each cover all207 nonnegative exact power witnesses"
+    },
+    "integer-narrow-max-u8": {
+      "operations": [
+        "intrinsic:llvm.umax.i32",
+        "intrinsic:llvm.umin.i32",
+        "llvm:trunc"
+      ],
+      "scope": "65732 runtime uint pairs, all low16 encodings and14x14 order boundaries; unsigned max/min before 8-bit store, exact independent bytes"
+    },
+    "integer-narrow-max-u16": {
+      "operations": [
+        "intrinsic:llvm.umax.i32",
+        "intrinsic:llvm.umin.i32",
+        "llvm:trunc"
+      ],
+      "scope": "65732 runtime uint pairs, all low16 encodings and14x14 order boundaries; unsigned max/min before 16-bit store, exact independent bytes"
+    },
+    "integer-narrow-max-u32": {
+      "operations": [
+        "intrinsic:llvm.umax.i32",
+        "intrinsic:llvm.umin.i32"
+      ],
+      "scope": "65732 runtime uint pairs, all low16 encodings and14x14 order boundaries; unsigned max/min before 32-bit store, exact independent bytes"
+    },
+    "half-division-boundary": {
+      "operations": [
+        "llvm:fdiv"
+      ],
+      "scope": "20 half quotients from captured coverage ratios plus subnormal ties, overflow, underflow and signed zero; exact rational lattice oracle; no general float division claim"
+    },
+    "fast-atan2-normal-v1": {
+      "operations": [
+        "air:air.fast_atan2.f32"
+      ],
+      "scope": "Finite nonzero inputs in all quadrants; Decimal80 interval propagating division, atan and pi correction"
+    },
+    "fast-pow-normal-v1": {
+      "operations": [
+        "air:air.fast_pow.f32"
+      ],
+      "scope": "Positive bases across normal powers/mantissas with quarter-step exponents; permuted vector lanes; Decimal80 interval propagating log2, multiplication and exp2"
+    },
+    "fast-pow-normal-v3": {
+      "operations": [
+        "air:air.fast_pow.v3f32"
+      ],
+      "scope": "Positive bases across normal powers/mantissas with quarter-step exponents; permuted vector lanes; Decimal80 interval propagating log2, multiplication and exp2"
+    },
+    "fast-powr-normal-v1": {
+      "operations": [
+        "air:air.fast_powr.f32"
+      ],
+      "scope": "Positive bases across normal powers/mantissas with quarter-step exponents; permuted vector lanes; Decimal80 interval propagating log2, multiplication and exp2"
+    },
+    "fast-powr-normal-v4": {
+      "operations": [
+        "air:air.fast_powr.v4f32"
+      ],
+      "scope": "Positive bases across normal powers/mantissas with quarter-step exponents; permuted vector lanes; Decimal80 interval propagating log2, multiplication and exp2"
+    },
+    "null-texture-2d": {
+      "operations": [
+        "air:air.get_null_texture_2d"
+      ],
+      "scope": "Explicit 2D null texture constructor followed by its null predicate; no texture access or runtime binding claim"
+    },
+    "null-texture-3d": {
+      "operations": [
+        "air:air.get_null_texture_3d"
+      ],
+      "scope": "Explicit 3D null texture constructor followed by its null predicate; no texture access or runtime binding claim"
+    },
+    "imageblock-roundtrip-8x8": {
+      "operations": [
+        "air:air.imageblock_data"
+      ],
+      "scope": "Single-sample explicit half4 layout, two workgroups, full initialization, imageblock barrier and cross-thread neighbor loads"
+    },
+    "imageblock-roundtrip-16x4": {
+      "operations": [
+        "air:air.imageblock_data"
+      ],
+      "scope": "Single-sample explicit half4 layout, two workgroups, full initialization, imageblock barrier and cross-thread neighbor loads"
+    },
+    "imageblock-roundtrip-4x16": {
+      "operations": [
+        "air:air.imageblock_data"
+      ],
+      "scope": "Single-sample explicit half4 layout, two workgroups, full initialization, imageblock barrier and cross-thread neighbor loads"
+    },
+    "imageblock-export-half-8x8": {
+      "operations": [
+        "air:air.write_imageblock_slice_to_texture_2d.i16.v4f16"
+      ],
+      "scope": "Explicit sized pixel-rate slice selects second struct field from a nonzero pixel reference; copies from origin zero to a canary-bordered RGBA32Float texture; two groups, 3 rectangular layouts, exact finite values"
+    },
+    "imageblock-export-half-16x4": {
+      "operations": [
+        "air:air.write_imageblock_slice_to_texture_2d.i16.v4f16"
+      ],
+      "scope": "Explicit sized pixel-rate slice selects second struct field from a nonzero pixel reference; copies from origin zero to a canary-bordered RGBA32Float texture; two groups, 3 rectangular layouts, exact finite values"
+    },
+    "imageblock-export-half-4x16": {
+      "operations": [
+        "air:air.write_imageblock_slice_to_texture_2d.i16.v4f16"
+      ],
+      "scope": "Explicit sized pixel-rate slice selects second struct field from a nonzero pixel reference; copies from origin zero to a canary-bordered RGBA32Float texture; two groups, 3 rectangular layouts, exact finite values"
+    },
+    "imageblock-export-float-8x8": {
+      "operations": [
+        "air:air.write_imageblock_slice_to_texture_2d.i16.v4f32"
+      ],
+      "scope": "Explicit sized pixel-rate slice selects second struct field from a nonzero pixel reference; copies from origin zero to a canary-bordered RGBA32Float texture; two groups, 3 rectangular layouts, exact finite values"
+    },
+    "imageblock-export-float-16x4": {
+      "operations": [
+        "air:air.write_imageblock_slice_to_texture_2d.i16.v4f32"
+      ],
+      "scope": "Explicit sized pixel-rate slice selects second struct field from a nonzero pixel reference; copies from origin zero to a canary-bordered RGBA32Float texture; two groups, 3 rectangular layouts, exact finite values"
+    },
+    "imageblock-export-float-4x16": {
+      "operations": [
+        "air:air.write_imageblock_slice_to_texture_2d.i16.v4f32"
+      ],
+      "scope": "Explicit sized pixel-rate slice selects second struct field from a nonzero pixel reference; copies from origin zero to a canary-bordered RGBA32Float texture; two groups, 3 rectangular layouts, exact finite values"
+    },
+    "implicit-tile-1": {
+      "operations": [
+        "air:air.load.implicit_imageblock.v4f16",
+        "air:air.store.implicit_imageblock.v4f16"
+      ],
+      "scope": "Single-sample half4 attachment0 RGBA16Float load/store, four 16x16 tiles, tile-local coordinates, exact finite values, 1 successive dispatches"
+    },
+    "implicit-tile-2": {
+      "operations": [
+        "air:air.load.implicit_imageblock.v4f16",
+        "air:air.store.implicit_imageblock.v4f16"
+      ],
+      "scope": "Single-sample half4 attachment0 RGBA16Float load/store, four 16x16 tiles, tile-local coordinates, exact finite values, 2 successive dispatches"
+    },
+    "implicit-tile-exchange-1": {
+      "operations": [
+        "air:air.load.implicit_imageblock.v4f16",
+        "air:air.store.implicit_imageblock.v4f16",
+        "air:air.wg.barrier"
+      ],
+      "scope": "RGBA16Float attachment0, four 16x16 tiles; opposite-pixel permutation across SIMD groups with publish/read-complete imageblock barriers, 1 successive dispatches, exact finite values"
+    },
+    "implicit-tile-exchange-2": {
+      "operations": [
+        "air:air.load.implicit_imageblock.v4f16",
+        "air:air.store.implicit_imageblock.v4f16",
+        "air:air.wg.barrier"
+      ],
+      "scope": "RGBA16Float attachment0, four 16x16 tiles; opposite-pixel permutation across SIMD groups with publish/read-complete imageblock barriers, 2 successive dispatches, exact finite values"
+    }
+  }
+}

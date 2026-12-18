@@ -1,0 +1,464 @@
+diff --git a/cube/CMakeLists.txt b/cube/CMakeLists.txt
+--- a/cube/CMakeLists.txt
++++ b/cube/CMakeLists.txt
+@@ -296,10 +296,11 @@
+ if (ANDROID)
+     install(TARGETS vkcube DESTINATION ${CMAKE_INSTALL_LIBDIR})
+ elseif(APPLE)
++    # BigSurf: CMake refuses install(TARGETS ... RUNTIME_DEPENDENCIES) when
++    # CMAKE_CROSSCOMPILING is true; build-vulkan-wsi-tools.py bundles
++    # libvulkan.1.dylib into Contents/Frameworks/ directly (#1037).
+     install(
+         TARGETS vkcube
+-        # Install runtime dependencies like the Vulkan::Loader so the app is self-contained
+-        RUNTIME_DEPENDENCIES DESTINATION "cube/vkcube.app/Contents/Frameworks/"
+         BUNDLE DESTINATION "cube"
+     )
+     set_target_properties(vkcube PROPERTIES
+@@ -359,8 +360,6 @@
+ if(APPLE)
+     install(
+         TARGETS vkcubepp
+-        # Install runtime dependencies like the Vulkan::Loader so the app is self-contained
+-        RUNTIME_DEPENDENCIES DESTINATION "cube/vkcubepp.app/Contents/Frameworks/"
+         BUNDLE DESTINATION "cube"
+     )
+     set_target_properties(vkcubepp PROPERTIES
+diff --git a/cube/cube_functions.h b/cube/cube_functions.h
+--- a/cube/cube_functions.h
++++ b/cube/cube_functions.h
+@@ -182,7 +182,12 @@
+ 
+     vkGetInstanceProcAddr = (PFN_vkGetInstanceProcAddr)(void (*)(void))GetProcAddress(library, "vkGetInstanceProcAddr");
+ #elif defined(__APPLE__)
+-    void* library = dlopen("libvulkan.dylib", RTLD_NOW | RTLD_LOCAL);
++    // BigSurf: resolve the bundled Khronos loader via LC_RPATH before dyld's
++    // /usr/local/lib fallback search path (#1037).
++    void* library = dlopen("@rpath/libvulkan.1.dylib", RTLD_NOW | RTLD_LOCAL);
++    if (library == NULL) {
++        library = dlopen("libvulkan.dylib", RTLD_NOW | RTLD_LOCAL);
++    }
+     if (library == NULL) {
+         library = dlopen("libvulkan.1.dylib", RTLD_NOW | RTLD_LOCAL);
+     }
+diff --git a/cube/macOS/cube/AppDelegate.h b/cube/macOS/cube/AppDelegate.h
+--- a/cube/macOS/cube/AppDelegate.h
++++ b/cube/macOS/cube/AppDelegate.h
+@@ -18,6 +18,12 @@
+ 
+ #import <Cocoa/Cocoa.h>
+ 
++@class DemoViewController;
++
+ @interface AppDelegate : NSObject<NSApplicationDelegate>
+ 
++// BigSurf: holds the active controller so SIGTERM and termination after window
++// close still invoke -[DemoViewController quit] (#1037).
++@property (nonatomic, assign) DemoViewController *demoController;
++
+ @end
+diff --git a/cube/macOS/cube/AppDelegate.m b/cube/macOS/cube/AppDelegate.m
+--- a/cube/macOS/cube/AppDelegate.m
++++ b/cube/macOS/cube/AppDelegate.m
+@@ -18,30 +18,83 @@
+ 
+ #import "AppDelegate.h"
+ #import "DemoViewController.h"
++#include <dispatch/dispatch.h>
++#include <signal.h>
+ 
+-@interface AppDelegate ()
++/*
++ * BigSurf divergences from upstream Vulkan-Tools cube/macOS/cube/AppDelegate.m (#1037):
++ * 1. Adds a View -> Enter Full Screen (Cmd+Ctrl+F -> toggleFullScreen:) menu item at
++ *    launch, because Main.storyboard omits the View menu and Cmd+Ctrl+F otherwise fails.
++ * 2. Installs GCD signal sources for SIGTERM and SIGINT that call -[NSApplication terminate:]
++ *    on the main queue so external process termination destroys the swapchain, device, and
++ *    instance cleanly before exit.
++ * 3. Calls -[DemoViewController quit] through demoController as well as any open windows so
++ *    bounded runs (--c N) that close their window first still release all Vulkan handles.
++ */
++@implementation AppDelegate {
++    dispatch_source_t _sigtermSource;
++    dispatch_source_t _sigintSource;
++}
+ 
+-@end
++@synthesize demoController = _demoController;
+ 
+-@implementation AppDelegate
++static dispatch_source_t installTerminateSignal(int signo) {
++    signal(signo, SIG_IGN);
++    dispatch_source_t src = dispatch_source_create(DISPATCH_SOURCE_TYPE_SIGNAL, (uintptr_t)signo, 0, dispatch_get_main_queue());
++    if (src) {
++        dispatch_source_set_event_handler(src, ^{
++            [NSApp terminate:nil];
++        });
++        dispatch_resume(src);
++    }
++    return src;
++}
++
++- (void)ensureFullScreenMenuItem {
++    NSMenu *mainMenu = [NSApp mainMenu];
++    if (!mainMenu) return;
++    for (NSMenuItem *top in [mainMenu itemArray]) {
++        NSMenu *sub = [top submenu];
++        if (!sub) continue;
++        for (NSMenuItem *item in [sub itemArray]) {
++            if ([item action] == @selector(toggleFullScreen:)) return;
++        }
++    }
++    NSMenuItem *viewMenuItem = [[[NSMenuItem alloc] initWithTitle:@"View" action:nil keyEquivalent:@""] autorelease];
++    NSMenu *viewMenu = [[[NSMenu alloc] initWithTitle:@"View"] autorelease];
++    NSMenuItem *fullScreenItem = [[[NSMenuItem alloc] initWithTitle:@"Enter Full Screen"
++                                                             action:@selector(toggleFullScreen:)
++                                                      keyEquivalent:@"f"] autorelease];
++    [fullScreenItem setKeyEquivalentModifierMask:(NSEventModifierFlagCommand | NSEventModifierFlagControl)];
++    [viewMenu addItem:fullScreenItem];
++    [viewMenuItem setSubmenu:viewMenu];
++    NSInteger insertIndex = [mainMenu numberOfItems] > 1 ? 1 : [mainMenu numberOfItems];
++    [mainMenu insertItem:viewMenuItem atIndex:insertIndex];
++}
+ 
+ - (void)applicationDidFinishLaunching:(NSNotification *)aNotification {
+-    // Insert code here to initialize your application
++    (void)aNotification;
++    [self ensureFullScreenMenuItem];
++    _sigtermSource = installTerminateSignal(SIGTERM);
++    _sigintSource = installTerminateSignal(SIGINT);
+ }
+ 
+ - (void)applicationWillTerminate:(NSNotification *)aNotification {
++    if (_demoController) {
++        [_demoController quit];
++    }
+     NSApplication *app = aNotification.object;
+     NSArray<NSWindow *> *windows = app.windows;
+     for (NSUInteger i = 0; i < windows.count; ++i) {
+         NSViewController *viewController = windows[i].contentViewController;
+         if ([viewController isKindOfClass:[DemoViewController class]]) {
+             [(DemoViewController *)viewController quit];
+-            break;
+         }
+     }
+ }
+ 
+ - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)sender {
++    (void)sender;
+     return YES;
+ }
+ 
+diff --git a/cube/macOS/cube/DemoViewController.m b/cube/macOS/cube/DemoViewController.m
+--- a/cube/macOS/cube/DemoViewController.m
++++ b/cube/macOS/cube/DemoViewController.m
+@@ -17,76 +17,190 @@
+  */
+ 
+ #import "DemoViewController.h"
++#import "AppDelegate.h"
+ #import <QuartzCore/CAMetalLayer.h>
++#include <dispatch/dispatch.h>
++#include <pthread.h>
++#include <string.h>
+ 
+ #include "cube.c"
+ 
+-#pragma mark -
+-#pragma mark DemoViewController
+-
++/*
++ * BigSurf divergences from upstream Vulkan-Tools cube/macOS/cube/DemoViewController.m (#1037):
++ * 1. Defers demo_main and CVDisplayLink startup from viewDidLoad to viewDidAppear so the
++ *    view is attached to its NSWindow with the active screen's backingScaleFactor and
++ *    NSWindowCollectionBehaviorFullScreenPrimary enabled.
++ * 2. Strips --Fullscreen/--fullscreen and LaunchServices flags (-psn_*, -NSDocumentRevisionsDebugMode)
++ *    before demo_init (which exits 1 on unknown flags) and enters native fullscreen if requested.
++ * 3. Guards demo_run and demo_cleanup with _renderLock and _cleanedUp, stops CVDisplayLink from
++ *    the main thread before demo_cleanup (never from inside DisplayLinkCallback, where
++ *    CVDisplayLinkStop can deadlock waiting for its own callback thread), and wraps the
++ *    CoreVideo thread callback in @autoreleasepool.
++ */
+ @implementation DemoViewController {
+     CVDisplayLinkRef _displayLink;
+     struct demo demo;
+-    NSTimer* _timer;
++    NSTimer *_timer;
++    pthread_mutex_t _renderLock;
++    BOOL _lockInitialized;
++    BOOL _started;
++    BOOL _cleanedUp;
++    BOOL _startFullScreen;
+ }
+ 
+ - (void)dealloc {
+     [self quit];
++    if (_lockInitialized) {
++        pthread_mutex_destroy(&_renderLock);
++        _lockInitialized = NO;
++    }
+     [super dealloc];
+ }
+ 
+ - (void)quit {
+-    CVDisplayLinkRelease(_displayLink);
+-    demo_cleanup(&demo);
+-}
+-
+-/** Since this is a single-view app, initialize Vulkan during view loading. */
++    if (!_lockInitialized) {
++        return;
++    }
++    pthread_mutex_lock(&_renderLock);
++    if (_cleanedUp) {
++        pthread_mutex_unlock(&_renderLock);
++        return;
++    }
++    _cleanedUp = YES;
++    pthread_mutex_unlock(&_renderLock);
++
++    [[NSNotificationCenter defaultCenter] removeObserver:self];
++    if (_timer) {
++        [_timer invalidate];
++        _timer = nil;
++    }
++    if (_displayLink) {
++        CVDisplayLinkStop(_displayLink);
++        CVDisplayLinkRelease(_displayLink);
++        _displayLink = NULL;
++    }
++    if (demo.initialized) {
++        demo_cleanup(&demo);
++    }
++}
++
++- (void)windowWillClose:(NSNotification *)notification {
++    (void)notification;
++    [self quit];
++}
++
+ - (void)viewDidLoad {
+     [super viewDidLoad];
+-
+-    self.view.wantsLayer = YES;  // Back the view with a layer created by the makeBackingLayer method.
+-
+-    // Convert incoming args to "C" argc/argv strings
+-    NSArray *args = [[NSProcessInfo processInfo] arguments];
+-    const char** argv = (const char**) alloca(sizeof(char*) * args.count);
+-    for(unsigned int i = 0; i < args.count; i++) {
+-        NSString *s = args[i];
+-        argv[i] = s.UTF8String;
+-    }
+-
+-    demo_main(&demo, self.view.layer, args.count, argv);
+-
+-    // Monitor the rendering loop for a quit condition
+-    _timer = [NSTimer scheduledTimerWithTimeInterval: 0.2
+-                                              target: self
+-                                            selector: @selector(onTick:)
+-                                            userInfo: self
+-                                             repeats: YES];
+-
+-    // Start the rendering loop
++    if (!_lockInitialized) {
++        pthread_mutex_init(&_renderLock, NULL);
++        _lockInitialized = YES;
++    }
++    id delegate = [NSApp delegate];
++    if ([delegate isKindOfClass:[AppDelegate class]]) {
++        [(AppDelegate *)delegate setDemoController:self];
++    }
++    self.view.wantsLayer = YES;
++}
++
++- (void)viewDidAppear {
++    [super viewDidAppear];
++    if (_started) {
++        return;
++    }
++    _started = YES;
++
++    NSWindow *window = self.view.window;
++    if (window) {
++        window.collectionBehavior |= NSWindowCollectionBehaviorFullScreenPrimary;
++        CGFloat scale = window.backingScaleFactor;
++        if (scale <= 0.0 && NSScreen.mainScreen) {
++            scale = NSScreen.mainScreen.backingScaleFactor;
++        }
++        if (scale > 0.0) {
++            self.view.layer.contentsScale = scale;
++        }
++        [[NSNotificationCenter defaultCenter] addObserver:self
++                                                 selector:@selector(windowWillClose:)
++                                                     name:NSWindowWillCloseNotification
++                                                   object:window];
++    }
++
++    NSArray<NSString *> *args = [[NSProcessInfo processInfo] arguments];
++    const char **argv = (const char **)calloc(args.count > 0 ? args.count : 1, sizeof(char *));
++    int argc = 0;
++    for (NSUInteger i = 0; i < args.count; i++) {
++        const char *arg = [args[i] UTF8String];
++        if (!arg) continue;
++        if (i > 0 && (strcmp(arg, "--Fullscreen") == 0 || strcmp(arg, "--fullscreen") == 0)) {
++            _startFullScreen = YES;
++            continue;
++        }
++        if (i > 0 && strncmp(arg, "-psn_", 5) == 0) {
++            continue;
++        }
++        if (i > 0 && strcmp(arg, "-NSDocumentRevisionsDebugMode") == 0) {
++            if (i + 1 < args.count) i++;
++            continue;
++        }
++        argv[argc++] = arg;
++    }
++
++    demo_main(&demo, self.view.layer, argc, argv);
++    free(argv);
++
++    _timer = [NSTimer timerWithTimeInterval:0.05
++                                     target:self
++                                   selector:@selector(onTick:)
++                                   userInfo:nil
++                                    repeats:YES];
++    [[NSRunLoop mainRunLoop] addTimer:_timer forMode:NSRunLoopCommonModes];
++
+     CVDisplayLinkCreateWithActiveCGDisplays(&_displayLink);
+-    CVDisplayLinkSetOutputCallback(_displayLink, &DisplayLinkCallback, &demo);
++    CVDisplayLinkSetOutputCallback(_displayLink, &DisplayLinkCallback, (void *)self);
+     CVDisplayLinkStart(_displayLink);
+ 
+-}
+-
+-// Close the window if the demo is in a Quit state
+--(void)onTick:(NSTimer*)timer {
+-    if (demo.quit) {
+-        [[[self view] window] close];
+-    }
+-}
+-
+-#pragma mark Display loop callback function
+-
+-/** Rendering loop callback function for use with a CVDisplayLink. */
+-static CVReturn DisplayLinkCallback(CVDisplayLinkRef displayLink, const CVTimeStamp* now,
+-                                    const CVTimeStamp* outputTime,
+-                                    CVOptionFlags flagsIn, CVOptionFlags* flagsOut, void* target) {
+-    struct demo* demo = (struct demo*)target;
+-    demo_run(demo);
+-    if (demo->quit) {
+-        CVDisplayLinkStop(displayLink);
++    if (_startFullScreen && window) {
++        dispatch_async(dispatch_get_main_queue(), ^{
++            if (!self->_cleanedUp && !(window.styleMask & NSWindowStyleMaskFullScreen)) {
++                [window toggleFullScreen:nil];
++            }
++        });
++    }
++}
++
++- (void)onTick:(NSTimer *)timer {
++    (void)timer;
++    if (demo.quit && !_cleanedUp) {
++        [self quit];
++        [NSApp terminate:nil];
++    }
++}
++
++static CVReturn DisplayLinkCallback(CVDisplayLinkRef displayLink, const CVTimeStamp *now,
++                                    const CVTimeStamp *outputTime,
++                                    CVOptionFlags flagsIn, CVOptionFlags *flagsOut, void *target) {
++    (void)displayLink;
++    (void)now;
++    (void)outputTime;
++    (void)flagsIn;
++    (void)flagsOut;
++    @autoreleasepool {
++        DemoViewController *vc = (DemoViewController *)target;
++        BOOL reachedQuit = NO;
++        pthread_mutex_lock(&vc->_renderLock);
++        if (!vc->_cleanedUp && vc->demo.initialized && !vc->demo.quit) {
++            demo_run(&vc->demo);
++            if (vc->demo.quit) {
++                reachedQuit = YES;
++            }
++        }
++        pthread_mutex_unlock(&vc->_renderLock);
++        if (reachedQuit) {
++            dispatch_async(dispatch_get_main_queue(), ^{
++                [vc quit];
++                [NSApp terminate:nil];
++            });
++        }
+     }
+     return kCVReturnSuccess;
+ }
+@@ -98,22 +212,35 @@
+ 
+ @implementation DemoView
+ 
+-/** Indicates that the view wants to draw using the backing layer instead of using drawRect:.  */
+ - (BOOL)wantsUpdateLayer {
+     return YES;
+ }
+ 
+-/** Returns a Metal-compatible layer. */
+ + (Class)layerClass {
+     return [CAMetalLayer class];
+ }
+ 
+-/** If the wantsLayer property is set to YES, this method will be invoked to return a layer instance. */
+-- (CALayer*)makeBackingLayer {
+-    CALayer* layer = [self.class.layerClass layer];
++- (CALayer *)makeBackingLayer {
++    CALayer *layer = [self.class.layerClass layer];
+     CGSize viewScale = [self convertSizeToBacking:CGSizeMake(1.0, 1.0)];
+-    layer.contentsScale = MIN(viewScale.width, viewScale.height);
++    CGFloat scale = MIN(viewScale.width, viewScale.height);
++    if (scale <= 0.0 && NSScreen.mainScreen) {
++        scale = NSScreen.mainScreen.backingScaleFactor;
++    }
++    if (scale > 0.0) {
++        layer.contentsScale = scale;
++    }
+     return layer;
+ }
+ 
++- (void)viewDidChangeBackingProperties {
++    [super viewDidChangeBackingProperties];
++    if (self.window && self.layer) {
++        CGFloat scale = self.window.backingScaleFactor;
++        if (scale > 0.0) {
++            self.layer.contentsScale = scale;
++        }
++    }
++}
++
+ @end
+diff --git a/cube/macOS/cube/Info.plist b/cube/macOS/cube/Info.plist
+--- a/cube/macOS/cube/Info.plist
++++ b/cube/macOS/cube/Info.plist
+@@ -17,16 +17,20 @@
+ 	<key>CFBundleLongVersionString</key>
+ 	<string>1.0</string>
+ 	<key>CFBundleName</key>
+-	<string>VkCube</string>
++	<string>vkcube</string>
+ 	<key>CFBundlePackageType</key>
+ 	<string>APPL</string>
+ 	<key>CFBundleShortVersionString</key>
+-	<string>1.0</string>
++	<string>1.4.363</string>
+ 	<key>CFBundleSignature</key>
+ 	<string>????</string>
+ 	<key>CFBundleVersion</key>
+-	<string>1.0</string>
++	<string>1.4.363</string>
+ 	<key>CSResourcesFileMapped</key>
++	<true/>
++	<key>LSMinimumSystemVersion</key>
++	<string>14.4</string>
++	<key>NSHighResolutionCapable</key>
+ 	<true/>
+ 	<key>NSHumanReadableCopyright</key>
+ 	<string>Copyright (c) 2018 The Khronos Group Inc. LunarG Inc. All rights reserved.</string>

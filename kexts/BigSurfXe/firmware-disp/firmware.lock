@@ -1,0 +1,4 @@
+name	ref	commit	path	size	sha256	version	license
+xe/lnl_guc_70.bin	linux-firmware	a2dcb924f0897368b0b4f305cbf9808cdda90ce0	xe/lnl_guc_70.bin	348992	0583117763d2721b1b3a96c84d610229c18e644dce3a624b4e0ccc32952f5eaa	GuC API/APB ver 70.72.1 for Lunarlake	LICENSE.xe
+i915/xe2lpd_dmc.bin	linux-firmware	a2dcb924f0897368b0b4f305cbf9808cdda90ce0	i915/xe2lpd_dmc.bin	60448	eb6f1283f714b9a8af3492802d1478e774e7795e09d75b56865ddaca3ae07abc	DMC API/APB ver 2 release 29 for Xe2LPD	LICENSE.i915
+xe/lnl_huc.bin	linux-firmware	a2dcb924f0897368b0b4f305cbf9808cdda90ce0	xe/lnl_huc.bin	643072	320e765cbe42b0f5f95333794a6a00a4e67246d6ad8393b59b64efdc3506cfe9	HuC API/APB ver 9.4.13 for Lunarlake	LICENSE.xe

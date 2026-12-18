@@ -1,0 +1,914 @@
+{
+  "uuid": "1291D44A-C0CD-3AC7-A9E4-CA2749B33959",
+  "kc_sha256": "21d6da1c4c3e7b72dddf5144da8a4c4b48e294249a16018a5006b61bb2155ccc",
+  "symbols": [
+    {
+      "id": "Register",
+      "name": "_pmKextRegister",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e583ff660f859e0100004885d20f8495010000488d0593baffff488902488d05c901000048894208488d05fe01000048894210488d05b3f7ffff488942"
+        },
+        {
+          "offset": 64,
+          "bytes": "18488d052802000048894220488d054d02000048894228488d057202000048894230488d05b7f7ffff48894238488d058c02000048894240488d05a102000048"
+        },
+        {
+          "offset": 128,
+          "bytes": "894248488d05b602000048894250488d051bffffff48894258488d05c002000048894260488d05e502000048894268488d050affffff48894270488d05ff99eb"
+        },
+        {
+          "offset": 192,
+          "bytes": "ff48894278488d05e402000048898280000000488d05e602000048898290000000488d052803000048898298000000488d055ab5ffff488982a8000000488d05"
+        },
+        {
+          "offset": 256,
+          "bytes": "dcfeffff488982a0000000488d05b6d1e600488982b0000000488d050003000048898288000000488d05826d0000488982b8000000488d05e46e0000488982c0"
+        },
+        {
+          "offset": 320,
+          "bytes": "000000488d05266f0000488982c8000000488d05b86f0000488982d00000004885f6744548833dec5be700007557488935e35be700803d48dff200017518488b"
+        },
+        {
+          "offset": 384,
+          "bytes": "064885c07410ffd0c60535dff20000488b35c25be700488b86c00000004885c07407488905dfe3f2005dc3488d3de4dc7800488d3585dc7800ba1704000031c0"
+        },
+        {
+          "offset": 448,
+          "bytes": "e8579c6c00488b058c5be700488d3df6dc7800488d0d64dc78004889f24889c641b81c04000031c0e82f9c6c00"
+        }
+      ]
+    },
+    {
+      "id": "BootCpuID",
+      "name": "_boot_cpu_id",
+      "width": 4
+    },
+    {
+      "id": "SleepCPUHaltProof",
+      "name": "_pmCPUHalt",
+      "checks": [
+        {"offset": 0, "bytes": "554889e5535065488b1c250000000083ff02741483ff01751fc783e8150000030000000f09f4eb3cc783e815000003000000fa0f09f4eb2cfa833d1066e70000"},
+        {"offset": 64, "bytes": "7429488b05ff65e7004885c0741d488b40484885c07414ffd08b43203b05ee8dd9ff75304883c4085b5dc30f09c783e8150000010000000f09f4488d3d97e678"},
+        {"offset": 128, "bytes": "00488d35a6e67800ba1f01000031c0e878a66c00e817fdfeff"}
+      ]
+    },
+    {
+      "id": "SleepCPUExitHaltProof",
+      "name": "_pmCPUExitHalt",
+      "checks": [
+        {"offset": 0, "bytes": "554889e5833d1564e700000f95c1488b050364e7004885c00f95c220ca80fa01752b488b80900000004885c0741f4863cf488d1598e8ce00488b"}
+      ]
+    },
+    {
+      "id": "SleepCPUExitToOffProof",
+      "name": "_pmCPUExitHaltToOff",
+      "checks": [
+        {"offset": 0, "bytes": "554889e5833db563e700000f95c1488b05a363e7004885c00f95c220ca80fa01752b488b80980000004885c0741f4863cf488d1538e8ce00488b"}
+      ]
+    },
+    {
+      "id": "SleepAcpiIdleProof",
+      "name": "_acpi_idle_kernel",
+      "checks": [
+        {"offset": 520, "bytes": "8905fe8beb00c7056828ec0000000000bf03000000e82e38ffff488d3d87d4cf00e8d273e0ff488905f32ff200833d6cd4cf00007418488b3df32ff200e876f7"}
+      ]
+    },
+    {
+      "id": "ReadMSR",
+      "name": "_rdmsr_carefully",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "89f94889d70f328906891731c0c348c7c001000000c390909090909090909090"
+        }
+      ]
+    },
+    {
+      "id": "WriteMSR",
+      "name": "_wrmsr_carefully",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "89f989f048c1ee2089f20f3031c0c3b801000000c3e836ee0c00fa31c9e9de0a"
+        }
+      ]
+    },
+    {
+      "id": "Rendezvous",
+      "name": "_mp_rendezvous_no_intrs",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54889f14889fe488d3d3febffff488d1528edffff5de972edffff6690"
+        }
+      ]
+    },
+    {
+      "id": "CpuNumber",
+      "name": "_cpu_number",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5658b0425200000005dc36690"
+        }
+      ]
+    },
+    {
+      "id": "CopyNofault",
+      "name": "_ml_nofault_copy",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54157415641554154534883ec1831db4885d20f843c0100004989fc48"
+        }
+      ]
+    },
+    {
+      "id": "AllocateCall",
+      "name": "_thread_call_allocate",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54156534889f34989fe488b350443efff488b3df542efff658b042520"
+        }
+      ]
+    },
+    {
+      "id": "ScheduleCall",
+      "name": "_thread_call_enter_delayed",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54883ec104885ff741e4989f0c704240000000031f631d231c94531c9"
+        }
+      ]
+    },
+    {
+      "id": "Deadline",
+      "name": "_clock_interval_to_deadline",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54156534889d389f84189f64c0faff0488d3d06ebe800e8518af9ff4c"
+        }
+      ]
+    },
+    {
+      "id": "CpusCall",
+      "name": "_mp_cpus_call",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e55048897df8488b7df84531c04531c94883c4085de943efffff"
+        }
+      ]
+    },
+    {
+      "id": "KernelUUIDString",
+      "name": "_kernel_uuid_string",
+      "width": 37
+    },
+    {
+      "id": "Owner",
+      "name": "_pmDispatch",
+      "width": 8
+    },
+    {
+      "id": "XCPM",
+      "name": "_xcpm_mode",
+      "width": 4
+    },
+    {
+      "id": "Registered",
+      "name": "_real_ncpus",
+      "width": 4
+    },
+    {
+      "id": "SetPop",
+      "name": "_setPop",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415653488d47014883f801771a488b052006cf004531f631ff31f6ff"
+        },
+        {
+          "offset": 77,
+          "bytes": "65488b0c2500000000488999f8150000488981f01500004c29f05b415e5dc3"
+        }
+      ]
+    },
+    {
+      "id": "IdleWrapper",
+      "name": "_machine_idle",
+      "checks": [
+        {
+          "offset": 106,
+          "bytes": "41c786e81500000400000065488b042500000000488388c000000001e8953fe1ff"
+        },
+        {
+          "offset": 407,
+          "bytes": "833d2268e700000f95c1488b051068e7004885c00f95c220ca80fa017517488b40104885c0740e48bfffffffffffffff7fffd0eb03fbf4fa65488b0425000000004883a0c0000000fee83b3ee1ff65488b04250000000083b8c8"
+        },
+        {
+          "offset": 753,
+          "bytes": "fb5b415e5dc3"
+        }
+      ]
+    },
+    {
+      "id": "TimerResync",
+      "name": "_timer_resync_deadlines",
+      "checks": [
+        {
+          "offset": 68,
+          "bytes": "498b8598000000488d48014883f90272034989c4833d11c5e800000f95c1488b05ffc4e8004885c00f95"
+        },
+        {
+          "offset": 281,
+          "bytes": "4c39e34d89e64c0f42f3498d46014883f801771a488b05c427d0004531ff31ff31f6ff500848c7c1ffffffffeb22488d3d32fad100e87d99e2ff4989c7488b059b27d0004c89f74c89feff50084c89f165488b14250000000048898af8150000488982f01500004429f874"
+        }
+      ]
+    },
+    {
+      "id": "PinPortThread",
+      "name": "_port_name_to_thread",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54157415653504189ff418d47ff83f8fd775d4189f665488b3c2510000000e8396c0700488bb81803000048c745e00000000031db488d4de04489fe31"
+        },
+        {
+          "offset": 64,
+          "bytes": "d2e85a02fdff85c0752b4c8b7de04c89ff31f64489f2e825fcffff41f647020175214889c34983c7184c89ffe86fdd0000eb0231db4889d84883c4085b415e41"
+        },
+        {
+          "offset": 128,
+          "bytes": "5f5dc3488d05929ef6ff670fb980fcbf00000f0b6666662e0f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinDeallocate",
+      "name": "_thread_deallocate",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "4885ff7416b8fffffffff00fc1874804000085c0740683f8017411c3554889e54881c748040000e8b40a80008b8748040000e9f9efffff660f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinTID",
+      "name": "_thread_tid",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54885ff7409488b87280700005dc331c05dc3662e0f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinThreadTask",
+      "name": "_get_threadtask",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5488bb7300600004839358ee7e3ff775a4839358de7e3ff76518b05a53ce4ff89f181e1ff0f0000ba0010000029ca0fafd039c27335488b05c0e7e3ff"
+        },
+        {
+          "offset": 64,
+          "bytes": "4889f148c1e90848baf0ffffff0f0000004821ca0fb7040225ff0300006683f803750b48393e7510488b46285dc3bf03000000e811d87c00e880d97c000f1f00"
+        }
+      ]
+    },
+    {
+      "id": "PinMutexLock",
+      "name": "_thread_mtx_lock",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54881c7580600005de9df6d11006666666666662e0f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinMutexUnlock",
+      "name": "_thread_mtx_unlock",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54881c7580600005de9ef7011006666666666662e0f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinHold",
+      "name": "_thread_hold",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e553508b874004000089c1ffc166898f400400006685c075144889fbe8bcfefffff705a2c2fe00f7ffffff75074883c4085b5dc34889dfe8012a020048"
+        },
+        {
+          "offset": 64,
+          "bytes": "8bb328070000486393e00500000fb6880204000083e101bf080021014531c04883c4085b5de966ba4a00660f1f440000"
+        }
+      ]
+    },
+    {
+      "id": "PinRelease",
+      "name": "_thread_release",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "0fb787400400006685c00f84ae000000488db74004000066ffc86689060f859b000000554889e553500fb68753060000a804750a4889fbe824f9ffffeb6aa840"
+        },
+        {
+          "offset": 64,
+          "bytes": "746924bf8887530600004889f048c1e81f4831f048b985a18e7229d3b57f480fafc84889c848c1e81b4831c848b94dd42dbcf4deda81480fafc84889ca48c1ea"
+        },
+        {
+          "offset": 128,
+          "bytes": "2131ca8b054710e6ffffc821d048c1e0054803053010e6ff4889fb4889c74889da31c9e8482e01004889dff705abc1fe00f7ffffff488d6424085b5d7501c348"
+        },
+        {
+          "offset": 192,
+          "bytes": "8bb728070000bf0c00210131d231c94531c0e989b94a00660f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinStop",
+      "name": "_thread_stop",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54157415641554154534883ec388975b44889fb9c415f4981e7000200007401fa488d7b58488d351908e9ff48897dc8e80842feff8b3de681070185ff"
+        },
+        {
+          "offset": 64,
+          "bytes": "0f85a70400004c8d6350488d35f707e9ff4c89e7e8e741feff8b3dc581070185ff0f859e04000041c1ef0948beffffff7f7fffffff48ba4dd42dbcf4deda8148"
+        },
+        {
+          "offset": 128,
+          "bytes": "b985a18e7229d3b57f8b8318040000a8020f852002000083c8024c8d6b6248b9ffffff7f7fffffff4939cd0f97c18983180400004981fd00f0ffff0f92c220ca"
+        },
+        {
+          "offset": 192,
+          "bytes": "8855d74c89e948c1e91f4c31e948ba85a18e7229d3b57f480fafca4889ca48c1ea1b4831ca48b94dd42dbcf4deda81480fafd14889d148c1e92131d148894db8"
+        },
+        {
+          "offset": 256,
+          "bytes": "4c8d354107e9ff4c896dc0a80474219048837b200075194883bb8800000000740f488bbbc0040000e8531b1500eb1890837db4000f844d030000f68318040000"
+        },
+        {
+          "offset": 320,
+          "bytes": "040f844003000041c64500014c89e7e89c42fefff60565550101010f85e50000004c89ee4989dd4c89f38b3dc0a3e8ffffcf237db848c1e70548033da8a3e8ff"
+        },
+        {
+          "offset": 384,
+          "bytes": "ba0200000031c9e854bf03004189c6488b7dc8e85842feff9c584585ff7421fb9065833c255800000000752465488b042500000000f64050047415cdffeb1190"
+        },
+        {
+          "offset": 448,
+          "bytes": "a9000200007409fa0f1f8400000000004183feff750e31ff31f631d2e85fc4ffff4189c64585f60f85d70200009c415f4981e7000200007401fa488b7dc84989"
+        },
+        {
+          "offset": 512,
+          "bytes": "de4889dee83740feff8b3d1580070185ff75514c89e74c89f6e82240feff8b3d0080070185ff4c89eb754e41c1ef098b83180400004c8b6dc0a8040f85cffeff"
+        },
+        {
+          "offset": 576,
+          "bytes": "ffe9eafeffff4c392d73550101773e4c392d7255010176354c89ee482b353e560101eb3d488b75c831d231c94531c04531c9e819b5f5ffeb9a4c89e631d231c9"
+        },
+        {
+          "offset": 640,
+          "bytes": "4531c04531c9e805b5f5ffeb9e807dd7007409488b3506cff1ffeb0231f64c01eebf4000400131d231c94531c0e80e4c4d00e9aafeffff4c8d6b624939f50f97"
+        },
+        {
+          "offset": 704,
+          "bytes": "c04981fd00f0ffff400f92c64020c6408875c04c89e848c1e81f4c31e8480fafc14889c148c1e91b4831c1480fafca4889c848c1e82131c8488945b84c8d3545"
+        },
+        {
+          "offset": 768,
+          "bytes": "05e9ff48895da8660f1f84000000000041c64500014c89e7e8d340fefff6059c530101010f85ec0000004c89ee4d89f58b3dfaa1e8ffffcf237db848c1e70548"
+        },
+        {
+          "offset": 832,
+          "bytes": "033de2a1e8ff4889f3ba0200000031c9e88bbd03004189c6488b7dc8e88f40feff9c584585ff7428fb9065833c255800000000752b65488b042500000000f640"
+        },
+        {
+          "offset": 896,
+          "bytes": "5004741ccdffeb180f1f840000000000a9000200007409fa0f1f8400000000004183feff750e31ff31f631d2e88fc2ffff4189c64585f60f850f0100009c415f"
+        },
+        {
+          "offset": 960,
+          "bytes": "4981e7000200007401fa488b7dc84d89ee4c89eee8673efeff8b3d457e070185ff75514c89e74c89f6e8523efeff8b3d307e070185ff4989dd754e41c1ef0948"
+        },
+        {
+          "offset": 1024,
+          "bytes": "8b5da88b8318040000a8020f85fffeffffe981fcffff4c392da3530101773e4c392da253010176354c89ee482b356e540101eb3d488b75c831d231c94531c045"
+        },
+        {
+          "offset": 1088,
+          "bytes": "31c9e849b3f5ffeb9a4c89e631d231c94531c04531c9e835b3f5ffeb9e807dc0007409488b3536cdf1ffeb0231f64c01eebf4000400131d231c94531c0e83e4a"
+        },
+        {
+          "offset": 1152,
+          "bytes": "4d00e9a3feffff4c89e7e8613ffeff488b7dc8e8583ffeff9c594585ff743efb90b80100000065833c255800000000751d65488b0c2500000000f6415004740e"
+        },
+        {
+          "offset": 1216,
+          "bytes": "cdffeb0a4c89efe85400000031c04883c4385b415c415d415e415f5dc3b801000000f7c10002000074e4faebe1488b75c831d231c94531c04531c9e890b2f5ff"
+        },
+        {
+          "offset": 1280,
+          "bytes": "e941fbffff4c89e631d231c94531c04531c9e879b2f5ffe94bfbffff0f1f4000"
+        }
+      ]
+    },
+    {
+      "id": "PinUnstop",
+      "name": "_thread_unstop",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415741564154534989fe9c415c41f7c4000200007401fa498d5e58488d350203e9ff4889dfe8f23cfeff8b3dd07c070185ff0f85ff0000004d8d7e50"
+        },
+        {
+          "offset": 64,
+          "bytes": "488d35e102e9ff4c89ffe8d13cfeff8b3daf7c070185ff0f85f5000000418b8618040000a8020f848300000083e0fd4189861804000041f646620174724983c6"
+        },
+        {
+          "offset": 128,
+          "bytes": "6241c606004c89ffe8433efeff4c89f048c1e81f4c31f048b985a18e7229d3b57f480fafc84889c848c1e81b4831c848b94dd42dbcf4deda81480fafc84889c8"
+        },
+        {
+          "offset": 192,
+          "bytes": "48c1e82131c88b3d449fe8ffffcf21c748c1e70548033d2d9fe8ff4c89f631d231c941b8ffffffffe8b3bc0300eb084c89ffe8d93dfeff4889dfe8d13dfeff9c"
+        },
+        {
+          "offset": 256,
+          "bytes": "5841f7c400020000750aa9000200007421faeb1efb9065833c255800000000751165488b042500000000f64050047402cdff5b415c415e415f5dc34889de31d2"
+        },
+        {
+          "offset": 320,
+          "bytes": "31c94531c04531c9e823b1f5ffe9eafeffff4c89fe31d231c94531c04531c9e80cb1f5ffe9f4feffff0f1f8000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinRunq",
+      "name": "_thread_get_runq",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5488b47205dc3660f1f440000"
+        }
+      ]
+    },
+    {
+      "id": "PinSpinLock",
+      "name": "_lck_spin_lock_grp",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e553504889fb488d35b86fd5ffe8aba9eaff8b3d89e9f30085ff75074883c4085b5dc34889de31d231c94531c04531c94883c4085b5de9d21ee2ff6690"
+        },
+        {
+          "offset": 64,
+          "bytes": "554889e5415741564154534889f34989fee87a31000085c0740bb0015b415c415e415f5dc34c8d65104d8b3e4c89f74c89fee8799feaff4d8b14244d8b5c2408"
+        },
+        {
+          "offset": 128,
+          "bytes": "4c89da4c29d2654c8b042510000000448b481048d1eb4883ec084c8d25ffa47900488d3d66a679004c89f64c89f931c068e701000041545341534152e85b746d"
+        },
+        {
+          "offset": 192,
+          "bytes": "006666666666662e0f1f840000000000554889e553504889fb488d35e86ed5ffe8dba8eaff8b3db9e8f30085ff75074883c4085b5dc34889de31d231c94531c0"
+        },
+        {
+          "offset": 256,
+          "bytes": "4531c94883c4085b5de9021ee2ff6690"
+        }
+      ]
+    },
+    {
+      "id": "PinSpinUnlock",
+      "name": "_lck_spin_unlock",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e55de996a9eaff660f1f440000"
+        }
+      ]
+    },
+    {
+      "id": "PinInterrupts",
+      "name": "_ml_set_interrupts_enabled",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "9c58250002000085ff7427554889e5fb9065833c255800000000751165488b0c2500000000f64150047402cdff5dc1e809c34885c074f7fac1e809c30f1f4000"
+        }
+      ]
+    },
+    {
+      "id": "PinBlock",
+      "name": "_thread_block",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e531f631d25de9a2bfffff6690"
+        }
+      ]
+    },
+    {
+      "id": "PinTryMutex",
+      "name": "_lck_mtx_try_lock",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "4889fe8b0f81e10000fff465ff0425580000008d910000000389c8f00fb117754765488b0425100000008b803007000089460481c900000002890e65ff0c2558"
+        },
+        {
+          "offset": 64,
+          "bytes": "000000751365488b042500000000f64050040f85810000008b3d5ac9f30085ff753ab801000000c365ff0c255800000074084889f7e9b6f3ffff65488b042500"
+        },
+        {
+          "offset": 128,
+          "bytes": "000000f640500474e99c58a90002000074e0cdff4889f7e994f3ffff554889e50fb7460889c181c9ff0300000fbdc98d0ccdb8ffffff488d15d3abc900488b0c"
+        },
+        {
+          "offset": 192,
+          "bytes": "11488b14c131c94531c04531c9e83efee1ff5db801000000c39c58a9000200000f8472ffffffcdffe96bffffff0f1f00"
+        }
+      ]
+    },
+    {
+      "id": "PinUnlockMutex",
+      "name": "_lck_mtx_unlock",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "4889fe8b0ff7c100000004754d81e10000fff08d810000000265ff0425580000008d9100000001f00fb1167535c7460400000000890e65ff0c2558000000750f"
+        },
+        {
+          "offset": 64,
+          "bytes": "65488b042500000000f640500475798b3d1bc7f30085ff753dc34889f7e97ee2ffff65ff0c255800000074084889f7e96ce2ffff65488b042500000000f64050"
+        },
+        {
+          "offset": 128,
+          "bytes": "0474e99c58a90002000074e0cdff4889f7e94ae2ffff0fb7460889c181c9ff0300000fbdc98d0ccdb8ffffff488d158da9c900488b0c11488b14c131c94531c0"
+        },
+        {
+          "offset": 192,
+          "bytes": "4531c9e9f8fbe1ff9c58a9000200000f847affffffcdffe973ffffff00000000"
+        }
+      ]
+    },
+    {
+      "id": "PinBindProof",
+      "name": "_thread_bind",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415741564155415453504889fb654c8b2c25100000009c415c41f7c4000200007401fa4d8d7550488d35d6fde8ff4c89f7e8c637feff8b3da4770701"
+        },
+        {
+          "offset": 64,
+          "bytes": "85ff7567f705324c0101f7ffffff75794d8bbdb004000049899db00400004c89f7e84a39feff9c5841f7c400020000750aa9000200007421faeb1efb9065833c"
+        },
+        {
+          "offset": 128,
+          "bytes": "255800000000751165488b042500000000f64050047402cdff4c89f84883c4085b415c415d415e415f5dc34c89f631d231c94531c04531c9e893acf5fff705b9"
+        },
+        {
+          "offset": 192,
+          "bytes": "4b0101f7ffffff7487498bb5280700004885db740648635348eb0748c7c2ffffffffbfa800400131c94531c0e88f434d00e95affffff662e0f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinDupProof",
+      "name": "_thread_dup",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e541574156415541545350654c8b3c25100000004885ff0f94c04c39ff0f94c108c141bc040000000f850b0100004989fe488d9f580600004889dfe8dd"
+        },
+        {
+          "offset": 64,
+          "bytes": "10110041bc2500000041f68653060000010f84dd000000418b864004000089c1ffc16641898e400400006685c075184c89f7e8d9ebfffff705bfaffe00f7ffff"
+        },
+        {
+          "offset": 128,
+          "bytes": "ff0f85c70000004d8dae400400004889dfe8ba1311004c89f7be01000000e8dd58fdff4189c44889dfe8721011004585e4742d4c89ff4c89f6e832df0f004983"
+        },
+        {
+          "offset": 192,
+          "bytes": "bf7005000000740b4c89ff4c89f6e83d21f9ff4c89f7e8c55dfdff4531e4eb0641bc0e000000410fb745006685c0744466ffc86641894500753a410fb6865306"
+        },
+        {
+          "offset": 256,
+          "bytes": "0000a804750a4c89f7e832e6ffffeb18a840741424bf418886530600004c89ef4c89f6e8a857fdfff7050eaffe00f7ffffff754c4889dfe8141311004489e048"
+        },
+        {
+          "offset": 320,
+          "bytes": "83c4085b415c415d415e415f5dc34c89f7e85a160200498bb628070000496396e00500000fb6880204000083e101bf080021014531c0e8c5a64a00e907ffffff"
+        },
+        {
+          "offset": 384,
+          "bytes": "498bb628070000bf0c00210131d231c94531c0e8a8a64a00eb9a660f1f440000"
+        }
+      ]
+    },
+    {
+      "id": "PinExitProof",
+      "name": "_processor_exit_reason",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54157415641545389d34189f64989ff4c8d2526c5e6004c89e7e89e6914004589b744060000488d05982ae6004939c70f94c020d80fb6f04c89ffe89d"
+        },
+        {
+          "offset": 64,
+          "bytes": "2effff4c89e75b415c415e415f5de99d6c1400666666662e0f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "PinShutdownProof",
+      "name": "_processor_doshutdown",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415741564155415453504189f44889fb488d3d9196e700be01000000e85b391500488d3d3496e700be01000000e84a391500f68381060000010f8446"
+        },
+        {
+          "offset": 64,
+          "bytes": "0300004c8b6b28448b7b484c8b353ebd03014d85f67421660f1f840000000000498b7e08be040000004489fa41ff164d8b76104d85f675e84584e4741e65488b"
+        },
+        {
+          "offset": 128,
+          "bytes": "04250000000083b88c15000000740ce84c190f00c605c5e10801019c415e41f7c6000200007401fa488d3d9196e700488d35d28aeaffe8c5c4ffff8b3da30409"
+        },
+        {
+          "offset": 192,
+          "bytes": "0185ff0f858a0200004d8dbd000100004c89ffe898b6ffff0fb6838506000066c7838406000001050fb64b48ba0100000048d3e248c7c6feffffff48d3c6488d"
+        },
+        {
+          "offset": 256,
+          "bytes": "0d1b92e700482134c14809153892e7004c89ffe858b9ffff488d3d2196e700e80cc6ffff4584e4742365488b04250000000083b88c150000007405e860190f00"
+        },
+        {
+          "offset": 320,
+          "bytes": "c705ced1080101000000eb384889dfe82c8c0100448965d44d89fc4d89f74d89ee4989c531ff31f631d2e8114801004c89ef4d89f54d89fe4d89e7448b65d4e8"
+        },
+        {
+          "offset": 384,
+          "bytes": "fc8b0100488b4b18488d052102000048894178410fb6c44889818000000065488b3c251000000031f631d2e8e09301004584e47429c68384060000004889dfbe"
+        },
+        {
+          "offset": 448,
+          "bytes": "04000000e817b900009c5841f7c600020000751fa9000200007436faeb339c5841f7c6000200007537a900020000744efaeb4bfb9065833c2558000000007511"
+        },
+        {
+          "offset": 512,
+          "bytes": "65488b042500000000f64050047402cdff4883c4085b415c415d415e415f5dc3fb9065833c255800000000751165488b042500000000f64050047402cdff8b7b"
+        },
+        {
+          "offset": 576,
+          "bytes": "48e8da2214009c415e41f7c6000200007401fa488d3de694e700488d352789eaffe81ac3ffff8b3df802090185ff0f85fa0000004c89ffe8f4b4ffff4c89ef48"
+        },
+        {
+          "offset": 640,
+          "bytes": "89de31d2e857ca00000fb683850600000fb64b48ba0100000048d3e248c7c6feffffff48d3c6c6838506000007488d0d6c90e700482134c14809159990e7004c"
+        },
+        {
+          "offset": 704,
+          "bytes": "89ffe8a9b7ffff488d3d7294e700e85dc4ffff9c5841f7c600020000750aa9000200007421faeb1efb9065833c255800000000751165488b042500000000f640"
+        },
+        {
+          "offset": 768,
+          "bytes": "50047402cdff448b73484c8b3d7fba03014d85ff7422662e0f1f840000000000498b7f08be070000004489f241ff174d8b7f104d85ff75e84889dfbe08000000"
+        },
+        {
+          "offset": 832,
+          "bytes": "4883c4085b415c415d415e415f5de98db70000488d35e693e70031d231c94531c04531c9e86737f7ffe95bfdffff488d35cb93e70031d231c94531c04531c9e8"
+        },
+        {
+          "offset": 896,
+          "bytes": "4c37f7ffe9ebfeffff8b7348488d3d51848d00488d15407f8d00b9f500000031c0e8368d8200662e0f1f840000000000554889e5415741564155415453504989"
+        },
+        {
+          "offset": 960,
+          "bytes": "ff65488b042500000000654c8b342510000000488b9850020000f7051cd60201f7ffffff0f8549020000448b2d974602014585ed740865ff042558000000488b"
+        },
+        {
+          "offset": 1024,
+          "bytes": "05633dfe004885c074078b7b4831f6ffd04531e44d85ff410f95c4488d05c6f7e600488d0d07d2e6004829c14c8d3c0b488d3c0b4883c718e8d3b2ffff4889df"
+        },
+        {
+          "offset": 1088,
+          "bytes": "4c89feba01000000e893330200e85e9016004889df4489e6e8b3e90100e81ee916004c89f731f6e804951400488b7318658b1425200000004c89f7e8705d1500"
+        },
+        {
+          "offset": 1152,
+          "bytes": "488d3599cc82004c89f74889dae82e20f7ff4983be800000000049c78680000000000000000f94c18b0582e0de0085c00f9fc220ca80fa0175404c8d35af7be9"
+        },
+        {
+          "offset": 1216,
+          "bytes": "ff4531ffeb19662e0f1f84000000000049ffc74863c84983c6104939cf7d1b498b0e4885c974e9488b49084885c974e0ffd18b0538e0de00ebd6e8b11f14009c"
+        },
+        {
+          "offset": 1280,
+          "bytes": "415f41f7c7000200007401fa65488b0425000000004c8bb050020000488d3df58de700488d355e86eaffe851c0ffff8b3d2f00090185ff0f851001000041c686"
+        },
+        {
+          "offset": 1344,
+          "bytes": "80060000004981c680060000488d3dc58de700e8d8c1ffff9c5841f7c700020000750aa9000200007421faeb1efb9065833c255800000000751165488b042500"
+        },
+        {
+          "offset": 1408,
+          "bytes": "000000f64050047402cdff4c89f048c1e81f4c31f048b985a18e7229d3b57f480fafc84889c848c1e81b4831c848b94dd42dbcf4deda81480fafc84889c848c1"
+        },
+        {
+          "offset": 1472,
+          "bytes": "e82131c88b3da622eaffffcf21c748c1e70548033d8f22eaff4c89f631d231c941b8ffffffffe8154005004585ed741965ff0c2558000000750f65488b042500"
+        }
+      ]
+    },
+    {
+      "id": "PinMapProof",
+      "name": "_pmLCPUtoProcessor",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54863c7488d0d42e2ce00488b04c1488b80500200005dc30f1f440000"
+        }
+      ]
+    },
+    {
+      "id": "PinKernelTask",
+      "name": "_kernel_task",
+      "width": 8
+    },
+    {
+      "id": "PinUpdownLock",
+      "name": "_processor_updown_lock",
+      "width": 16
+    },
+    {
+      "id": "PinModeProof",
+      "name": "_thread_policy_set_internal",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54157415641554154534883ec184189ce4989d44189f54889fbc745d4000000004c8dbf580600004c89ffe83db21000f683530600000175134c89ffe8"
+        },
+        {
+          "offset": 64,
+          "bytes": "5cb5100041bf25000000e9880400004c897dc841bf04000000418d45ff83f8090f875c040000488d0dcf040000486304814801c8ffe031c04183fd020f94c083"
+        },
+        {
+          "offset": 128,
+          "bytes": "f0054139c60f8237040000418b542404418b44240839d00f82250400008b0df157e50039ca0f87170400003b15e757e5000f820b040000d1e839c2730a39c80f"
+        },
+        {
+          "offset": 192,
+          "bytes": "42c841894c24044183fd0a7511418b44241083c08083f8e10f82e40300009c415e41f7c6000200007401fa4c8d7b50488d352202e6ff4c89ffe8123cfbff8b3d"
+        },
+        {
+          "offset": 256,
+          "bytes": "f07b040185ff0f8518040000418b0424898370040000418b442404898374040000418b44240889837804000041837c240c000f95837c040000f6833d07000001"
+        },
+        {
+          "offset": 320,
+          "bytes": "0f85f70200004183fd0a0f85e5020000410fb6442410049fe9da0200004585f60f845c030000418b14248d82ffff00ff4531ff83f806410f93c741c1e70285d2"
+        },
+        {
+          "offset": 384,
+          "bytes": "440f44fa83f8060f838e02000083e2074531ff4c8d45d44889dfbe2f000000eb604585f60f84710100004531ff41833c2401410f94c74183cf02e96201000045"
+        },
+        {
+          "offset": 448,
+          "bytes": "85f60f84fa020000418b14248d82ffff01ff4531ff83f806410f93c741c1e70285d2440f44fa83f8060f833902000083e2074531ff4c8d45d44889dfbe300000"
+        },
+        {
+          "offset": 512,
+          "bytes": "0031c9e868030000e9b50200004183fe020f82ab020000418b142483fa060f879e020000418b4c24048d41ff83f8f00f828d02000085d20f94c085c9400f95c6"
+        },
+        {
+          "offset": 576,
+          "bytes": "4084f00f8579020000f7d94c8d45d44889dfbe38000000e814030000e95e0200004585f60f84580200009c415f41f7c7000200007401fa4c8d7350488d359600"
+        },
+        {
+          "offset": 640,
+          "bytes": "e6ff4c89f7e8863afbff8b3d647a040185ff0f8575020000418b04248983600400004889dfe8c6f9ffff4c89f7e80e3cfbff9c5841f7c7000200000f85210100"
+        },
+        {
+          "offset": 704,
+          "bytes": "004531ffa9000200000f84f3010000fae9ed010000833d189ce100000f84f5000000833d131d0401000f84210100004585f60f84ca010000488b7dc8e89fb210"
+        },
+        {
+          "offset": 768,
+          "bytes": "00418b34244889df4883c4185b415c415d415e415f5de995b7f8ff41bf030000009c415d41f7c5000200007401fa4c8d6350488d35dfffe5ff4c89e7e8cf39fb"
+        },
+        {
+          "offset": 832,
+          "bytes": "ff8b3dad79040185ff0f859a010000f683530600002075304889dfe8c0effcff4189c64889df4489fee8522afcff4889dfe8faf8ffff4585f6740d4889dfbe01"
+        },
+        {
+          "offset": 896,
+          "bytes": "000000e8989ffcff4c89e7e8303bfbff9c5841f7c5000200007511a9000200000f8413010000fae90d010000fb9065833c2558000000000f85fc00000065488b"
+        },
+        {
+          "offset": 960,
+          "bytes": "042500000000f64050040f84e9000000cdffe9e200000041bf1c000000e9e0000000fb904531ff65833c2558000000000f85cc00000065488b042500000000f6"
+        },
+        {
+          "offset": 1024,
+          "bytes": "4050040f84b9000000cdffe9b200000041bf2e000000e9a700000085d20f846afdffffe99a00000085d20f84bffdffffe98d00000031c088837d040000f68353"
+        },
+        {
+          "offset": 1088,
+          "bytes": "0600002075384889dfe8d2eefcff4d89f44189c64889dfbe01000000e85f29fcff4889dfe807f8ffff4585f64d89e6740d4889dfbe01000000e8a29efcff4c89"
+        },
+        {
+          "offset": 1152,
+          "bytes": "ffe83a3afbff9c5841f7c600020000750aa9000200007421faeb1efb9065833c255800000000751165488b042500000000f64050047402cdff66c745d4400045"
+        },
+        {
+          "offset": 1216,
+          "bytes": "31ff488b7dc8e8d5b01000488d75d44889dfe849efffff4489f84883c4185b415c415d415e415f5dc34c89e631d231c94531c04531c9e865adf2fff683530600"
+        },
+        {
+          "offset": 1280,
+          "bytes": "00200f8450feffffe97bfeffff4c89f631d231c94531c04531c9e841adf2ffe974fdffff4c89fe31d231c94531c04531c9e82aadf2ffe9d1fbffff9065fcffff"
+        },
+        {
+          "offset": 1344,
+          "bytes": "3afbffff25fdffff99fdffff86ffffff86ffffff21fcffff83fcffffd1fcffff3afbffff6666662e0f1f840000000000554889e54157415641554154534883ec"
+        },
+        {
+          "offset": 1408,
+          "bytes": "184c8945c8894dd44189d74189f44989fd9c415e41f7c6000200007401fa498d5d50488d356ffde5ff4889dfe85f37fbff8b3d3d77040185ff75654c89efbe02"
+        },
+        {
+          "offset": 1472,
+          "bytes": "0000004489e24489f9448b45d44c8b4dc8e8dae9ffff4889dfe8e238fbff9c5841f7c600020000750aa9000200007421faeb1efb9065833c2558000000007511"
+        },
+        {
+          "offset": 1536,
+          "bytes": "65488b042500000000f64050047402cdff4883c4185b415c415d415e415f5dc34889de31d231c94531c04531c9e82eacf2ffeb876666662e0f1f840000000000"
+        },
+        {
+          "offset": 1600,
+          "bytes": "554889e55dc3662e0f1f840000000000554889e54157415653504889fb9c415f41f7c7000200007401fa4c8d7350488d35a3fce5ff4c89f7e89336fbff8b3d71"
+        },
+        {
+          "offset": 1664,
+          "bytes": "76040185ff754d808b31040000084c89f7e82a38fbff9c5841f7c700020000750aa9000200007421faeb1efb9065833c255800000000751165488b0425000000"
+        },
+        {
+          "offset": 1728,
+          "bytes": "00f64050047402cdff4883c4085b415e415f5dc34c89f631d231c94531c04531c9e87aabf2ffeb9f0f1f840000000000554889e54157415653504989fe9c415f"
+        },
+        {
+          "offset": 1792,
+          "bytes": "41f7c7000200007401fa498d5e50488d3503fce5ff4889dfe8f335fbff8b3dd175040185ff0f85820000004180a631040000f7410fbfb63804000066413bb636"
+        },
+        {
+          "offset": 1856,
+          "bytes": "04000075054531f6eb1a4c89f7e86e19fcff65488b042500000000440fb670504180e6014889dfe85437fbff9c5841f7c700020000750aa9000200007421faeb"
+        },
+        {
+          "offset": 1920,
+          "bytes": "1efb9065833c255800000000751165488b042500000000f64050047402cdff4489f04883c4085b415e415f5dc34889de31d231c94531c04531c9e8a1aaf2ffe9"
+        },
+        {
+          "offset": 1984,
+          "bytes": "67ffffff6666662e0f1f840000000000554889e589f8488d0dcf807f000fb604415dc3666666662e0f1f840000000000554889e583ff2e7e0431c0eb1fb00683"
+        }
+      ]
+    }
+  ],
+  "pin_layout": {
+    "ThreadSchedLock": 80,
+    "ThreadState": 1048,
+    "ThreadPriority": 1076,
+    "ThreadHolds": 1088,
+    "ThreadBinding": 1200,
+    "ThreadActive": 1619,
+    "ThreadMutex": 1624,
+    "ThreadTID": 1832,
+    "ProcessorState": 0,
+    "ProcessorID": 72,
+    "ProcessorShutdown": 1668,
+    "ThreadMode": 1052,
+    "ThreadSavedMode": 1056
+  }
+}

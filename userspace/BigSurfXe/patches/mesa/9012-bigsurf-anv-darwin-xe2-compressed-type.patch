@@ -1,0 +1,93 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Wed, 25 Nov 2026 12:00:00 +0800
+Subject: [PATCH] anv: Darwin lists the Xe2 compressed memory type second
+
+Issue #716. Patch 0004 left Xe2 without a compressed memory type unless
+ANV_XE2_COMPRESS was set, so every image lost CCS at bind
+(vkBindImageMemory, "BO lacks CCS support"), no colour image could be
+fast-cleared and every CLEAR load operation wrote the whole attachment.
+Linux makes the device-local type without HOST_VISIBLE the compressed
+one.
+
+Darwin now lists two device-local types without HOST_VISIBLE on Xe2:
+the plain one first, as before, and the compressed one second (PAT
+index 9, CCS kept, fast clear). A client that takes the first matching
+type keeps what it had; the Metal plugin asks for the second for the
+single-sample colour render targets it wants compressed. The
+environment switch is gone.
+
+With a compressed type present, patch 9007's condition
+(compressed_mem_types == 0) would stop holding and a sampled depth
+image bound to the plain type would again keep a HiZ that Xe2 cannot
+sample (#124). On Darwin the condition no longer looks at the types: a
+sampled depth image on Xe2 gets no aux.
+
+Generated-by: LLM
+---
+  src/intel/vulkan/anv_image.c     | 15 +++++++++++++--
+  src/intel/vulkan/xe/anv_device.c | 20 +++++++++++++++++---
+  2 files changed, 30 insertions(+), 5 deletions(-)
+
+diff --git a/src/intel/vulkan/anv_image.c b/src/intel/vulkan/anv_image.c
+index d0b1ea6..5073326 100644
+--- a/src/intel/vulkan/anv_image.c
++++ b/src/intel/vulkan/anv_image.c
+@@ -757,8 +757,19 @@ add_aux_surface_if_supported(struct anv_device *device,
+        */
+        assert(!(image->vk.usage & VK_IMAGE_USAGE_STORAGE_BIT));
+ 
+-      if (device->info->ver >= 20 &&
+-          device->physical->memory.compressed_mem_types == 0 &&
++#ifdef __APPLE__
++      /* Darwin lists a plain device-local type beside the compressed one
++       * (anv_xe_physical_device_init_memory_types), and the type a depth
++       * image will be bound to is not known here. Bound to the plain type
++       * it loses CCS at bind and keeps a HiZ that Xe2 cannot sample, so it
++       * gets no aux whichever types exist.
++       */
++      const bool may_lose_ccs = true;
++#else
++      const bool may_lose_ccs =
++         device->physical->memory.compressed_mem_types == 0;
++#endif
++      if (device->info->ver >= 20 && may_lose_ccs &&
+           (image->vk.usage & (VK_IMAGE_USAGE_SAMPLED_BIT |
+                               VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT))) {
+          anv_perf_warn(VK_LOG_OBJS(&device->vk.base),
+diff --git a/src/intel/vulkan/xe/anv_device.c b/src/intel/vulkan/xe/anv_device.c
+index 0863a25..47d23f8 100644
+--- a/src/intel/vulkan/xe/anv_device.c
++++ b/src/intel/vulkan/xe/anv_device.c
+@@ -161,12 +161,26 @@ anv_xe_physical_device_init_memory_types(struct anv_physical_device *device)
+       device->memory.types[device->memory.type_count++] = (struct anv_memory_type) {
+          .propertyFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
+          .heapIndex = 0,
+-#ifdef __APPLE__
+-         .compressed = device->info.ver >= 20 && getenv("ANV_XE2_COMPRESS") != NULL,
+-#else
++#ifndef __APPLE__
+          .compressed = device->info.ver >= 20,
+ #endif
+       };
++#ifdef __APPLE__
++      /* Linux makes the type above the compressed one on Xe2. Darwin keeps it
++       * plain and lists the compressed type second, as the discrete Xe2
++       * branch above lists both: equal property flags in one heap may come
++       * in either order, and a client that takes the first device-local
++       * type keeps uncompressed memory. The Metal plugin asks for this type
++       * by position, for the images it wants compressed.
++       */
++      if (device->info.ver >= 20) {
++         device->memory.types[device->memory.type_count++] = (struct anv_memory_type) {
++            .propertyFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT,
++            .heapIndex = 0,
++            .compressed = true,
++         };
++      }
++#endif
+       device->memory.types[device->memory.type_count++] = (struct anv_memory_type) {
+          .propertyFlags = VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT |
+                           VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT |
+-- 
+2.50.1

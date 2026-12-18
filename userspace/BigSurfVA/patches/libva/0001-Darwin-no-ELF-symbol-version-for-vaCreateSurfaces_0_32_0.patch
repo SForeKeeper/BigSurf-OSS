@@ -1,0 +1,12 @@
+diff --git a/va/va_compat.c b/va/va_compat.c
+index 44d6956..176c979 100644
+--- a/va/va_compat.c
++++ b/va/va_compat.c
+@@ -40,6 +40,6 @@ vaCreateSurfaces_0_32_0(
+     return vaCreateSurfaces(dpy, format, width, height, surfaces, num_surfaces,
+                             NULL, 0);
+ }
+-#if !defined(_WIN32)
++#if !defined(_WIN32) && !defined(__APPLE__)
+ VA_CPP_HELPER_ALIAS(vaCreateSurfaces, 0, 32, 0);
+ #endif

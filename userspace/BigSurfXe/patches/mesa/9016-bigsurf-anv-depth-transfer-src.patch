@@ -1,0 +1,23 @@
+diff --git a/src/intel/vulkan/anv_image.c b/src/intel/vulkan/anv_image.c
+--- a/src/intel/vulkan/anv_image.c
++++ b/src/intel/vulkan/anv_image.c
+@@ -765,13 +765,17 @@
+        * gets no aux whichever types exist.
+        */
+       const bool may_lose_ccs = true;
++      /* BLORP reads a transfer source through the sampler as well. */
++      const VkImageUsageFlags depth_reads = VK_IMAGE_USAGE_SAMPLED_BIT |
++         VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
+ #else
+       const bool may_lose_ccs =
+          device->physical->memory.compressed_mem_types == 0;
++      const VkImageUsageFlags depth_reads = VK_IMAGE_USAGE_SAMPLED_BIT |
++         VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT;
+ #endif
+       if (device->info->ver >= 20 && may_lose_ccs &&
+-          (image->vk.usage & (VK_IMAGE_USAGE_SAMPLED_BIT |
+-                              VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT))) {
++          (image->vk.usage & depth_reads)) {
+          anv_perf_warn(VK_LOG_OBJS(&device->vk.base),
+                        "Skipping aux surface creation: "
+                        "sampled depth without CCS on Xe2");

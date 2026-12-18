@@ -1,0 +1,1 @@
+/usr/bin/log show --last 5m --style compact --info --debug --predicate '(process == "coreaudiod" OR process == "audioaccessoryd" OR process == "bluetoothd")' # macOS 25G241, genuine passive capture for #706 v5; identifiers scrubbed

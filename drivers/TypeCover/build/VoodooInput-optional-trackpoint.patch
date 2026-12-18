@@ -1,0 +1,79 @@
+--- a/VoodooInput/VoodooInput.cpp
++++ b/VoodooInput/VoodooInput.cpp
+@@ -34,9 +34,11 @@
+     // Allocate the simulator and actuator devices
+     simulator = OSTypeAlloc(VoodooInputSimulatorDevice);
+     actuator = OSTypeAlloc(VoodooInputActuatorDevice);
+-    trackpoint = OSTypeAlloc(TrackpointDevice);
+-    
+-    if (!simulator || !actuator || !trackpoint) {
++    // Providers opt out explicitly; existing providers retain the upstream default.
++    const bool trackpointEnabled = provider->getProperty("VoodooInputTrackpointEnabled") != kOSBooleanFalse;
++    trackpoint = trackpointEnabled ? OSTypeAlloc(TrackpointDevice) : nullptr;
++    
++    if (!simulator || !actuator || (trackpointEnabled && !trackpoint)) {
+         IOLog("VoodooInput could not alloc simulator, actuator or trackpoint!\n");
+         OSSafeReleaseNULL(simulator);
+         OSSafeReleaseNULL(actuator);
+@@ -67,11 +69,11 @@
+     }
+     
+     // Initialize trackpoint device
+-    if (!trackpoint->init(NULL) || !trackpoint->attach(this)) {
++    if (trackpoint && (!trackpoint->init(NULL) || !trackpoint->attach(this))) {
+         IOLog("VoodooInput could not init or attach trackpoint!\n");
+         goto exit;
+     }
+-    else if (!trackpoint->start(this)) {
++    else if (trackpoint && !trackpoint->start(this)) {
+         IOLog("VoodooInput could not start trackpoint!\n");
+         trackpoint->detach(this);
+         goto exit;
+--- a/VoodooInput/VoodooInputSimulator/VoodooInputSimulatorDevice.cpp
++++ b/VoodooInput/VoodooInputSimulator/VoodooInputSimulatorDevice.cpp
+@@ -135,7 +135,7 @@
+             finger_data.Touch_Minor = 20;
+         }
+         
+-        if (input_report->Button) {
++        if (input_report->Button && !transducer->supportsPressure) {
+             finger_data.Pressure = 120;
+         }
+         
+@@ -170,10 +170,12 @@
+     if (!input_active) {
+         memset(touch_active, false, sizeof(touch_active));
+ 
+-        input_report->FINGERS[0].Size = 0x0;
+-        input_report->FINGERS[0].Pressure = 0x0;
+-        input_report->FINGERS[0].Touch_Major = 0x0;
+-        input_report->FINGERS[0].Touch_Minor = 0x0;
++        for (int i = 0; i < multitouch_event.contact_count; i++) {
++            input_report->FINGERS[i].Size = 0x0;
++            input_report->FINGERS[i].Pressure = 0x0;
++            input_report->FINGERS[i].Touch_Major = 0x0;
++            input_report->FINGERS[i].Touch_Minor = 0x0;
++        }
+ 
+         milli_timestamp += 10;
+ 
+@@ -183,8 +185,16 @@
+         input_report_buffer->setLength(total_report_len);
+         sendReport();
+ 
+-        input_report->FINGERS[0].Finger = kMT2FingerTypeUndefined;
+-        input_report->FINGERS[0].State = kTouchStateInactive;
++        for (int i = 0; i < multitouch_event.contact_count; i++) {
++            input_report->FINGERS[i].Finger = kMT2FingerTypeUndefined;
++            input_report->FINGERS[i].State = kTouchStateInactive;
++        }
++
++        milli_timestamp += 10;
++
++        input_report->timestamp_buffer[0] = static_cast<UInt8>((milli_timestamp << 0x3) | 0x4);
++        input_report->timestamp_buffer[1] = (milli_timestamp >> 0x5) & 0xFF;
++        input_report->timestamp_buffer[2] = (milli_timestamp >> 0xd) & 0xFF;
+         input_report_buffer->setLength(total_report_len);
+         sendReport();
+ 
+

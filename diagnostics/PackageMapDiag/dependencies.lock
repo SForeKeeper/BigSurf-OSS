@@ -1,0 +1,9 @@
+# Public dependency pins for tools/build-package-diag.py.
+# Archives are fetched from GitHub API into ignored downloads/ subdirectories.
+Lilu repository=https://github.com/acidanthera/Lilu.git
+Lilu tag=1.7.2
+Lilu commit=e4748cc081bf060302c7d3c44a643ce1d11b7e1d
+Lilu archive_sha256=7aac97e65bb61067f14b97a8744f8abfbb761d0345949394c6979fa3ec97ddd9
+MacKernelSDK repository=https://github.com/acidanthera/MacKernelSDK.git
+MacKernelSDK commit=3f750085caa17ec3a7880f11c11bf4f48cd6a164
+MacKernelSDK archive_sha256=93cfb6658f94b8e71fe2b11cd56d82d94132b9d883d8d8cf7546edde9035402c

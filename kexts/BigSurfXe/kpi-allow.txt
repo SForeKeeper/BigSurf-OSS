@@ -1,0 +1,124 @@
+# BigSurfXe T-ALLOW list: undefined symbols that C objects (Linux/FreeBSD/NullMoth C) may bind
+# to XNU by name. Format: Mach-O symbol<TAB>declared library<TAB>reason. tools/audit-xe.py checks
+# that the named library (25G241 KDK, PLAN.md D3) exports each entry and that every C-object
+# undefined symbol left in the final binary is listed here.
+#
+# History: seeded 2026-11-03 from refs/wtlintelgfx/tools/xnu-allow.txt (72 names, read as data),
+# each reviewed against the 25G241 symbolsets. Regenerated 2026-11-03 (addendum A31) from the C
+# objects of the X4 run3 build: 42 names added, 24 entries no C object referenced dropped.
+# Not added: _drm_get_panel_orientation_quirk and _nmx_fb_before_attach are exported by no
+# 25G241 library (T-KPI failures for the build to resolve, not allow-list material).
+#
+# Banned (must not be added without a reviewed wrapper):
+#   _strstr     exported by no 25G241 KPI symbolset, Private included; bsdcompat/LinuxKPI provide it.
+#   _strnstr    exported only by the Private symbolset (com.apple.kpi.private), which a kext may not
+#               declare, so nothing can bind to it; a shim definition collides with that export
+#               (T-SHADOW) and must be renamed rather than allowed.
+#   _microtime  struct timeval differs: XNU tv_usec is int32 (__darwin_suseconds_t), FreeBSD long;
+#   _timevaladd a FreeBSD-typed caller would read 4 bytes of padding.
+
+___bzero	com.apple.kpi.libkern	compiler-emitted zeroing; (void *, size_t) on both sides
+___memcpy_chk	com.apple.kpi.libkern	compiler fortify call (dst, src, len, dstlen); same contract as Darwin libc; emitted in bsdcompat units
+___strlcat_chk	com.apple.kpi.libkern	compiler fortify call (dst, src, size, dstlen); LinuxKPI kobject, drm_drv, linux_compat
+___strlcpy_chk	com.apple.kpi.libkern	compiler fortify call (dst, src, size, dstlen); bsdcompat bus/firmware/task
+_absolutetime_to_nanoseconds	com.apple.kpi.mach	Mach API, called only from NullMoth bsdcompat C written against XNU headers
+_assert_wait	com.apple.kpi.mach	Mach wait primitive, bsdcompat sleepqueue (XNU headers)
+_assert_wait_deadline	com.apple.kpi.mach	Mach wait primitive with deadline, bsdcompat sleepqueue
+_bzero	com.apple.kpi.libkern	(void *, size_t) on both sides; bsdcompat lock/malloc/page
+_clock_get_calendar_nanotime	com.apple.kpi.mach	Mach API (clock_sec_t *, clock_nsec_t *); bsdcompat realtime clock (nmx_time)
+_clock_interval_to_deadline	com.apple.kpi.mach	Mach API; bsdcompat timed sleeps (nmx_kernel, nmx_sleep)
+_clock_timebase_info	com.apple.kpi.mach	Mach API (mach_timebase_info_t); bsdcompat clock (nmx_kernel)
+_copyin	com.apple.kpi.libkern	XNU takes user_addr_t (uint64), FreeBSD const void *: same x86_64 register ABI; display off, no user ioctls in D0
+_copyout	com.apple.kpi.libkern	as copyin
+_cpu_number	com.apple.kpi.unsupported	int (void) on both sides
+_current_proc	com.apple.kpi.bsd	XNU proc_t KPI; bsdcompat curproc, written against XNU headers (nmx_kernel)
+_current_thread	com.apple.kpi.mach	Mach API; bsdcompat curthread mapping
+_ffs	com.apple.kpi.libkern	XNU int ffs(unsigned int), FreeBSD/Linux int ffs(int): same register ABI and result; drm_blend, xe_bo, xe_execlist
+_IODelay	com.apple.kpi.iokit	C linkage, (unsigned) microseconds; bsdcompat DELAY
+_IOFree	com.apple.kpi.iokit	C linkage (void *, vm_size_t); bsdcompat malloc backend
+_IOFreeAligned	com.apple.kpi.iokit	C linkage (void *, vm_size_t); bsdcompat aligned malloc backend (nmx_malloc)
+_IOLogv	com.apple.kpi.iokit	C linkage (const char *, va_list); bsdcompat printf sink (nmx_misc)
+_IOMalloc	com.apple.kpi.iokit	C linkage (vm_size_t); bsdcompat malloc backend
+_IOMallocAligned	com.apple.kpi.iokit	C linkage (vm_size_t, vm_offset_t); bsdcompat aligned malloc backend (nmx_malloc)
+_IOMallocZero	com.apple.kpi.iokit	C linkage (vm_size_t); bsdcompat M_ZERO backend
+_IOSleep	com.apple.kpi.iokit	C linkage (unsigned) milliseconds; bsdcompat pause (nmx_misc)
+_kauth_cred_get	com.apple.kpi.bsd	XNU kauth_cred_t KPI; bsdcompat td_ucred, XNU headers (nmx_misc)
+_kauth_cred_issuser	com.apple.kpi.unsupported	XNU kauth KPI (also in Private; resolved through kpi.unsupported); bsdcompat priv checks (nmx_misc)
+_kernel_thread_start	com.apple.kpi.mach	Mach API; bsdcompat kthread/kproc
+_lck_grp_alloc_init	com.apple.kpi.libkern	lock group for bsdcompat mtx/sx/spin
+_lck_grp_free	com.apple.kpi.libkern	lock group teardown (nmx_kernel)
+_lck_mtx_init	com.apple.kpi.libkern	bsdcompat sleep mutex held by value, initialised in place (nmx_lock)
+_lck_mtx_lock	com.apple.kpi.libkern	bsdcompat mtx/sx backend (nmx_lock)
+_lck_mtx_try_lock	com.apple.kpi.libkern	bsdcompat mtx/sx backend (nmx_lock)
+_lck_mtx_unlock	com.apple.kpi.libkern	bsdcompat mtx/sx backend (nmx_lock)
+_lck_rw_init	com.apple.kpi.libkern	bsdcompat sx/rwlock held by value, initialised in place (nmx_lock)
+_lck_rw_lock_exclusive	com.apple.kpi.libkern	bsdcompat rwlock/sx backend (nmx_lock)
+_lck_rw_lock_exclusive_to_shared	com.apple.kpi.libkern	bsdcompat rwlock downgrade (nmx_lock)
+_lck_rw_lock_shared	com.apple.kpi.libkern	bsdcompat rwlock/sx backend (nmx_lock)
+_lck_rw_try_lock	com.apple.kpi.libkern	bsdcompat rwlock try (nmx_lock)
+_lck_rw_unlock_exclusive	com.apple.kpi.libkern	bsdcompat rwlock/sx backend (nmx_lock)
+_lck_rw_unlock_shared	com.apple.kpi.libkern	bsdcompat rwlock/sx backend (nmx_lock)
+_lck_spin_alloc_init	com.apple.kpi.libkern	bsdcompat spin mutex
+_lck_spin_free	com.apple.kpi.libkern	bsdcompat spin mutex teardown (nmx_kernel, nmx_lock, nmx_malloc)
+_lck_spin_lock	com.apple.kpi.libkern	bsdcompat spin mutex
+_lck_spin_try_lock	com.apple.kpi.libkern	bsdcompat spin mutex try (nmx_lock)
+_lck_spin_unlock	com.apple.kpi.libkern	bsdcompat spin mutex
+_log	com.apple.kpi.unsupported	syslog-style void log(int, const char *, ...) on both sides (FreeBSD sys/syslog log(9)), not libm log(); LinuxKPI hdmi, drm_atomic, drm_bridge
+_mach_absolute_time	com.apple.kpi.mach	uint64_t (void); bsdcompat clock
+_memcmp	com.apple.kpi.libkern	ISO C signature on both sides
+_memcpy	com.apple.kpi.libkern	ISO C signature on both sides
+_memmove	com.apple.kpi.libkern	ISO C signature on both sides
+_memset	com.apple.kpi.libkern	ISO C signature on both sides
+_ml_at_interrupt_context	com.apple.kpi.libkern	boolean_t (void); bsdcompat in-interrupt test
+_ml_set_interrupts_enabled	com.apple.kpi.libkern	boolean_t (boolean_t); bsdcompat critical sections
+_mp_rendezvous_no_intrs	com.apple.kpi.unsupported	XNU (void (*)(void *), void *); bsdcompat smp_rendezvous, XNU headers (nmx_misc)
+_nanoseconds_to_absolutetime	com.apple.kpi.mach	Mach API; bsdcompat clock
+_panic	com.apple.kpi.libkern	printf-style, noreturn on both sides
+_printf	com.apple.kpi.libkern	int (const char *, ...); XNU lacks %n and float formats, LinuxKPI formats via its own vsnprintf first
+_proc_exiting	com.apple.kpi.bsd	XNU proc KPI; bsdcompat, XNU headers (nmx_kernel)
+_proc_find	com.apple.kpi.bsd	XNU proc KPI (pid_t); bsdcompat pfind (nmx_kernel)
+_proc_issignal	com.apple.kpi.bsd	XNU proc KPI; bsdcompat signal_pending (nmx_kernel)
+_proc_name	com.apple.kpi.bsd	XNU proc KPI (int, char *, int); bsdcompat comm lookup (nmx_kernel)
+_proc_pid	com.apple.kpi.bsd	XNU proc KPI; bsdcompat (nmx_kernel)
+_proc_rele	com.apple.kpi.bsd	XNU proc KPI; pairs with proc_find (nmx_kernel)
+_proc_selfname	com.apple.kpi.bsd	XNU proc KPI (char *, int); the submitting process's name in the standby's per-process exec count (bsxe_exec_phase)
+_proc_selfpid	com.apple.kpi.bsd	XNU proc KPI; PID filter for the optional userptr attribution capture (bsxe_stall)
+_proc_signal	com.apple.kpi.bsd	XNU proc KPI (int pid, int sig); bsdcompat (nmx_kernel)
+_read_random	com.apple.kpi.mach	void (void *, u_int) on both sides (FreeBSD >= 12)
+_snprintf	com.apple.kpi.libkern	ISO C signature; XNU format subset (no floating point)
+_sprintf	com.apple.kpi.libkern	ISO C signature; XNU format subset
+_sscanf	com.apple.kpi.libkern	ISO C signature (bsdcompat sys/systm.h:36); profile disp only: i915 intel_wm.c:294 parses the wm latency debugfs write ("%hu" x8, XNU libkern scanf handles h), unreachable with DEBUG_FS off (debugfs_create_file is the nmx_drm_os.c no-op)
+_strchr	com.apple.kpi.libkern	ISO C signature
+_strcmp	com.apple.kpi.libkern	ISO C signature
+_strlen	com.apple.kpi.libkern	ISO C signature
+_strncasecmp	com.apple.kpi.libkern	POSIX signature
+_strncmp	com.apple.kpi.libkern	ISO C signature
+_strnlen	com.apple.kpi.libkern	POSIX signature
+_strtol	com.apple.kpi.libkern	ISO C signature
+_strtoul	com.apple.kpi.libkern	ISO C signature
+_subyte	com.apple.kpi.bsd	XNU (user_addr_t, int), FreeBSD (volatile void *, int): same register ABI
+_sysctlbyname	com.apple.kpi.libkern	XNU kernel sysctlbyname(name, old, oldlen, new, newlen); bsdcompat reads hw/kern values, XNU headers (nmx_kernel, nmx_page)
+_thread_block	com.apple.kpi.mach	Mach API; bsdcompat sleepqueue
+_thread_deallocate	com.apple.kpi.mach	Mach API; bsdcompat kthread
+_thread_policy_set	com.apple.kpi.mach	Mach API; nmx_kernel.c rtp_to_pri raises a thread for LinuxKPI sched_set_fifo (E-NMX-FIFO-PRI, #1045); bsxe_pci.cpp raises each vector's interrupt thread (bsxe_irq_priority.hpp)
+_thread_set_thread_name	com.apple.kpi.mach	Mach API (unsupported-ish but exported by kpi.mach on 25G241)
+_thread_terminate	com.apple.kpi.mach	Mach API; bsdcompat kthread_exit
+_thread_tid	com.apple.kpi.mach	Mach API uint64_t (thread_t); bsdcompat td_tid (nmx_kernel)
+_thread_wakeup_prim	com.apple.kpi.mach	Mach API; bsdcompat wakeup
+_vsnprintf	com.apple.kpi.libkern	ISO C signature; XNU format subset
+
+# Stage-2a probe imports (glue/xnu/probe/ProbeXnu.cpp, X12), listed per PLAN-ADDENDA A42. They come from a C++
+# object, not a C one, so T-ALLOW reports them under unused_entries; T-ALLOW-ENTRIES still checks each export and
+# T-KPI covers every undefined symbol of the binary. ProbeXnu's other imports (_IODelay, _IOSleep, ___bzero,
+# _absolutetime_to_nanoseconds, _mach_absolute_time) are listed above. The stage bodies (glue/stages) add none.
+_PE_boot_args	com.apple.kpi.iokit	C++ service startup reads the literal GPU profiling token
+_PE_parse_boot_argn	com.apple.kpi.iokit	C++ glue import, stage-2a probe: bigsurf-ggtt-start/-bytes boot-args
+_gIOServicePlane	com.apple.kpi.iokit	C++ glue import, stage-2a probe: GFX0 service-plane children for gfx0-holders (read only)
+_kernel_task	com.apple.kpi.mach	C++ glue import, stage-2a probe: createMappingInTask(kernel_task, ...) for the UC BAR0 map
+__ZN15IORegistryEntry9metaClassE	com.apple.kpi.iokit	C++ glue import, stage-2a probe: OSDynamicCast(IORegistryEntry, ...)
+__ZN15OSMetaClassBase12safeMetaCastEPKS_PK11OSMetaClass	com.apple.kpi.libkern	C++ glue import, stage-2a probe: OSDynamicCast
+__ZN18IOMemoryDescriptor18getPhysicalAddressEv	com.apple.kpi.iokit	C++ glue import, stage-2a probe: BAR0/BAR2 base from getDeviceMemoryWithRegister (BAR2 never mapped)
+__ZN18IOMemoryDescriptor19createMappingInTaskEP4taskyjyy	com.apple.kpi.iokit	C++ glue import, stage-2a probe: the probe's own UC BAR0 mapping
+__ZN9IOService15serviceMatchingEPKcP12OSDictionary	com.apple.kpi.iokit	C++ glue import, stage-2a probe: finds the BigSurfXe instance that opens GFX0
+__ZN9IOService19getMatchingServicesEP12OSDictionary	com.apple.kpi.iokit	C++ glue import, stage-2a probe: same
+__ZN9IOService9metaClassE	com.apple.kpi.iokit	C++ glue import, stage-2a probe: OSDynamicCast(IOService, ...)

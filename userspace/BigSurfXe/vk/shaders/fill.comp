@@ -1,0 +1,10 @@
+// bsxe-vk coh (PLAN §5.8): v[i] = 3i + 7 over N = 65536 values, 64 invocations per workgroup.
+// Semantics follow WTL vkcoh (wtlintelgfx@ff64f83:userland/tools/fill.comp), rewritten here.
+#version 450
+layout(local_size_x = 64) in;
+layout(std430, set = 0, binding = 0) writeonly buffer Values { uint v[]; };
+void main()
+{
+    uint i = gl_GlobalInvocationID.x;
+    v[i] = i * 3u + 7u;
+}

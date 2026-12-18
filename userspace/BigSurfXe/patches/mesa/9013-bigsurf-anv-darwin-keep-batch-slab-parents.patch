@@ -1,0 +1,178 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Wed, 25 Nov 2026 12:00:00 +0800
+Subject: [PATCH] anv: Darwin keeps the batch heap's freed slab parents
+
+Issue #880. pb_slabs frees a slab at the reclaim that finds all of its
+entries free and asks for a new one at the next allocation of that entry
+size, so a queue whose command buffers all retire between frames
+releases and makes again the 2-8 MiB slab parents of its batch BOs for
+as long as it renders. On Linux that is a GEM create, a VM bind and a
+lazy mmap. Through the Darwin port the map populates, pins and maps the
+whole parent into the task, inside the vkCmdDraw whose batch chained
+(anv_cmd_buffer_chain_batch -> anv_bo_pool_alloc -> anv_slab_bo_alloc ->
+pb_slab_alloc_reclaimed -> anv_slab_free / anv_slab_alloc): WindowServer
+draws of 2-9 ms.
+
+anv_slab_free parks up to eight batch heap parents, still bound and
+mapped, and anv_slab_alloc takes back one of the size it needs. Other
+heaps and parents past the eighth are released as before.
+
+Generated-by: LLM
+---
+diff --git a/src/intel/vulkan/anv_private.h b/src/intel/vulkan/anv_private.h
+index f05d47d..cf6dc5a 100644
+--- a/src/intel/vulkan/anv_private.h
++++ b/src/intel/vulkan/anv_private.h
+@@ -2944,6 +2944,15 @@ struct anv_device {
+ 
+    struct pb_slabs bo_slabs[3];
+ 
++#ifdef __APPLE__
++   /* Batch slab parents whose entries are all free, kept bound and mapped
++    * for anv_slab_alloc (anv_slab_bo.c, anv_slab_spare_put). A slot is NULL
++    * or holds the parent's only reference; slab_spare_mutex there guards the
++    * slots.
++    */
++   struct anv_bo *slab_spare[8];
++#endif
++
+    struct {
+       mtx_t mutex;
+       struct u_cnd_monotonic lost_cnd;
+diff --git a/src/intel/vulkan/anv_slab_bo.c b/src/intel/vulkan/anv_slab_bo.c
+index 0a543b8..48f1682 100644
+--- a/src/intel/vulkan/anv_slab_bo.c
++++ b/src/intel/vulkan/anv_slab_bo.c
+@@ -25,8 +25,83 @@ struct anv_slab {
+ 
+    /** Array of anv_bo structs representing BOs allocated out of this slab */
+    struct anv_bo *entries;
++
++#ifdef __APPLE__
++   /** The heap the slab serves, for anv_slab_free */
++   enum anv_bo_slab_heap heap;
++#endif
+ };
+ 
++#ifdef __APPLE__
++/* BigSurf (issue #880). pb_slabs frees a slab at the reclaim that finds all
++ * of its entries free (pb_slab_reclaim) and asks for a new one at the next
++ * allocation of that entry size. A queue whose command buffers all retire
++ * between frames therefore releases and makes again the slab parents of its
++ * batch BOs for as long as it renders: the parent of an entry size goes each
++ * time its entries have all been handed out once (every 8 command buffers
++ * that reach a 256 KiB batch BO).
++ *
++ * On Linux a parent costs a GEM create, a VM bind and an mmap whose pages
++ * are faulted in as they are touched. Through the Darwin port the map
++ * populates, pins and maps all 2-8 MiB of the parent into the task
++ * (anv_device_map_bo maps the whole parent for its first entry), inside the
++ * vkCmdDraw or vkCmdBeginRendering whose batch chained: one WindowServer
++ * draw of 2-9 ms in most 10 s windows on Lunar Lake, macOS 26.7.1.
++ *
++ * So a batch heap parent is not released when its slab is freed.
++ * anv_slab_free parks it here, still bound and mapped, and anv_slab_alloc
++ * takes back one of the size it needs. Parents that find no free slot are
++ * released as upstream does, so a device holds at most
++ * ARRAY_SIZE(slab_spare) idle parents: 2 MiB each for batch BOs up to
++ * 256 KiB, 4 and 8 MiB for 512 KiB and 1 MiB ones. They are released with
++ * the device (anv_slab_bo_deinit). Only the batch heap is kept: it is the
++ * one a draw allocates from (anv_cmd_buffer_chain_batch).
++ *
++ * One mutex for all devices, held for a scan of eight pointers.
++ * anv_slab_free runs inside anv_device_alloc_bo under pb_slabs' mutex, so
++ * the lock must not be one a caller of anv_device_alloc_bo holds:
++ * device->mutex is held across it by anv_block_pool_grow.
++ */
++static simple_mtx_t slab_spare_mutex = SIMPLE_MTX_INITIALIZER;
++
++/* Parks a freed slab's parent; false when every slot is taken. */
++static bool
++anv_slab_spare_put(struct anv_device *device, struct anv_bo *bo)
++{
++   bool kept = false;
++
++   simple_mtx_lock(&slab_spare_mutex);
++   for (unsigned i = 0; i < ARRAY_SIZE(device->slab_spare) && !kept; i++) {
++      if (device->slab_spare[i] == NULL) {
++         device->slab_spare[i] = bo;
++         kept = true;
++      }
++   }
++   simple_mtx_unlock(&slab_spare_mutex);
++
++   return kept;
++}
++
++/* A parked parent of exactly `size` bytes, or NULL. */
++static struct anv_bo *
++anv_slab_spare_take(struct anv_device *device, uint64_t size)
++{
++   struct anv_bo *bo = NULL;
++
++   simple_mtx_lock(&slab_spare_mutex);
++   for (unsigned i = 0; i < ARRAY_SIZE(device->slab_spare) && !bo; i++) {
++      if (device->slab_spare[i] != NULL &&
++          device->slab_spare[i]->actual_size == size) {
++         bo = device->slab_spare[i];
++         device->slab_spare[i] = NULL;
++      }
++   }
++   simple_mtx_unlock(&slab_spare_mutex);
++
++   return bo;
++}
++#endif
++
+ static enum anv_bo_slab_heap
+ anv_bo_alloc_flags_to_slab_heap(struct anv_device *device,
+                                 enum anv_bo_alloc_flags alloc_flags)
+@@ -271,9 +346,16 @@ anv_slab_alloc(void *priv,
+    /* allocate at least a 2MB buffer, this allows KMD to enable THP for this bo */
+    slab_parent_size = MAX2(slab_parent_size, 2 * 1024 * 1024);
+ 
+-   VkResult result;
+-   result = anv_device_alloc_bo(device, "slab_parent", slab_parent_size, alloc_flags,
+-                                0, &slab->bo);
++   VkResult result = VK_SUCCESS;
++#ifdef __APPLE__
++   slab->heap = bo_slab_heap;
++   if (bo_slab_heap == ANV_BO_SLAB_HEAP_CACHED_COHERENT_CAPTURE)
++      slab->bo = anv_slab_spare_take(device, slab_parent_size);
++#endif
++   if (slab->bo == NULL) {
++      result = anv_device_alloc_bo(device, "slab_parent", slab_parent_size,
++                                   alloc_flags, 0, &slab->bo);
++   }
+    if (result != VK_SUCCESS)
+       goto error_alloc_bo;
+ 
+@@ -324,7 +406,11 @@ anv_slab_free(void *priv, struct pb_slab *pslab)
+    struct anv_device *device = priv;
+    struct anv_slab *slab = (void *)pslab;
+ 
+-   anv_device_release_bo(device, slab->bo);
++#ifdef __APPLE__
++   if (slab->heap != ANV_BO_SLAB_HEAP_CACHED_COHERENT_CAPTURE ||
++       !anv_slab_spare_put(device, slab->bo))
++#endif
++      anv_device_release_bo(device, slab->bo);
+ 
+    free(slab->entries);
+    free(slab);
+@@ -387,4 +473,14 @@ anv_slab_bo_deinit(struct anv_device *device)
+       if (device->bo_slabs[i].groups)
+          pb_slabs_deinit(&device->bo_slabs[i]);
+    }
++
++#ifdef __APPLE__
++   /* after pb_slabs_deinit, whose reclaim parks the last batch parents */
++   for (unsigned i = 0; i < ARRAY_SIZE(device->slab_spare); i++) {
++      if (device->slab_spare[i] != NULL) {
++         anv_device_release_bo(device, device->slab_spare[i]);
++         device->slab_spare[i] = NULL;
++      }
++   }
++#endif
+ }

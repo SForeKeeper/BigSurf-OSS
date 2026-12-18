@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "air_frontend": {
+    "reference": "air2ir3",
+    "commit": "55865cc84c1523d48fa469fff693c2164bf9c1b9"
+  },
+  "cpu_baseline_mesa": {
+    "reference": "mesa-xe",
+    "commit": "bffd91947efc1932da99aca69fc540d6d4201b0c",
+    "basis": "The Surface userland's Mesa (userspace/BigSurfXe/sources.lock), so the frontend, the CPU and Intel harnesses and the Surface build use one revision. N1-N3 evidence was recorded at bbeb2dca9feed6ac88d71234a9dc5ae8aeed4275, the revision of the pinned air2ir3 tools/mesa-setup.sh."
+  },
+  "surface_adapter_mesa": {
+    "reference": "mesa-xe",
+    "commit": "bffd91947efc1932da99aca69fc540d6d4201b0c",
+    "basis": "Existing BigSurf ANV base; the same revision as cpu_baseline_mesa since N5.1."
+  },
+  "alternative_air_reader": {
+    "reference": "metal2vulkan",
+    "commit": "219f01365dc4c8eb346816c405b5b17403793764"
+  },
+  "native_fixture_language": "metal3.0",
+  "native_fixture_deployment_target": "macOS 14.4",
+  "llvm_reader": "LLVM 23.1.4; corpus generation records and tests the exact executable",
+  "compatibility": "N1 verifies AIR reading and native Metal execution. N2 builds the adapted frontend against the CPU Mesa pin with LLVM 23.1.4 and validates 14 native/CPU cases, including required FMA rounding and NaN comparisons. Intel adapter compatibility remains N3/N5 work."
+}

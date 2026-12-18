@@ -1,5 +1,7 @@
 # Thunderbolt and USB4
 
+> **Status:** Thunderbolt support is **not fully verified yet**. Hardware bring-up and end-to-end validation on the Surface are incomplete; only the offline host test suites below are verified.
+
 The driver models firmware connection management, native control transactions, tunnel discovery and standby transitions on Lunar Lake. The host tests use synthetic AML tables and emulated controller responses. They exercise production code without sending commands to hardware.
 
 ```sh

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.bigsurf.wifi</string>
+  <key>ProgramArguments</key><array><string>/Library/Application Support/BigSurf/WiFi/bin/bigsurf-wifid</string></array>
+  <key>UserName</key><string>root</string>
+  <key>GroupName</key><string>wheel</string>
+  <key>WorkingDirectory</key><string>/Library/Application Support/BigSurf/WiFi</string>
+  <key>MachServices</key><dict><key>org.bigsurf.wifi.control</key><true/></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><false/>
+  <key>ProcessType</key><string>Background</string>
+  <key>ExitTimeOut</key><integer>15</integer>
+  <key>Umask</key><integer>63</integer>
+  <key>StandardErrorPath</key><string>/Library/Logs/BigSurf/wifi.log</string>
+</dict></plist>

@@ -1,0 +1,19 @@
+Timestamp               Ty Process[PID:TID]
+2026-11-25 18:41:15.053 Df kernel[0:465] (watchdog) watchdog configured (source: inferred defaults) to monitor userspace, SoC watchdog enabled, panic SoC watchdog enabled, halt on SoC watchdog expiration: no, userspace IOKit monitoring disabled, shutdown monitoring enabled
+2026-11-25 18:41:39.027 Df kernel[0:6f] (EndpointSecurity) Client disconnected (pid 120, watchdogd)
+2026-11-25 18:41:39.027 Df kernel[0:36b] (EndpointSecurity) Client disconnected (pid 120, watchdogd)
+2026-11-25 18:41:39.028 Df kernel[0:21f] (EndpointSecurity) Client disconnected (pid 120, watchdogd)
+2026-11-25 18:41:41.420 Df kernel[0:890] Found class: IOExtensiblePaniclog
+2026-11-25 18:41:41.420 Df kernel[0:89d] Found class: IOExtensiblePaniclog
+2026-11-25 18:41:41.420 Df kernel[0:896] Found class: IOExtensiblePaniclog
+2026-11-25 18:41:41.426 Df kernel[0:8a7] Found class: IOExtensiblePaniclog
+2026-11-25 18:41:41.994 E  kernel[0:40c] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(117) deny(1) nvram-get AAPL,PanicInfo000K
+2026-11-25 18:41:41.994 E  kernel[0:40c] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(117) deny(1) nvram-get AAPL,PanicInfo000L
+2026-11-25 18:41:41.994 E  kernel[0:40c] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(117) deny(1) nvram-get AAPL,PanicInfo000M
+2026-11-25 18:41:41.994 E  kernel[0:40c] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(117) deny(1) nvram-get AAPL,PanicInfo000N
+2026-11-25 18:41:42.491 E  kernel[0:931] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(117) deny(1) nvram-get AAPL,PanicInfo000K
+2026-11-25 18:41:42.491 E  kernel[0:931] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(117) deny(1) nvram-get AAPL,PanicInfo000L
+2026-11-25 18:41:42.491 E  kernel[0:931] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(117) deny(1) nvram-get AAPL,PanicInfo000M
+2026-11-25 18:41:42.491 E  kernel[0:931] [com.apple.sandbox.reporting:violation] Sandbox: softwareupdated(117) deny(1) nvram-get AAPL,PanicInfo000N
+2026-11-25 18:42:00.051 Df kernel[0:150a] Found class: IOExtensiblePaniclog
+2026-11-25 18:42:10.914 Df kernel[0:6f] (EndpointSecurity) Client disconnected (pid 120, watchdogd)

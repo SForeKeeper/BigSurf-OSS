@@ -1,0 +1,13 @@
+{
+ "run": "R-list",
+ "boots_used": 1,
+ "remaining_boots": 1,
+ "lease": {"holder": "lane-t", "state": "released"},
+ "hardware_start_utc": "2026-11-17T03:39:15Z",
+ "hardware_completed_utc": "2026-11-17T04:14:34Z",
+ "results": [
+  {"issue": "752", "status": "FAIL", "evidence": ["package-install.txt", "final-check.txt"]},
+  {"issue": "676", "status": "PASS", "evidence": "boot2-readouts.txt"},
+  {"issue": "458", "result": "DEFERRED"}
+ ]
+}

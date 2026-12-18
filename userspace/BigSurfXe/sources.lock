@@ -1,0 +1,100 @@
+# BigSurfXe userland build inputs, read by tools/build-xe-userland.py.
+# Tab-separated. Sources are fetched by full SHA into build/src-cache/<name>.git and must match commit and tree;
+# refs.lock carries reading copies of the same commits (mesa-xe, libdrm), which the build never uses.
+#
+# source	<name>	<url>	<commit>	<tree>
+source	libdrm	https://gitlab.freedesktop.org/mesa/drm.git	b97cbde15c5c3abfe44d78e8f57139e50f612fec	a1897ca978eeb0c5d60b85e73e83472af6f5ab41
+source	mesa	https://gitlab.freedesktop.org/mesa/mesa.git	bffd91947efc1932da99aca69fc540d6d4201b0c	ed3f70f9c6b49a2f56fe99e586a842175cd49c67
+#
+# patch	<source>	<file in patches/<source>/>	<sha256>	<provenance: ref@commit:path>
+# Applied in this order with git apply (each --check clean first). 0000 is the NullMoth base patch (identical bytes
+# in wtlintelgfx@ff64f83:userland/patches/), 0001-0005 / 0001-0008 the NullMoth-Xe series (patches/SERIES.md).
+# BigSurf patches take 9001+; libdrm 9001 replaces NullMoth's NMXAccel/NMXGPU and 'NMXD' with
+# BigSurfXeAccel and 'BSXD' (kexts/BigSurfXe/glue/xnu/uapi/BigSurfXeAccel.cpp).
+# libdrm 9002 binds a fd to its user client once (no per-ioctl fstat) and makes the sandbox token a pipe only; Mesa 9002
+# closes ANV's node fds through libdrm 9002's drmNmxClose (over-validation audit F-06/F-10).
+patch	libdrm	0000-libdrm-macos.patch	a82d4d40b70909266ed24856c7d293f7d9e4b201b473887859f2c552e29fc5b1	nullmoth-gpuport@d96eaca3f47e748ce5b1f5fa3913a85e48f1f5fb:gpu-port/patches/libdrm-macos.patch
+patch	libdrm	0001-Darwin-identify-dev-dri-clone-nodes-by-name-stat-fst.patch	e80df2b5da4a4c58d20440f83b079c81d92bf6269b9f27eaeb13bb18b0f8c366	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/libdrm/0001-Darwin-identify-dev-dri-clone-nodes-by-name-stat-fst.patch
+patch	libdrm	0002-Darwin-drmNmxIoctl-a-sandbox-that-denies-device-ioct.patch	18d9c7b7189c0da20d2ffe81d717da65aed8cbb39c1d07c05bfc755271827147	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/libdrm/0002-Darwin-drmNmxIoctl-a-sandbox-that-denies-device-ioct.patch
+patch	libdrm	0003-Darwin-drmNmxIoctl-looks-up-its-user-client-with-the.patch	6fd0e81cba39171db7060e274ad0a297f1db579fba68494d572b1cf903b9bf2b	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/libdrm/0003-Darwin-drmNmxIoctl-looks-up-its-user-client-with-the.patch
+patch	libdrm	0004-Darwin-drmNmxOpen-and-IOKit-only-devices-when-a-sand.patch	2de8c00c7fa2911c8ca794489449c4b726fd8d5636464f4373dc1c210ff2cd76	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/libdrm/0004-Darwin-drmNmxOpen-and-IOKit-only-devices-when-a-sand.patch
+patch	libdrm	0005-Darwin-token-fds-where-pipe-is-denied-log-sandbox-fa.patch	6e369e617d2ca93ca4c53e59a257da7578a89368229d6ed3597064eb6cdbd2f3	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/libdrm/0005-Darwin-token-fds-where-pipe-is-denied-log-sandbox-fa.patch
+patch	libdrm	9001-bigsurf-provider.patch	b951c6ed0ee61bc43c3f36f2d745bc1c4ddb2aef0bd1e41c4992adbbe54fc58b	bigsurf:provider-names
+patch	libdrm	9002-bigsurf-fd-binding.patch	0dad31099fb8cbc3b6f32cd1aaddb57de208edcc8b6fafaa871b88d40f7fe0c6	bigsurf:fd-binding
+patch	mesa	0000-mesa-macos.patch	5ebeef3a0466e7d3a91519b8da9af3e6a000e5e37ef8774e134be7bb572bcc3a	nullmoth-gpuport@d96eaca3f47e748ce5b1f5fa3913a85e48f1f5fb:gpu-port/patches/mesa-macos.patch
+patch	mesa	0001-anv-map-BOs-through-NMX_DRM_IOCTL_MMAP-on-Darwin.patch	9059eabc959d7af060fecee325ffedcaac8624748f21323d3c8a34e7972d1f0d	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/mesa/0001-anv-map-BOs-through-NMX_DRM_IOCTL_MMAP-on-Darwin.patch
+patch	mesa	0002-anv-Darwin-ioctls-through-drmNmxIoctl-read-only-node.patch	9b1ad4a13c57bf2244291f0a22a0c383f2307dc1a3dd629d4616def861f6fbe4	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/mesa/0002-anv-Darwin-ioctls-through-drmNmxIoctl-read-only-node.patch
+patch	mesa	0003-util-anon_file-Darwin-per-user-temp-dir.patch	3ff0f070d7fbe1ac6e0ecdd63a0c27ad07b505085437b88100ff02b0cd2e0ab4	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/mesa/0003-util-anon_file-Darwin-per-user-temp-dir.patch
+patch	mesa	0004-anv-Darwin-integrated-GPUs-use-the-cached-coherent-P.patch	6ecb2dbcad210f246ce5c4f3afb31f95157986f7f8ad00b24be4c07804c44ddc	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/mesa/0004-anv-Darwin-integrated-GPUs-use-the-cached-coherent-P.patch
+patch	mesa	0005-anv-Darwin-maps-a-slab-entry-through-one-map-of-its-.patch	92aec685ed3cb2eb57259c92e86da70b46f8e4f3033d63a1b3056daab52b0e85	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/mesa/0005-anv-Darwin-maps-a-slab-entry-through-one-map-of-its-.patch
+# NullMoth-Xe's Mesa 0006 is deliberately not applied. It takes batch BOs out of the slab and gives each a BO of its
+# own, kept by ANV's batch BO pool. Such a BO is bound into ANV's NULL-initialized VA heap, and a bind into unused
+# space of that heap splits a NULL mapping made of 1 GiB PTEs: xe rebinds the two remainders only after every job
+# the VM has in flight, and publishes that bind on the VM's reservation as a kernel fence (Linux 6.14 xe_pt.c
+# op_prepare: DRM_GPUVA_OP_REMAP sets wait_vm_bookkeep). The first CPU map of any BO private to the VM then sleeps
+# until that fence signals (ttm_bo_vm_fault_idle), so a draw that makes the pool grow twice waits for all earlier
+# rendering (#880). As a slab entry, which is what upstream Mesa makes it, a batch BO needs no bind and, with 0005,
+# no map; only a new slab parent (2 MiB for entries up to 256 KiB) is bound and mapped.
+patch	mesa	0007-vulkan-entrypoint-stubs-on-Apple-instead-of-flat-nam.patch	4bcfcd76d0ac120505026793e57fa79d27b9a6512a9888886967a6c1526fe32b	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/mesa/0007-vulkan-entrypoint-stubs-on-Apple-instead-of-flat-nam.patch
+patch	mesa	0008-anv-Darwin-node-opens-through-drmNmxOpen.patch	dcf4ad134d7d9b60baa1bb4714422148c348cfc1f6eaa018b7ae31d3d34f7b7a	nullmoth-xe@62de794b8a810c51369901a5b98579a4dfb17db9:NullMoth-Xe/patches/mesa/0008-anv-Darwin-node-opens-through-drmNmxOpen.patch
+patch	mesa	9001-bigsurf-xe-clock.patch	7d8a6b5d07776b273a8b64a0abb5dffafa5f3b66f156a991f906631642330d9b	bigsurf:xe-clock
+patch	mesa	9002-bigsurf-anv-nmx-close.patch	0bc7977fad0a0b24ad3e7795f43353b8e7923d3076d99691010489548893ba74	bigsurf:anv-nmx-close
+patch	mesa	9003-bigsurf-disk-cache-root-real-user.patch	6c8456309707f465f7c5fdbaafbc97221aa2d1cb5e68afacb6776b1924ad7b67	bigsurf:issue-100-D4a-item-2
+patch	mesa	9004-bigsurf-surface-write-fence.patch	2075c9c08b799e76a329bbce3e777d03fc77265f7bfd8507ed33590d99fc7e45	bigsurf:surface-write-fence
+patch	mesa	9005-bigsurf-container-ingress.patch	783fb15d61cc54bdf4002fcaea4068fbb44ee22cc34215e56f4519c07cf6ab49	bigsurf:issue#105
+patch	mesa	9007-bigsurf-xe2-sampled-depth-no-hiz.patch	f2c1ce3826dcc08811bfe42ea9fbc0a55fc79403f55b5db934e56a43b5305efc	bigsurf:issue#124
+patch	mesa	9008-bigsurf-anv-xe-replace-queues.patch	9843606635750deac67f85d5d0c7fffc173143200455cdcbc854d39531bb6cd0	bigsurf:issue#624-stage-2
+patch	mesa	9009-bigsurf-anv-host-ptr-read-only.patch	196be8a1d04f71f2a0c40899afccbe9059bee308d623439090d07a3ce38ec032	bigsurf:issue#676
+patch	mesa	9010-bigsurf-wsi-metal-iosurface.patch	6b5b79b9a0cd6b3bc3506f5a68339fe1f5fa4e5e41d5c4f9567aef17b0f4caed	bigsurf:issue#1037
+patch	mesa	9011-bigsurf-anv-darwin-unmapped-memory-linux-pat.patch	46d5bcc5586f2e1f1d09e8b86926f8d1db1682d023840f9c8777d09e9182ac1f	bigsurf:issue#716-stage-1
+patch	mesa	9012-bigsurf-anv-darwin-xe2-compressed-type.patch	4a1ac843ee5d6f434ccfc886326f932083f3b4e6d350fff1bb0333b7eeff5502	bigsurf:issue#716-stage-2
+# 9013: pb_slabs frees a slab once all its entries are free and makes a new one for the next allocation of that size,
+# so the batch heap's 2-8 MiB slab parents are released and made again while a queue renders. Each new parent is
+# populated, pinned and mapped whole by the Darwin port, inside the draw whose batch chained (#880). ANV keeps up to
+# eight freed batch parents, bound and mapped, and reuses them.
+patch	mesa	9013-bigsurf-anv-darwin-keep-batch-slab-parents.patch	ef23d500d605f597ccfa8fe28a9fd50203419537c8b066671e930d0598c73f95	bigsurf:issue#880
+# 9014: upstream retries an ENOMEM exec about 97 s under the device mutex, longer than WindowServer's 40 s
+# watchdog. A device opted in (bigsurf_anv_exec_enomem_once) fails a submission's first exec after one attempt
+# with VK_ERROR_OUT_OF_DEVICE_MEMORY, so the Metal backend can free memory and submit again.
+patch	mesa	9014-bigsurf-anv-xe-exec-enomem-once.patch	b0d8f7c656ac83981645a371e449ece544134208c920f545cd72bbfd6ebd26ce	bigsurf:issue#1055
+patch	mesa	9015-bigsurf-anv-bound-partial-exec-enomem.patch	576d926814c64958c7376249b49de871960fc61b37454c9f0c58af26b36d2344	bigsurf:issue#1055
+patch	mesa	9016-bigsurf-anv-depth-transfer-src.patch	16ac7624e9001e3ce9ba980693015e76c273a46cf55c16a94756594639d6a048	bigsurf:issue#481
+#
+# archive	<name>	<https url>	<sha256>   (release tarballs, each built by its own tool)
+# llvm: the official llvm-project 23.1.4 release source (published 2026-10-20), for the AIR->NIR frontend library
+# (#105). tools/build-llvm.py builds it static for the target
+# below with no code-generation targets; the Homebrew llvm tool row serves only the host mesa_clc build.
+archive	llvm	https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.4/llvm-project-23.1.4.src.tar.xz	819ecf7351f1a66f76b2d701d8942faaf5faeb324cb90c9d5b090de142434bb2
+# Khronos Vulkan 1.4.363 release tarballs, matching the pinned Mesa's VK_HEADER_VERSION 363 and spirv-tools 1.4.363.0.
+# Built by tools/build-vulkan-wsi-tools.py (#1037) from build/vulkan-src-cache/; build-xe-userland.py ignores them.
+archive	vulkan-headers	https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz	4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e
+archive	vulkan-loader	https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz	941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7
+archive	vulkan-tools	https://github.com/KhronosGroup/Vulkan-Tools/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz	6cbeb83294434e636a0c78760f1a6dfe3e50c1bab0cffa154603ce73e70508f1
+# Upstream macOS x86_64 WoW64 Wine 11.0_1 (Homebrew wine-stable cask binary tarball), DXVK 2.7.1, and VKD3D-Proton 3.1.
+# Staged by tools/stage-wine-dxvk.py (#1039, #1040) from build/vulkan-src-cache/; build-xe-userland.py ignores them.
+archive	wine-stable	https://github.com/Gcenx/macOS_Wine_builds/releases/download/11.0_1/wine-stable-11.0_1-osx64.tar.xz	b50dc50ec7f41d58b115a6b685d4d1315ba3c797bd3aa0f49213f2703cb82388
+archive	dxvk	https://github.com/doitsujin/dxvk/releases/download/v2.7.1/dxvk-2.7.1.tar.gz	d85ce7c79f57ecd765aaa1b9e7007cb875e6fde9f6d331df799bce73d513ce87
+archive	vkd3d-proton	https://github.com/HansKristian-Work/vkd3d-proton/releases/download/v3.1/vkd3d-proton-3.1.tar.zst	b85ea8219b71093a3924913dd7aae6172333dc0c069983ed510816d67f02120b
+#
+# tool	<Homebrew formula>	<Cellar version>	<opt path>   (host tools only; nothing of them ships)
+# Homebrew's spirv-llvm-translator 23.1.3 is built against llvm 23, and Mesa requires LLVMSPIRVLib of the same
+# LLVM major.minor (meson.build:2061-2076), so the host tools use llvm 23, not llvm@20.
+tool	llvm	23.1.4	/opt/homebrew/opt/llvm
+tool	spirv-llvm-translator	23.1.3	/opt/homebrew/opt/spirv-llvm-translator
+tool	spirv-tools	1.4.363.0	/opt/homebrew/opt/spirv-tools
+tool	glslang	16.6.0	/opt/homebrew/opt/glslang
+tool	meson	1.12.1	/opt/homebrew/opt/meson
+tool	ninja	1.13.2	/opt/homebrew/opt/ninja
+tool	pkgconf	3.0.8	/opt/homebrew/opt/pkgconf
+#
+# python	<distribution>	<version>   (venv build/xe-userland-venv: meson's python for Mesa's generators)
+python	Mako	1.4.3
+python	MarkupSafe	3.0.4
+python	PyYAML	6.0.3
+python	packaging	26.3
+#
+# target	<key>	<value>
+target	arch	x86_64
+target	macos-min	14.4
+target	sdk	27.2
+target	xcode	Xcode 27.2

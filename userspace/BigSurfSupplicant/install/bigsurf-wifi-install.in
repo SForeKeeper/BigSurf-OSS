@@ -1,0 +1,451 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-3-Clause
+# BigSurf WiFi broker installer. tools/build-be201-supplicant.py generates
+# this file from userspace/BigSurfSupplicant/install/bigsurf-wifi-install.in and
+# embeds the SHA-256 of every other package file below.
+#
+#   sudo ./install/bigsurf-wifi-install
+#
+# Verifies the package against the embedded manifest, stops an existing
+# org.bigsurf.wifi job, installs the service root, the unprivileged
+# bigsurf-wifi client and the launchd descriptor, and, when the package carries
+# it, the BigSurf WiFi menu-bar app (/Library/Application Support/BigSurf/Apps,
+# linked from /Applications) with its LaunchAgent; creates an explicit empty
+# version-2 profile store only when none exists, and bootstraps the job.
+# Existing profiles and credentials are never modified or migrated. The broker
+# creates its private profile-handle key (profile-handles.key, 0600) at first
+# start; an existing key is validated here and never rewritten. Network
+# service preferences are not touched by this script (the service creates its
+# "BigSurf WiFi" network service itself at first start). Nothing secret is
+# read or printed. Every step is idempotent; any unexpected state stops the
+# installer before it changes anything further.
+set -eu
+umask 077
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+LC_ALL=C
+export PATH LC_ALL
+LABEL=org.bigsurf.wifi
+UI_LABEL=org.bigsurf.wifi.ui
+UI_APP=BigSurfWiFi.app
+BUILD='@BUILD@'
+
+manifest() {
+cat <<'BIGSURF_MANIFEST'
+@MANIFEST@
+BIGSURF_MANIFEST
+}
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'bigsurf-wifi-install: %s\n' "$*" >&2; exit 1; }
+usage() {
+    say "Usage: sudo $0"
+    say "Installs the BigSurf WiFi broker from this verified package and starts it."
+}
+
+PREFIX=
+TEST=0
+while [ $# -gt 0 ]; do
+    case $1 in
+    --root)
+        # Hidden offline test option: install below an owned directory,
+        # without root, ownership changes or launchctl.
+        [ $# -ge 2 ] || die "--root needs a directory"
+        PREFIX=$2; TEST=1; shift 2;;
+    -h|--help) usage; exit 0;;
+    *) die "unknown argument: $1 (see --help)";;
+    esac
+done
+
+UID_NOW=$(id -u)
+if [ "$TEST" = 1 ]; then
+    [ "$UID_NOW" != 0 ] || die "--root is an offline test option and is refused for root"
+    case $PREFIX in /*) ;; *) die "--root must be an absolute path";; esac
+    case $PREFIX in *[!A-Za-z0-9._/-]*) die "--root contains unsupported characters";; esac
+    [ "$PREFIX" != / ] || die "--root must not be /"
+    case $PREFIX/ in */../*|*/./*|*//*) die "--root must be a canonical path";; esac
+    [ ! -L "$PREFIX" ] || die "--root must not contain symbolic links"
+    [ -d "$PREFIX" ] && [ ! -L "$PREFIX" ] || die "--root must be an existing directory"
+    [ "$(cd -P "$PREFIX" && pwd -P)" = "$PREFIX" ] || die "--root must not contain symbolic links"
+    [ "$(stat -f %u "$PREFIX")" = "$UID_NOW" ] || die "--root must be owned by the invoking user"
+    OWNER=$UID_NOW
+else
+    [ "$UID_NOW" = 0 ] || die "must be run as root, for example: sudo $0"
+    OWNER=0
+fi
+
+SERVICE_ROOT="/Library/Application Support/BigSurf/WiFi"
+SUPPORT="$PREFIX/Library/Application Support"
+BIGSURF="$SUPPORT/BigSurf"
+ROOTDIR="$PREFIX$SERVICE_ROOT"
+BIN="$ROOTDIR/bin"
+CREDS="$ROOTDIR/credentials"
+TOOLS="$BIGSURF/bin"
+DAEMONS="$PREFIX/Library/LaunchDaemons"
+PLIST="$DAEMONS/$LABEL.plist"
+LOCAL="$PREFIX/usr/local"
+LOCALBIN="$LOCAL/bin"
+RECEIPT="$BIGSURF/wifi-install.receipt"
+# Menu-bar app: root-owned real bundle; /Applications only holds a link.
+LOGS="$PREFIX/Library/Logs/BigSurf"
+NEWSYSLOG="$PREFIX/private/etc/newsyslog.d"
+APPS="$BIGSURF/Apps"
+APP="$APPS/$UI_APP"
+AGENTS="$PREFIX/Library/LaunchAgents"
+AGENT="$AGENTS/$UI_LABEL.plist"
+APPLICATIONS="$PREFIX/Applications"
+APPLINK="$APPLICATIONS/BigSurf WiFi.app"
+
+digest() {
+    if [ -x /sbin/sha256 ]; then /sbin/sha256 -q -- "$1"
+    elif [ -x /usr/bin/shasum ]; then /usr/bin/shasum -a 256 -- "$1" | cut -d ' ' -f 1
+    else /usr/bin/openssl dgst -sha256 -r "$1" | cut -d ' ' -f 1
+    fi
+}
+mode_of() { stat -f '%Mp%Lp' "$1"; }
+type_of() { stat -f '%HT' "$1"; }
+has_acl() { [ "$(ls -led "$1" | wc -l | tr -d ' ')" != 1 ]; }
+# Directory not writable by group/other, owned by root or the expected owner.
+safe_ancestor() {
+    [ -d "$1" ] && [ ! -L "$1" ] || die "$1 is not a directory"
+    owner=$(stat -f %u "$1")
+    [ "$owner" = 0 ] || [ "$owner" = "$OWNER" ] || die "$1 has an unexpected owner"
+    perms=$(( 0$(mode_of "$1") & 022 ))
+    [ "$perms" = 0 ] || die "$1 is writable by group or others"
+}
+own() {
+    if [ "$TEST" = 0 ]; then chown 0:0 "$1"; fi
+    [ "$(stat -f %u "$1")" = "$OWNER" ] || die "could not set the owner of $1"
+}
+# ensure_dir PATH MODE: create or tighten one managed directory.
+ensure_dir() {
+    if [ -L "$1" ]; then die "$1 is a symbolic link"; fi
+    if [ ! -e "$1" ]; then mkdir -m "$2" "$1"; fi
+    [ -d "$1" ] || die "$1 exists and is not a directory"
+    [ "$(stat -f %u "$1")" = "$OWNER" ] || die "$1 has an unexpected owner"
+    own "$1"
+    chmod "$2" "$1"
+    if has_acl "$1"; then chmod -N "$1"; fi
+    [ "$(mode_of "$1")" = "$2" ] || die "could not set the mode of $1"
+}
+# install_file SOURCE DIRECTORY NAME MODE SHA256: stage beside the target,
+# verify the staged copy, then rename over the target.
+install_file() {
+    staged=$(mktemp "$2/.bigsurf-install.XXXXXX") || die "could not stage $3"
+    cat "$1" > "$staged"
+    own "$staged"
+    chmod "$4" "$staged"
+    if [ "$(digest "$staged")" != "$5" ]; then rm -f "$staged"; die "staged copy of $3 does not match the manifest"; fi
+    if [ -d "$2/$3" ] && [ ! -L "$2/$3" ]; then rm -f "$staged"; die "$2/$3 is a directory"; fi
+    mv -f "$staged" "$2/$3"
+}
+check_private_file() {
+    [ ! -L "$1" ] && [ "$(type_of "$1")" = "Regular File" ] || die "$1 is not a regular file"
+    [ "$(stat -f %u "$1")" = "$OWNER" ] || die "$1 has an unexpected owner"
+    [ "$(mode_of "$1")" = "$2" ] || die "$1 must have mode $2"
+    [ "$(stat -f %l "$1")" = 1 ] || die "$1 has more than one link"
+    if has_acl "$1"; then die "$1 has an ACL"; fi
+}
+job_loaded() { [ "$TEST" = 0 ] && launchctl print "system/$LABEL" >/dev/null 2>&1; }
+# The console user's GUI domain (0 at the login window or in test mode).
+console_uid() {
+    if [ "$TEST" = 1 ]; then printf '0\n'; else stat -f %u /dev/console 2>/dev/null || printf '0\n'; fi
+}
+
+# ---------------- 1. verify the package ----------------
+SCRIPT_DIR=$(cd -P "$(dirname "$0")" && pwd -P)
+PKG=$(cd -P "$SCRIPT_DIR/.." && pwd -P)
+SELF=install/bigsurf-wifi-install
+[ "$SCRIPT_DIR" = "$PKG/install" ] && [ -f "$PKG/$SELF" ] || die "run this script from its package (install/bigsurf-wifi-install)"
+LISTED=$(manifest | while read -r hash path; do printf '%s\n' "$path"; done)
+for required in bin/bigsurf-wifid bin/wpa_supplicant bin/wpa_cli bin/bigsurf-credential bin/bigsurf-wifi \
+                launchd/$LABEL.plist install/bigsurf-wifi-uninstall newsyslog/$LABEL.conf; do
+    printf '%s\n' "$LISTED" | grep -qx "$required" || die "manifest lacks $required"
+done
+manifest | while read -r hash path; do
+    case $hash in *[!0-9a-f]*|'') die "malformed manifest";; esac
+    [ ${#hash} = 64 ] || die "malformed manifest"
+    case $path in *[!A-Za-z0-9._/_-]*|/*|*..*|'') die "malformed manifest path";; esac
+    file="$PKG/$path"
+    [ ! -L "$file" ] && [ -f "$file" ] || die "package file missing or not regular: $path"
+    [ "$(digest "$file")" = "$hash" ] || die "package file differs from the manifest: $path"
+done || exit 1
+# Nothing unlisted (including links, FIFOs and sockets) may ride along.
+( cd "$PKG" && find . ! -type d -print ) | while IFS= read -r entry; do
+    entry=${entry#./}
+    [ "$entry" = "$SELF" ] && continue
+    printf '%s\n' "$LISTED" | grep -qxF -- "$entry" || die "unexpected package entry: $entry"
+done || exit 1
+hash_of() { manifest | while read -r hash path; do if [ "$path" = "$1" ]; then printf '%s\n' "$hash"; fi; done; }
+# The menu-bar app is optional; when present it is complete.
+UI=0
+if printf '%s\n' "$LISTED" | grep -qx "launchd/$UI_LABEL.plist"; then
+    UI=1
+    for required in "ui/$UI_APP/Contents/Info.plist" "ui/$UI_APP/Contents/MacOS/BigSurfWiFi" \
+                    "ui/$UI_APP/Contents/_CodeSignature/CodeResources"; do
+        printf '%s\n' "$LISTED" | grep -qx "$required" || die "manifest lacks $required"
+    done
+elif printf '%s\n' "$LISTED" | grep -q '^ui/'; then
+    die "manifest has app files but no launchd/$UI_LABEL.plist"
+fi
+say "Package verified ($BUILD)."
+
+# ---------------- 2. preflight (no changes yet) ----------------
+if [ "$TEST" = 0 ]; then
+    for dir in / /Library "/Library/Application Support" /Library/LaunchDaemons /Library/Logs /private /private/etc; do
+        safe_ancestor "$dir"
+    done
+    if [ -e "$NEWSYSLOG" ] || [ -L "$NEWSYSLOG" ]; then safe_ancestor "$NEWSYSLOG"; fi
+else
+    safe_ancestor "$PREFIX"
+fi
+for dir in "$BIGSURF" "$ROOTDIR" "$BIN" "$CREDS" "$TOOLS" "$LOGS"; do
+    if [ -L "$dir" ]; then die "$dir is a symbolic link"; fi
+    if [ -e "$dir" ]; then
+        [ -d "$dir" ] || die "$dir exists and is not a directory"
+        [ "$(stat -f %u "$dir")" = "$OWNER" ] || die "$dir has an unexpected owner"
+    fi
+done
+for file in "$PLIST" "$ROOTDIR/profiles.conf" "$ROOTDIR/profile-handles.key" "$NEWSYSLOG/$LABEL.conf"; do
+    if [ -L "$file" ]; then die "$file is a symbolic link"; fi
+done
+# launchd appends to the log as root: it must be a plain file of ours.
+for file in "$LOGS/wifi.log"; do
+    if [ -L "$file" ]; then die "$file is a symbolic link"; fi
+    if [ -e "$file" ]; then
+        [ "$(type_of "$file")" = "Regular File" ] || die "$file is not a regular file"
+        [ "$(stat -f %u "$file")" = "$OWNER" ] || die "$file has an unexpected owner"
+    fi
+done
+if [ "$UI" = 1 ]; then
+    for dir in "$APPS" "$APP"; do
+        if [ -L "$dir" ]; then die "$dir is a symbolic link"; fi
+        if [ -e "$dir" ]; then
+            [ -d "$dir" ] || die "$dir exists and is not a directory"
+            [ "$(stat -f %u "$dir")" = "$OWNER" ] || die "$dir has an unexpected owner"
+        fi
+    done
+    if [ -L "$AGENT" ]; then die "$AGENT is a symbolic link"; fi
+    if [ -d "$AGENT" ]; then die "$AGENT is a directory"; fi
+    if [ "$TEST" = 0 ]; then
+        if [ -e "$AGENTS" ]; then safe_ancestor "$AGENTS"; fi
+        [ -d /Applications ] && [ ! -L /Applications ] || die "/Applications is not a directory"
+    fi
+fi
+if [ -e "$ROOTDIR/profiles.conf" ]; then
+    check_private_file "$ROOTDIR/profiles.conf" 0600
+    if [ -d "$CREDS" ]; then
+        for credential in "$CREDS"/* "$CREDS"/.[!.]*; do
+            [ -e "$credential" ] || [ -L "$credential" ] || continue
+            check_private_file "$credential" 0600
+        done
+    fi
+elif [ -d "$CREDS" ] && [ -n "$(ls -A "$CREDS")" ]; then
+    die "$CREDS has entries but there is no profile store; refusing to initialize over them"
+fi
+# Same private-file policy the broker applies before deriving profile handles.
+if [ -e "$ROOTDIR/profile-handles.key" ]; then
+    check_private_file "$ROOTDIR/profile-handles.key" 0600
+    [ "$(stat -f %z "$ROOTDIR/profile-handles.key")" = 32 ] || die "$ROOTDIR/profile-handles.key must be 32 bytes"
+fi
+if [ "$TEST" = 0 ]; then
+    # Another supplicant (for example one started by hand) would own the
+    # interface and the service would refuse to start.
+    for pid in $(pgrep -x wpa_supplicant || true); do
+        command=$(ps -p "$pid" -o comm= 2>/dev/null || true)
+        [ "$command" = "$SERVICE_ROOT/bin/wpa_supplicant" ] && continue
+        die "another wpa_supplicant (pid $pid) is running; stop it before installing"
+    done
+    if launchctl print-disabled system 2>/dev/null | grep -Eq "\"$LABEL\" => (disabled|true)"; then
+        die "$LABEL is disabled in launchd; run: sudo launchctl enable system/$LABEL"
+    fi
+fi
+
+# ---------------- 3. stop an existing job ----------------
+if job_loaded; then
+    say "Stopping the running $LABEL job..."
+    launchctl bootout "system/$LABEL" 2>/dev/null || true
+    tries=0
+    while job_loaded; do
+        tries=$((tries + 1))
+        [ "$tries" -le 40 ] || die "$LABEL is still loaded after bootout"
+        sleep 0.5
+    done
+fi
+if [ "$TEST" = 0 ] && pgrep -f "^$SERVICE_ROOT/bin/" >/dev/null 2>&1; then
+    die "a process from $SERVICE_ROOT/bin is still running"
+fi
+CONSOLE=$(console_uid)
+if [ "$UI" = 1 ] && [ "$CONSOLE" != 0 ] && launchctl print "gui/$CONSOLE/$UI_LABEL" >/dev/null 2>&1; then
+    say "Stopping the menu-bar app for the console user..."
+    launchctl bootout "gui/$CONSOLE/$UI_LABEL" 2>/dev/null || true
+fi
+if [ "$UI" = 1 ] && [ "$TEST" = 0 ]; then
+    # Copies opened by hand (any user) would keep running the old bundle.
+    pkill -f "^/Library/Application Support/BigSurf/Apps/$UI_APP/Contents/MacOS/" 2>/dev/null || true
+    pkill -f "^/Applications/BigSurf WiFi.app/Contents/MacOS/" 2>/dev/null || true
+fi
+
+# ---------------- 4. service root ----------------
+if [ "$TEST" = 1 ]; then
+    for dir in "$PREFIX/Library" "$SUPPORT" "$DAEMONS" "$PREFIX/usr" "$PREFIX/Library/Logs" "$PREFIX/private" \
+               "$PREFIX/private/etc" "$NEWSYSLOG" "$AGENTS" "$APPLICATIONS"; do
+        if [ "$UI" = 0 ] && { [ "$dir" = "$AGENTS" ] || [ "$dir" = "$APPLICATIONS" ]; }; then continue; fi
+        if [ ! -e "$dir" ]; then mkdir -m 0755 "$dir"; fi
+        safe_ancestor "$dir"
+    done
+fi
+ensure_dir "$BIGSURF" 0755
+ensure_dir "$ROOTDIR" 0700
+ensure_dir "$BIN" 0700
+ensure_dir "$CREDS" 0700
+ensure_dir "$TOOLS" 0755
+# Broker log (launchd StandardErrorPath) and its newsyslog rotation.
+ensure_dir "$LOGS" 0755
+if [ ! -e "$NEWSYSLOG" ] && [ ! -L "$NEWSYSLOG" ]; then mkdir -m 0755 "$NEWSYSLOG"; own "$NEWSYSLOG"; fi
+safe_ancestor "$NEWSYSLOG"
+install_file "$PKG/newsyslog/$LABEL.conf" "$NEWSYSLOG" "$LABEL.conf" 0644 "$(hash_of "newsyslog/$LABEL.conf")"
+for name in bigsurf-wifid wpa_supplicant wpa_cli bigsurf-credential; do
+    install_file "$PKG/bin/$name" "$BIN" "$name" 0700 "$(hash_of "bin/$name")"
+done
+if [ -e "$ROOTDIR/profiles.conf" ]; then
+    first=$(grep -v '^[[:space:]]*#' "$ROOTDIR/profiles.conf" | grep -v '^[[:space:]]*$' | head -n 1 || true)
+    case $first in
+    "bigsurf-profiles 2 "*) say "Keeping the existing version-2 profile store (generation ${first#bigsurf-profiles 2 }).";;
+    *) say "Keeping the existing legacy profile store; the broker rewrites it as version 2 on the first change.";;
+    esac
+else
+    [ -z "$(ls -A "$CREDS")" ] || die "$CREDS is not empty; refusing to create a profile store"
+    staged=$(mktemp "$ROOTDIR/.bigsurf-install.XXXXXX")
+    printf 'bigsurf-profiles 2 1\n' > "$staged"
+    own "$staged"; chmod 0600 "$staged"
+    mv -n "$staged" "$ROOTDIR/profiles.conf"
+    if [ -e "$staged" ]; then rm -f "$staged"; die "a profile store appeared during installation"; fi
+    say "Created an empty version-2 profile store."
+fi
+check_private_file "$ROOTDIR/profiles.conf" 0600
+rm -f "$ROOTDIR"/.bigsurf-install.* "$BIN"/.bigsurf-install.*
+
+# ---------------- 5. client, uninstaller, receipt ----------------
+install_file "$PKG/bin/bigsurf-wifi" "$TOOLS" bigsurf-wifi 0755 "$(hash_of bin/bigsurf-wifi)"
+install_file "$PKG/install/bigsurf-wifi-uninstall" "$TOOLS" bigsurf-wifi-uninstall 0755 \
+    "$(hash_of install/bigsurf-wifi-uninstall)"
+LINKED=0
+# Only write into /usr/local/bin when it is (or can be made) a root-owned
+# directory that nobody else can modify; a user-owned one (for example
+# Homebrew's) is left alone.
+if [ ! -e "$LOCAL" ] && [ ! -L "$LOCAL" ]; then mkdir -m 0755 "$LOCAL"; own "$LOCAL"; fi
+if [ -d "$LOCAL" ] && [ ! -L "$LOCAL" ] && [ ! -e "$LOCALBIN" ] && [ ! -L "$LOCALBIN" ] &&
+   [ "$(stat -f %u "$LOCAL")" = "$OWNER" ] && [ $(( 0$(mode_of "$LOCAL") & 022 )) = 0 ]; then
+    mkdir -m 0755 "$LOCALBIN"; own "$LOCALBIN"
+fi
+if [ -d "$LOCALBIN" ] && [ ! -L "$LOCALBIN" ] && [ "$(stat -f %u "$LOCALBIN")" = "$OWNER" ] &&
+   [ $(( 0$(mode_of "$LOCALBIN") & 022 )) = 0 ] && [ ! -L "$LOCAL" ] &&
+   [ "$(stat -f %u "$LOCAL")" = "$OWNER" ] && [ $(( 0$(mode_of "$LOCAL") & 022 )) = 0 ]; then
+    install_file "$PKG/bin/bigsurf-wifi" "$LOCALBIN" bigsurf-wifi 0755 "$(hash_of bin/bigsurf-wifi)"
+    LINKED=1
+fi
+# ---------------- 5b. menu-bar app ----------------
+APPLINKED=0
+if [ "$UI" = 1 ]; then
+    ensure_dir "$APPS" 0755
+    if [ ! -e "$AGENTS" ] && [ ! -L "$AGENTS" ]; then mkdir -m 0755 "$AGENTS"; own "$AGENTS"; fi
+    safe_ancestor "$AGENTS"
+    rm -rf "$APPS"/.bigsurf-install.* "$APPS"/.bigsurf-old.*
+    stage=$(mktemp -d "$APPS/.bigsurf-install.XXXXXX") || die "could not stage the app"
+    manifest | while read -r hash path; do
+        case $path in "ui/$UI_APP/"*) ;; *) continue;; esac
+        relative=${path#ui/}
+        parent=$(dirname "$stage/$relative")
+        mkdir -p "$parent"
+        mode=0644
+        case $relative in "$UI_APP/Contents/MacOS/"*) mode=0755;; esac
+        install_file "$PKG/$path" "$parent" "$(basename "$relative")" "$mode" "$hash"
+    done || exit 1
+    find "$stage" -type d | while IFS= read -r dir; do own "$dir"; chmod 0755 "$dir"; done
+    if [ -x /usr/bin/codesign ]; then
+        /usr/bin/codesign --verify --strict --deep "$stage/$UI_APP" 2>/dev/null ||
+            { rm -rf "$stage"; die "the staged menu-bar app fails its code signature check"; }
+    fi
+    old=
+    if [ -e "$APP" ]; then old=$(mktemp -d "$APPS/.bigsurf-old.XXXXXX"); mv "$APP" "$old/"; fi
+    mv "$stage/$UI_APP" "$APP"
+    rmdir "$stage"
+    if [ -n "$old" ]; then rm -rf "$old"; fi
+    staged=$(mktemp "$AGENTS/.bigsurf-install.XXXXXX")
+    cat "$PKG/launchd/$UI_LABEL.plist" > "$staged"
+    own "$staged"; chmod 0644 "$staged"
+    [ "$(digest "$staged")" = "$(hash_of "launchd/$UI_LABEL.plist")" ] || { rm -f "$staged"; die "staged LaunchAgent differs"; }
+    if [ "$TEST" = 0 ]; then plutil -lint "$staged" >/dev/null || { rm -f "$staged"; die "LaunchAgent failed plutil -lint"; }; fi
+    mv -f "$staged" "$AGENT"
+    check_private_file "$AGENT" 0644
+    # /Applications is admin-writable: only ever add our own link there.
+    if [ -L "$APPLINK" ] && [ "$(readlink "$APPLINK")" = "$APP" ]; then APPLINKED=1
+    elif [ ! -e "$APPLINK" ] && [ ! -L "$APPLINK" ]; then (umask 022; ln -s "$APP" "$APPLINK"); APPLINKED=1
+    fi
+fi
+staged=$(mktemp "$BIGSURF/.bigsurf-install.XXXXXX")
+{
+    say "bigsurf-wifi-receipt 1"
+    say "build $BUILD"
+    say "client $LINKED $(hash_of bin/bigsurf-wifi)"
+    if [ "$UI" = 1 ]; then say "ui $APPLINKED $(hash_of "ui/$UI_APP/Contents/MacOS/BigSurfWiFi")"; fi
+} > "$staged"
+own "$staged"; chmod 0644 "$staged"; mv -f "$staged" "$RECEIPT"
+
+# ---------------- 6. launchd ----------------
+ensure_plist() {
+    if [ "$TEST" = 1 ]; then return 0; fi
+    plutil -lint "$1" >/dev/null || die "launchd descriptor failed plutil -lint"
+}
+staged=$(mktemp "$DAEMONS/.bigsurf-install.XXXXXX")
+cat "$PKG/launchd/$LABEL.plist" > "$staged"
+own "$staged"; chmod 0644 "$staged"
+[ "$(digest "$staged")" = "$(hash_of "launchd/$LABEL.plist")" ] || { rm -f "$staged"; die "staged descriptor differs"; }
+ensure_plist "$staged"
+mv -f "$staged" "$PLIST"
+check_private_file "$PLIST" 0644
+
+"$TOOLS/bigsurf-wifi" --help >/dev/null || die "the installed client does not run"
+say "Installed:"
+say "  service   $SERVICE_ROOT (bin/, credentials/, profiles.conf; profile-handles.key at first start)"
+say "  launchd   /Library/LaunchDaemons/$LABEL.plist"
+say "  client    /Library/Application Support/BigSurf/bin/bigsurf-wifi"
+if [ "$LINKED" = 1 ]; then say "            /usr/local/bin/bigsurf-wifi"
+else say "            (not copied to /usr/local/bin: it is missing or not exclusively root-owned)"
+fi
+say "  uninstall /Library/Application Support/BigSurf/bin/bigsurf-wifi-uninstall"
+say "  log       /Library/Logs/BigSurf/wifi.log (rotated by /etc/newsyslog.d/$LABEL.conf)"
+if [ "$UI" = 1 ]; then
+    say "  menu bar  /Library/Application Support/BigSurf/Apps/$UI_APP"
+    if [ "$APPLINKED" = 1 ]; then say "            /Applications/BigSurf WiFi.app (link)"
+    else say "            (no /Applications link: \"BigSurf WiFi.app\" there is not ours and was left alone)"
+    fi
+    say "            /Library/LaunchAgents/$UI_LABEL.plist (starts at login for the console user)"
+fi
+if [ "$TEST" = 1 ]; then
+    say "Test root: launchctl skipped."
+    exit 0
+fi
+launchctl bootstrap system "$PLIST" || die "launchctl bootstrap failed; see: sudo launchctl print system/$LABEL"
+sleep 3
+say "Service status:"
+launchctl print "system/$LABEL" 2>/dev/null | grep -E '^[[:space:]]*(state|pid|last exit code|runs) = ' || true
+if [ "$UI" = 1 ]; then
+    if [ "$CONSOLE" != 0 ]; then
+        if launchctl bootstrap "gui/$CONSOLE" "$AGENT" 2>/dev/null; then
+            say "Started the menu-bar app for the console user (uid $CONSOLE)."
+        else
+            say "Could not start the menu-bar app now; it starts at the next login (or open /Applications/BigSurf WiFi.app)."
+        fi
+    else
+        say "No console user; the menu-bar app starts at the next login."
+    fi
+fi
+cat <<'EOF'
+Startup exit codes: 78 configuration, profile store or lock rejected; 69 interface
+or control service unavailable; 75 interface already owned (another supplicant);
+77 network-service permission; 70 network service committed but not applied
+(restart networking); 71 supplicant could not start. Log:
+/Library/Logs/BigSurf/wifi.log.
+Next: bigsurf-wifi status; bigsurf-wifi scan; bigsurf-wifi save "SSID" wpa2
+EOF

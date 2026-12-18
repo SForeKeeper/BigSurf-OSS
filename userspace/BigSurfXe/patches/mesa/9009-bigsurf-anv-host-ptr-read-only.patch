@@ -1,0 +1,132 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Sat, 14 Nov 2026 12:00:00 +0800
+Subject: [PATCH] anv/xe: bind a read-only host pointer read-only on Darwin
+
+Issue #676. The kernel refuses a writable userptr bind over pages the
+task maps without write access (EPERM, as hmm_range_fault on Linux).
+On Darwin, a host-pointer import probes the range with mach_vm_region
+and binds it with DRM_XE_VM_BIND_FLAG_READONLY when any page lacks
+VM_PROT_WRITE. A host-pointer bind the kernel refuses (EPERM, EFAULT)
+fails the import with VK_ERROR_INVALID_EXTERNAL_HANDLE and gives its
+bind timeline point back instead of losing the device.
+
+Generated-by: LLM
+---
+diff --git a/src/intel/vulkan/anv_allocator.c b/src/intel/vulkan/anv_allocator.c
+index c7b3eb5..876f76b 100644
+--- a/src/intel/vulkan/anv_allocator.c
++++ b/src/intel/vulkan/anv_allocator.c
+@@ -26,6 +26,10 @@
+ #include <limits.h>
+ #include <assert.h>
+ #include <sys/mman.h>
++#ifdef __APPLE__
++#include <mach/mach.h>
++#include <mach/mach_vm.h>
++#endif
+ 
+ #include "anv_private.h"
+ #include "anv_slab_bo.h"
+@@ -2030,6 +2034,35 @@ anv_device_unmap_bo(struct anv_device *device,
+    return VK_SUCCESS;
+ }
+ 
++#ifdef __APPLE__
++/* xe wires a writable userptr binding for writing, which fails on pages the
++ * task may only read; such a range gets a read-only binding.
++ */
++static bool
++anv_host_ptr_read_only(const void *host_ptr, uint64_t size)
++{
++   mach_vm_address_t addr = (uintptr_t)host_ptr;
++   const mach_vm_address_t end = addr + size;
++   while (addr < end) {
++      mach_vm_address_t region = addr;
++      mach_vm_size_t region_size = 0;
++      vm_region_basic_info_data_64_t info;
++      mach_msg_type_number_t count = VM_REGION_BASIC_INFO_COUNT_64;
++      mach_port_t object = MACH_PORT_NULL;
++      if (mach_vm_region(mach_task_self(), &region, &region_size,
++                         VM_REGION_BASIC_INFO_64, (vm_region_info_t)&info,
++                         &count, &object) != KERN_SUCCESS)
++         return false;
++      if (region > addr)
++         return false;
++      if (!(info.protection & VM_PROT_WRITE))
++         return true;
++      addr = region + region_size;
++   }
++   return false;
++}
++#endif
++
+ VkResult
+ anv_device_import_bo_from_host_ptr(struct anv_device *device,
+                                    void *host_ptr, uint32_t size,
+@@ -2110,6 +2143,9 @@ anv_device_import_bo_from_host_ptr(struct anv_device *device,
+          .alloc_flags = alloc_flags,
+          .from_host_ptr = true,
+       };
++#ifdef __APPLE__
++      new_bo.host_ptr_read_only = anv_host_ptr_read_only(host_ptr, size);
++#endif
+ 
+       uint32_t alignment = anv_bo_vma_calc_alignment_requirement(device, alloc_flags, size);
+       VkResult result = anv_bo_vma_alloc_or_close(device, &new_bo,
+diff --git a/src/intel/vulkan/anv_private.h b/src/intel/vulkan/anv_private.h
+index f133e0a..d1313f3 100644
+--- a/src/intel/vulkan/anv_private.h
++++ b/src/intel/vulkan/anv_private.h
+@@ -477,6 +477,11 @@ struct anv_bo {
+    /** True if this BO wraps a host pointer */
+    bool from_host_ptr:1;
+ 
++   /** True if the host pointer's pages are mapped without write access, so
++    * the GPU binding is read-only too (Darwin)
++    */
++   bool host_ptr_read_only:1;
++
+    /** True if this BO is mapped in the GTT (only used for RMV) */
+    bool gtt_mapped:1;
+ };
+diff --git a/src/intel/vulkan/xe/anv_kmd_backend.c b/src/intel/vulkan/xe/anv_kmd_backend.c
+index 96b60c6..4d8db33 100644
+--- a/src/intel/vulkan/xe/anv_kmd_backend.c
++++ b/src/intel/vulkan/xe/anv_kmd_backend.c
+@@ -227,6 +227,8 @@ anv_vm_bind_to_drm_xe_vm_bind(struct anv_device *device,
+          assert(xe_bind.obj_offset == 0);
+       } else if (bo->from_host_ptr) {
+          xe_bind.op = DRM_XE_VM_BIND_OP_MAP_USERPTR;
++         if (bo->host_ptr_read_only)
++            xe_bind.flags |= DRM_XE_VM_BIND_FLAG_READONLY;
+       } else {
+          xe_bind.op = DRM_XE_VM_BIND_OP_MAP;
+          xe_bind.obj = bo->gem_handle;
+@@ -326,6 +328,16 @@ xe_vm_bind_op(struct anv_device *device,
+    }
+    int ret = intel_ioctl(device->fd, DRM_IOCTL_XE_VM_BIND, &args);
+    int errno_ = errno;
++   /* A userptr the kernel cannot pin (unmapped, or not writable for a
++    * writable binding) fails the import; the VM is unchanged and the
++    * timeline point is never signalled, so it is given back.
++    */
++   const bool host_ptr_refused = ret && (errno_ == EPERM || errno_ == EFAULT) &&
++      submit->queue == NULL && submit->binds_len == 1 &&
++      submit->binds[0].op == ANV_VM_BIND && submit->binds[0].bo &&
++      submit->binds[0].bo->from_host_ptr;
++   if (host_ptr_refused && signal_bind_timeline)
++      device->bind_timeline.point--;
+    if (signal_bind_timeline)
+       intel_bind_timeline_bind_end(&device->bind_timeline);
+ 
+@@ -346,6 +358,9 @@ xe_vm_bind_op(struct anv_device *device,
+       assert(errno_ != EINVAL);
+       if (errno_ == ENOMEM || errno_ == ENOBUFS)
+          result = VK_ERROR_OUT_OF_HOST_MEMORY;
++      else if (host_ptr_refused)
++         result = vk_errorf(device, VK_ERROR_INVALID_EXTERNAL_HANDLE,
++                            "userptr bind refused with errno %d", errno_);
+       else
+          result = anv_device_set_lost(device, errno_,
+                                       "vm_bind failed with errno %d", errno_);

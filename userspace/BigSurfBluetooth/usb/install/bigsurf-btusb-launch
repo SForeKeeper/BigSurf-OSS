@@ -1,0 +1,36 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-or-later
+# launchd entry point of org.bigsurf.bluetooth (#602).
+#
+# IOUSBHostControllerInterface connects to the AppleUSBUserHCIResources
+# service. At boot that service appears only when macOS matches the System KC
+# personalities, about the time bluetoothd's IOKitWaitQuiet() returns. A bridge
+# started earlier binds the BigSurfBluetooth transport, fails to create its
+# controller ("Unable to connect to the kernel"), exits 3, and closing the
+# bound client tears the firmware down; the relaunched bridge then needs
+# about 30 s of attach retries, and bluetoothd's first USB init misses it.
+# Waiting here for the service lets the bridge publish its controller first.
+#
+# After WAIT_POLLS polls (0.1 s each) the bridge starts anyway, so a missing
+# service still shows up as the bridge's own error in bluetooth.log.
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+export PATH
+BTUSB=${BIGSURF_BTUSB_BIN:-"/Library/Application Support/BigSurf/Bluetooth/bin/bigsurf-btusb"}
+IOREG=${BIGSURF_BTUSB_IOREG:-/usr/sbin/ioreg}
+WAIT_POLLS=${BIGSURF_BTUSB_WAIT_POLLS:-1200}
+
+stamp() { date '+%Y-%m-%dT%H:%M:%S%z'; }
+present() { "$IOREG" -r -c AppleUSBUserHCIResources -d 1 2>/dev/null | grep -q 'class AppleUSBUserHCIResources'; }
+
+polls=0
+while ! present; do
+    if [ "$polls" -ge "$WAIT_POLLS" ]; then
+        printf '%s bigsurf-btusb-launch: AppleUSBUserHCIResources absent after %s polls; starting anyway\n' \
+            "$(stamp)" "$polls"
+        exec "$BTUSB" "$@"
+    fi
+    polls=$((polls + 1))
+    sleep 0.1
+done
+printf '%s bigsurf-btusb-launch: AppleUSBUserHCIResources present after %s polls\n' "$(stamp)" "$polls"
+exec "$BTUSB" "$@"

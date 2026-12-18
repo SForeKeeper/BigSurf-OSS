@@ -1,0 +1,7 @@
+# Public dependency pins for tools/build-xe.py (format: kexts/BigSurfPower/dependencies.lock).
+# MacKernelSDK must stay identical to kexts/BigSurfPower/dependencies.lock, refs.lock `mackernelsdk` and
+# target-profile.json `sdk` (tools/preflight-xe.py verify_inputs enforces all four). The archive and its extracted
+# tree live in the ignored build/typecover-deps (tools/build-xe.py --deps).
+MacKernelSDK repository=https://github.com/acidanthera/MacKernelSDK.git
+MacKernelSDK commit=3f750085caa17ec3a7880f11c11bf4f48cd6a164
+MacKernelSDK archive_sha256=93cfb6658f94b8e71fe2b11cd56d82d94132b9d883d8d8cf7546edde9035402c

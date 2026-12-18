@@ -1,0 +1,8 @@
+{
+  "source": "captured Surface SSDT16 ACPI table",
+  "size": 6018,
+  "sha256": "1c7fcbae76bbb649ec20ec3b35960ca17a01b924358d1e72a375b95039f003f3",
+  "descriptor_offset": 511,
+  "descriptor_hex": "8c2000010001001900030000000017000019002300000028005c5f53422e4750493500",
+  "interpretation": "GpioInt pin40, resource source \\_SB.GPI5, flags0x19 edge active-high shared wake; runtime exact descriptor required"
+}

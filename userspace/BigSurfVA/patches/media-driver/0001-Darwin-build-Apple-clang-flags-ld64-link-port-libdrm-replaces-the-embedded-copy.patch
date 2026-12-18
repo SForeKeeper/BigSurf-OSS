@@ -1,0 +1,88 @@
+diff --git a/Tools/bldsys/include/utils.cmake b/Tools/bldsys/include/utils.cmake
+index 777c810..c3737be 100644
+--- a/Tools/bldsys/include/utils.cmake
++++ b/Tools/bldsys/include/utils.cmake
+@@ -103,10 +103,12 @@ macro(bs_ufo_link_libraries_noBsymbolic TARGET_NAME INTERNAL_LIBS EXTERNAL_LIBS)
+ 
+     set(CMAKE_EXE_LINKER_FLAGS_RELEASE )
+ 
++    if(NOT APPLE)  # ld64: undefined symbols are already errors; no --whole-archive pair (BigSurfVA)
+     target_link_libraries(
+         ${TARGET_NAME}
+         -Wl,--no-undefined
+     )
++    endif()
+ 
+     foreach(lib ${INTERNAL_LIBS_LIST})
+         # work around an undef (DeleteGHAL3DRegInfo) when linking with external projects
+@@ -115,10 +117,12 @@ macro(bs_ufo_link_libraries_noBsymbolic TARGET_NAME INTERNAL_LIBS EXTERNAL_LIBS)
+         endif()
+     endforeach()
+ 
++    if(NOT APPLE)
+     target_link_libraries(
+         ${TARGET_NAME}
+         -Wl,--no-whole-archive
+     )
++    endif()
+ 
+     foreach(lib ${EXTERNAL_LIBS_LIST})
+         target_link_libraries(${TARGET_NAME} ${lib})
+diff --git a/media_driver/cmake/linux/media_compile_flags_linux.cmake b/media_driver/cmake/linux/media_compile_flags_linux.cmake
+index 397e8c5..3430d0a 100755
+--- a/media_driver/cmake/linux/media_compile_flags_linux.cmake
++++ b/media_driver/cmake/linux/media_compile_flags_linux.cmake
+@@ -165,7 +165,7 @@ if(NOT ${PLATFORM} STREQUAL "android")
+         )
+     endif()
+ 
+-if ("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
++if ("${CMAKE_CXX_COMPILER_ID}" MATCHES "Clang")
+     list(APPEND MEDIA_COMPILER_FLAGS_COMMON
+          -Wno-deprecated
+          -Wno-missing-braces
+diff --git a/media_driver/media_top_cmake.cmake b/media_driver/media_top_cmake.cmake
+index 2dcd0fb..cf2eaef 100755
+--- a/media_driver/media_top_cmake.cmake
++++ b/media_driver/media_top_cmake.cmake
+@@ -633,6 +633,14 @@ if(MEDIA_BUILD_FATAL_WARNINGS)
+ endif()
+ 
+ set(MEDIA_LINK_FLAGS "-Wl,--no-as-needed -Wl,--gc-sections -z relro -z now -fPIC")
++if(APPLE)
++    # BigSurfVA: ld64 flags (-z relro/now, --gc-sections and --no-as-needed are ELF-only); the port's libdrm
++    # replaces the embedded copy (os/i915/media_srcs.cmake); the driver keeps libva's file name.
++    set(MEDIA_LINK_FLAGS "-Wl,-dead_strip -fPIC")
++    pkg_check_modules(LIBDRM REQUIRED libdrm)
++    target_link_libraries(${LIB_NAME} ${LIBDRM_LINK_LIBRARIES})
++    set_target_properties(${LIB_NAME} PROPERTIES SUFFIX ".so")
++endif()
+ option(MEDIA_BUILD_HARDENING "Enable hardening (stack-protector, fortify source)" ON)
+ if(MEDIA_BUILD_HARDENING)
+     set(MEDIA_LINK_FLAGS "${MEDIA_LINK_FLAGS} -fstack-protector")
+diff --git a/media_softlet/linux/common/os/i915/media_srcs.cmake b/media_softlet/linux/common/os/i915/media_srcs.cmake
+index dee0817..ca29e1e 100644
+--- a/media_softlet/linux/common/os/i915/media_srcs.cmake
++++ b/media_softlet/linux/common/os/i915/media_srcs.cmake
+@@ -19,6 +19,13 @@
+ # OTHER DEALINGS IN THE SOFTWARE.
+ 
+ media_include_subdirectory(include)
++if(APPLE)
++# BigSurfVA: the port's libdrm replaces the embedded copy, so every ioctl goes through drmNmxIoctl and
++# every GEM map through drmNmxMmap (media_top_cmake.cmake links it).
++set(TMP_SOURCES_
++    ${CMAKE_CURRENT_LIST_DIR}/mos_bufmgr_api.c
++)
++else()
+ set(TMP_SOURCES_
+     ${CMAKE_CURRENT_LIST_DIR}/mos_bufmgr_api.c
+     ${CMAKE_CURRENT_LIST_DIR}/xf86drm.c
+@@ -26,6 +33,7 @@ set(TMP_SOURCES_
+     ${CMAKE_CURRENT_LIST_DIR}/xf86drmMode.c
+     ${CMAKE_CURRENT_LIST_DIR}/xf86drmRandom.c
+ )
++endif()
+ 
+ if(NOT ENABLE_PRODUCTION_KMD)
+     set(TMP_SOURCES_

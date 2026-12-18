@@ -1,0 +1,20 @@
+--- a/xf86drm.c
++++ b/xf86drm.c
+@@ -5428,7 +5428,7 @@
+ 
+ static io_connect_t nmx_uc_connect(void)
+ {
+-    static const char *const providers[] = { "BigSurfXeAccel" };
++    static const char *const providers[] = { "BigSurfAccel", "BigSurfXeAccel" };
+     io_connect_t conn = 0;
+     unsigned i;
+ 
+@@ -5445,7 +5445,7 @@
+         IOObjectRelease(svc);
+     }
+     if (!conn)
+-        os_log_error(nmx_log(), "no DRM client: BigSurfXeAccel refused or absent");
++        os_log_error(nmx_log(), "no DRM client: BigSurfAccel and BigSurfXeAccel refused or absent");
+     return conn;
+ }
+ 

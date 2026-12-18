@@ -1,0 +1,13 @@
+diff --git a/Source/GmmLib/inc/External/Common/GmmLibDllName.h b/Source/GmmLib/inc/External/Common/GmmLibDllName.h
+index 9fc05ed..e95a20f 100755
+--- a/Source/GmmLib/inc/External/Common/GmmLibDllName.h
++++ b/Source/GmmLib/inc/External/Common/GmmLibDllName.h
+@@ -29,6 +29,8 @@ OTHER DEALINGS IN THE SOFTWARE.
+         #define GMM_UMD_DLL           "igdgmm64.dll"
+     #elif defined(ANDROID)
+         #define GMM_UMD_DLL           "libigdgmm.so"
++    #elif defined(__APPLE__)
++        #define GMM_UMD_DLL           "libigdgmm.12.dylib"
+     #else
+         #define GMM_UMD_DLL           "libigdgmm.so.12"
+     #endif

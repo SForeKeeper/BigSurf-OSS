@@ -44,9 +44,10 @@ The first two upstream license files are incomplete. The
 [complete GPL v3](BigSurfaceHIDDriver/LICENSE) accompanies both. Original file
 credits and distinct SPDX terms apply. BigSurface credits VoodooI2CHID for
 input, Linux MEI and linux-surface IPTS and IPTSDaemon for touch support, and
-thanks @he1833. VoodooSerial also includes VoodooI2C work. This source set omits the older MEI and IPTS drivers and their original
-matching dictionaries. The independently tested BigSurf length check in
-`MEIReceive.hpp` remains. The candidate property lists describe the Type Cover drivers. The HID translation
+thanks @he1833. VoodooSerial also includes VoodooI2C work. The
+`SurfaceManagementEngine` sources are included in this tree alongside the
+independently tested BigSurf length check in `MEIReceive.hpp`. The candidate
+property lists describe the Type Cover drivers. The HID translation
 units are listed in [candidate-sources.json](BigSurfaceHIDDriver/candidate-sources.json).
 
 For protocol comparisons see Linux

@@ -1,0 +1,29 @@
+{
+  "about": "Field mode (#871), device-generic. categories: the owner's mark categories and the issue a mark of that category files under, with that Lane and Area (F5, tools/field.py file; parent null: Lane Backlog, no parent); an automatic trigger files under the issue its triggering readout names in the readout table, with that issue's Lane and Area. The milestone is the parent's while that milestone is open, else none. checks: the on-the-spot rows of tools/field.py packet (#884), each read from a file of the run: regex finds the value (group 1), normal is the regex the value matches when it is normal; every row is reported, normal ones included. Retention and rate limits are the recorder's (userspace/BigSurfField/Spool.hpp, Limiter.hpp); a local untracked field config holds the device's salt and redaction level.",
+  "telemetry": {"about": "F1/F6 (#872, #877): the recorder's telemetry log (field/telemetry/<day>.jsonl, gzipped at rotation) stays under budget_mb, oldest day evicted first; one line per period_on_s with the display on, per period_off_s with it off. field.telemetry (on by default, the owner's decision) is switched with `bigsurf-field telemetry on|off` and kept in field/settings.json; the rolling window (field/window) is not switchable.", "budget_mb": 200, "period_on_s": 30, "period_off_s": 300},
+  "categories": {
+    "lag": {"parent": 48, "lane": "D GPU", "area": "Graphics"},
+    "input": {"parent": 49, "lane": "E SAM & Type Cover", "area": "Input"},
+    "display": {"parent": 41, "lane": "C Display", "area": "Graphics"},
+    "network": {"parent": 58, "lane": "G1 Wi-Fi", "area": "Connectivity"},
+    "battery": {"parent": 38, "lane": "B CPU power", "area": "CPU & power"},
+    "audio": {"parent": 615, "lane": "I Audio", "area": "Media"},
+    "crash": {"parent": 34, "lane": "A Integration", "area": "Platform"},
+    "other": {"parent": null, "lane": "Backlog", "area": "Platform"}
+  },
+  "checks": [
+    {"id": "xe-state", "what": "BigSurfXe state", "file": "snap/xe-state.txt", "regex": "^\\s*(\\S+)", "normal": "open"},
+    {"id": "thermal-cap", "what": "thermal cap active (kern.bigsurf_power.status capped)", "file": "snap/power-status.txt", "regex": "\\bcapped=(\\d+)", "normal": "0"},
+    {"id": "power-engine", "what": "BigSurfPower engine state", "file": "snap/power-status.txt", "regex": "\\bstate=(\\S+)", "normal": "on|running|active"},
+    {"id": "sched-guard", "what": "BigSurfSched boot guard verdict", "file": "snap/sched-guard.txt", "regex": "\\bguard=(\\S+)", "normal": "may-arm"},
+    {"id": "shader-store", "what": "shader store complete (state.json)", "file": "snap/shader-state.json", "regex": "\"complete\"\\s*:\\s*(true|false|1|0)", "normal": "true|1"},
+    {"id": "nir-shader-store", "what": "NIR shader store complete (nir-state.json)", "file": "snap/shader-nir-state.json", "regex": "\"complete\"\\s*:\\s*(true|false|1|0)", "normal": "true|1"},
+    {"id": "metal-plugin-loaded", "what": "Metal plugin mapped in WindowServer", "file": "post/metal-loaded.txt", "regex": "(BigSurfMTLDriver)", "normal": "BigSurfMTLDriver"},
+    {"id": "gt-freq", "what": "GT act MHz (0 in RC6)", "file": "snap/gpu-power.txt", "regex": "\\bact=(\\d+)", "normal": "\\d+"},
+    {"id": "watchdog", "what": "watchdog mode", "file": "snap/watchdog.txt", "regex": "\\bmode=(\\S+)", "normal": "armed"},
+    {"id": "nir-refusals", "what": "NIR refusal records (.nvmtl-fail.*) in the spool", "file": "snap/nir-refusals.txt", "regex": "\\((\\d+) entries", "normal": "0"},
+    {"id": "tdr-files", "what": "GPU job timeout captures on disk", "file": "snap/tdr-files.txt", "regex": "\\((\\d+) entries", "normal": "0"},
+    {"id": "cover-late", "what": "Type Cover reports later than 100 ms (HIDInputLateReports)", "file": "snap/cover-hid.json", "regex": "\"HIDInputLateReports\":(\\d+)", "normal": "0"},
+    {"id": "wifi-recovery", "what": "Wi-Fi RecoveryState", "file": "snap/wifi.json", "regex": "\"RecoveryState\":\"([^\"]*)\"", "normal": "|none|idle"}
+  ]
+}

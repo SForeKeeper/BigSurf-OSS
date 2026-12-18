@@ -1,0 +1,142 @@
+From: BigSurf <bigsurf@local>
+Subject: [PATCH] Darwin xe: retain each surface's mapped hardware-copy shadow (#629)
+
+Keep both copy directions and the per-lock mos_bo_map dependency wait. Ordinary
+mos_bo_unmap balances map_count but preserves xe mem_virtual; FreeSurface owns
+cached shadows even while unlocked. Failed copies discard the cache. Restore
+staging GMM metadata after each HW copy, including failure, and free its GMM
+object if BO creation fails.
+
+Pinned iHD has no xe BO reuse. Upstream master inspected at
+23d11f25ed571d2d7cf963c191935b8085d84d07 still has MOS_UNIMPLEMENT in
+mos_enable_reuse_xe. bd984fbb1b6e4bb42d7567dd3dd0e5d27406e93d only introduced
+bucket sizing and is already included in the pinned source. No version bump.
+The Linux NUC comparator uses i915, whose reuse pool retains mapped BOs.
+This is a lifecycle optimization, not a measured attribution of encoding time.
+
+--- a/media_softlet/linux/common/ddi/media_libva_util_next.cpp
++++ b/media_softlet/linux/common/ddi/media_libva_util_next.cpp
+@@ -38,6 +38,22 @@
+ #include "media_libva_encoder.h"
+ #include "memory_policy_manager.h"
+ #include "drm_fourcc.h"
++#if defined(__APPLE__)
++#include "mos_context_specific_next.h"
++#endif
++
++// #629: xe does not implement the i915 BO reuse pool. Keep the hardware-copy
++// staging BO per surface on Darwin; mos_bo_map still waits on its GPU dependencies
++// on every lock and mos_bo_unmap balances that lock without destroying mem_virtual.
++static bool BigSurfKeepHwShadow(DDI_MEDIA_SURFACE *surface)
++{
++#if defined(__APPLE__)
++    auto context = static_cast<OsContextSpecificNext *>(surface->pMediaCtx->m_osDeviceContext);
++    return context && context->GetDeviceType() == DEVICE_TYPE_XE;
++#else
++    return false;
++#endif
++}
+ 
+ // will remove when mtl open source
+ #define INTEL_PRELIM_ID_FLAG         (1ULL << 55)
+@@ -1282,10 +1298,27 @@
+         surface->pMediaCtx->m_auxTableMgr->UnmapResource(surface->pGmmResourceInfo, surface->bo);
+     }
+ 
++    // Destruction consumes outstanding nested locks too. Only the final
++    // UnlockSurface submits the copy-back and balances the shadow's CPU map.
++    if (BigSurfKeepHwShadow(surface))
++    {
++        while (surface->bMapped && surface->iRefCount > 1)
++        {
++            UnlockSurface(surface);
++        }
++    }
+     if(surface->bMapped)
+     {
+         UnlockSurface(surface);
+         DDI_VERBOSEMESSAGE("DDI: try to free a locked surface.");
++    }
++    // An unlocked Darwin/xe surface can retain its HW staging BO. Context
++    // teardown also reaches FreeSurface, before the bufmgr/device are destroyed.
++    if (surface->pShadowBuffer)
++    {
++        FreeBuffer(surface->pShadowBuffer);
++        MOS_Delete(surface->pShadowBuffer);
++        surface->pShadowBuffer = nullptr;
+     }
+     mos_bo_unreference(surface->bo);
+     // For External Buffer, only needs to destory SurfaceDescriptor
+@@ -1490,12 +1523,15 @@
+             }
+             else if (surface->pShadowBuffer != nullptr)
+             {
+-                SwizzleSurfaceByHW(surface, true);
++                VAStatus copyStatus = SwizzleSurfaceByHW(surface, true);
+ 
+                 mos_bo_unmap(surface->pShadowBuffer->bo);
+-                FreeBuffer(surface->pShadowBuffer);
+-                MOS_Delete(surface->pShadowBuffer);
+-                surface->pShadowBuffer = nullptr;
++                if (!BigSurfKeepHwShadow(surface) || copyStatus != VA_STATUS_SUCCESS)
++                {
++                    FreeBuffer(surface->pShadowBuffer);
++                    MOS_Delete(surface->pShadowBuffer);
++                    surface->pShadowBuffer = nullptr;
++                }
+ 
+                 mos_bo_unmap(surface->bo);
+             }
+@@ -1558,6 +1594,10 @@
+ 
+     if (vaStatus != VA_STATUS_SUCCESS)
+     {
++        if (surface->pShadowBuffer->pGmmResourceInfo)
++        {
++            surface->pMediaCtx->pGmmClientContext->DestroyResInfoObject(surface->pShadowBuffer->pGmmResourceInfo);
++        }
+         MOS_Delete(surface->pShadowBuffer);
+         surface->pShadowBuffer = nullptr;
+     }
+@@ -1800,6 +1840,21 @@
+     DDI_CHK_NULL(source.pGmmResInfo, "nullptr surface", VA_STATUS_ERROR_INVALID_SURFACE);
+     DDI_CHK_NULL(target.pGmmResInfo, "nullptr surface", VA_STATUS_ERROR_INVALID_SURFACE);
+ 
++    // SurfaceCopy temporarily describes the linear staging buffer as the
++    // surface's planar 2D format. Restore its allocation metadata on success AND
++    // failure so a retained shadow starts the next copy with its original shape.
++    auto shadowInfo = surface->pShadowBuffer->pGmmResourceInfo;
++    const bool restoreShadow = BigSurfKeepHwShadow(surface);
++    const auto shadowFormat = shadowInfo->GetResourceFormat();
++    const auto shadowType = shadowInfo->GetResourceType();
++    const auto shadowWidth = shadowInfo->GetBaseWidth();
++    const auto shadowHeight = shadowInfo->GetBaseHeight();
++    const auto shadowPitch = shadowInfo->GetRenderPitch();
++    const auto shadowUX = shadowInfo->GetPlanarXOffset(GMM_PLANE_U);
++    const auto shadowUY = shadowInfo->GetPlanarYOffset(GMM_PLANE_U);
++    const auto shadowVX = shadowInfo->GetPlanarXOffset(GMM_PLANE_V);
++    const auto shadowVY = shadowInfo->GetPlanarYOffset(GMM_PLANE_V);
++
+     if (isDeSwizzle)
+     {
+         source.pGmmResInfo->OverrideSurfaceFormat(format);
+@@ -1832,6 +1887,19 @@
+     }
+ 
+     MOS_STATUS mosSts = mediaCopyState->SurfaceCopy(&source, &target, MCPY_METHOD_BALANCE);
++
++    if (restoreShadow)
++    {
++        shadowInfo->OverrideSurfaceFormat(shadowFormat);
++        shadowInfo->OverrideSurfaceType(shadowType);
++        shadowInfo->OverrideBaseWidth(shadowWidth);
++        shadowInfo->OverrideBaseHeight(shadowHeight);
++        shadowInfo->OverridePitch(shadowPitch);
++        shadowInfo->OverridePlanarXOffset(GMM_PLANE_U, shadowUX);
++        shadowInfo->OverridePlanarYOffset(GMM_PLANE_U, shadowUY);
++        shadowInfo->OverridePlanarXOffset(GMM_PLANE_V, shadowVX);
++        shadowInfo->OverridePlanarYOffset(GMM_PLANE_V, shadowVY);
++    }
+ 
+     if (mosSts == MOS_STATUS_SUCCESS)
+     {

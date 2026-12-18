@@ -1,0 +1,64 @@
+{
+  "uuid": "1291D44A-C0CD-3AC7-A9E4-CA2749B33959",
+  "kc_sha256": "21d6da1c4c3e7b72dddf5144da8a4c4b48e294249a16018a5006b61bb2155ccc",
+  "package_offset": 5568,
+  "idle_offset": 80,
+  "symbols": [
+    {"id": "CpuData", "name": "_cpu_data_ptr", "width": 64},
+    {"id": "Registered", "name": "_real_ncpus", "width": 4},
+    {"id": "KernelUUIDString", "name": "_kernel_uuid_string", "width": 37},
+    {"id": "KernelPmap", "name": "_kernel_pmap_store", "width": 1},
+    {"id": "KdpCpuCount", "name": "_mp_kdp_ncpus", "width": 8},
+    {"id": "NotInKdp", "name": "_not_in_kdp", "width": 4},
+    {"id": "HaltedCheck", "name": "_mp_kdp_all_cpus_halted", "checks": [
+      {"offset": 203, "bytes": "488b15762fe60031c04839ca0f94c0c3"}
+    ]},
+    {"id": "Interrupt", "name": "_interrupt", "checks": [
+      {"offset": 29, "bytes": "488d051c1fcf0048894dd04c8b2cc8"},
+      {"offset": 85, "bytes": "498b95c01500008b52503b15c30fe700"}
+    ]},
+    {"id": "RegisterCallout", "name": "_kdp_register_callout", "checks": [
+      {"offset": 0, "bytes": "554889e54156534889f34989fe488d3d5caf0701be20000000ba07000000e8ed"}
+    ]},
+    {"id": "AppendPanic", "name": "_paniclog_append_noflush", "checks": [
+      {"offset": 0, "bytes": "554889e54157415641554154534881ec480100004889fb4889b598feffff4889"}
+    ]},
+    {"id": "CopyNofault", "name": "_ml_nofault_copy", "checks": [
+      {"offset": 0, "bytes": "554889e54157415641554154534883ec1831db4885d20f843c0100004989fc48"}
+    ]},
+    {"id": "FindPhysical", "name": "_pmap_find_phys_nofault", "checks": [
+      {"offset": 0, "bytes": "488d057921d7004839c7741e65488b042510000000488b883806000031c04885"}
+    ]},
+    {"id": "AllocateCall", "name": "_thread_call_allocate", "checks": [
+      {"offset": 0, "bytes": "554889e54156534889f34989fe488b350443efff488b3df542efff658b042520"}
+    ]},
+    {"id": "ScheduleCall", "name": "_thread_call_enter_delayed", "checks": [
+      {"offset": 0, "bytes": "554889e54883ec104885ff741e4989f0c704240000000031f631d231c94531c9"}
+    ]},
+    {"id": "Deadline", "name": "_clock_interval_to_deadline", "checks": [
+      {"offset": 0, "bytes": "554889e54156534889d389f84189f64c0faff0488d3d06ebe800e8518af9ff4c"}
+    ]},
+    {"id": "AbsoluteTime", "name": "_mach_absolute_time", "checks": [
+      {"offset": 0, "bytes": "554889e5488d3d45d8d0005de98f77e1ff"}
+    ]},
+    {"id": "FlushTLBs", "name": "_pmap_flush_tlbs", "checks": [
+      {"offset": 162, "bytes": "8b1594d5d100"}
+    ]},
+    {"id": "TopologySort", "name": "_cpu_topology_sort", "checks": [
+      {"offset": 104, "bytes": "488d1d1154d000"},
+      {"offset": 131, "bytes": "4883c308"}
+    ]},
+    {"id": "DebuggerTrap", "name": "_handle_debugger_trap", "checks": [
+      {"offset": 1019, "bytes": "be0200000041ff5708"},
+      {"offset": 1052, "bytes": "e80f1d1800"}
+    ]},
+    {"id": "SavePanic", "name": "_SavePanicInfo"}
+  ],
+  "references": [
+    {"symbol": "_interrupt", "offset": 29, "disp_offset": 3, "length": 7, "target": "_cpu_data_ptr"},
+    {"symbol": "_pmap_flush_tlbs", "offset": 162, "disp_offset": 2, "length": 6, "target": "_real_ncpus"},
+    {"symbol": "_cpu_topology_sort", "offset": 104, "disp_offset": 3, "length": 7, "target": "_cpu_data_ptr"},
+    {"symbol": "_handle_debugger_trap", "offset": 1052, "disp_offset": 1, "length": 5, "target": "_SavePanicInfo"},
+    {"symbol": "_mp_kdp_all_cpus_halted", "offset": 203, "disp_offset": 3, "length": 7, "target": "_mp_kdp_ncpus"}
+  ]
+}

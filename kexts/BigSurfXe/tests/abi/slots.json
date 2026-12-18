@@ -1,0 +1,971 @@
+{
+ "schema": 1,
+ "comment": "Expected vtable slots for kexts/BigSurfXe/tests/abi/AbiProbe.cpp. Values were read from the 25G241 RELEASE DWARF (DW_AT_vtable_elem_location, matched by DW_AT_linkage_name) on 2026-11-03; gpu_slot names the tools/test-display.py GPU_SLOTS entry that independently pins the same slot. Addendum A26 (2026-11-03) added 8 entries for the X6 service; A26 follow-up also added OSDictionary::getObject(const char*), OSIterator::getNextObject, OSObject::init and OSMetaClass::alloc found uncovered in the X7 platform units. A31 added 14 virtuals called by the vendored shim nmx_platform.cpp; IOACPIPlatformDevice slots come from the class description in the pinned IOPCIFamily release DWARF (no IOACPIFamily dSYM in the KDK). Lane D D2 K3 (2026-11-04) added the IOUserClient and IOService::newUserClient/init virtuals that BigSurfXeAccel and IOAccelBigSurfXeDRMClient override or call, and pinned the superclass vtable lengths; \"vtables\" pins the 25G241 superclass vtable lengths (T-ABI-VTABLE) and \"structs\" the IOExternalMethodArguments offsets (T-ABI-STRUCT), all read from the same KDK. A-HW1-1 (2026-11-05) dropped the IOGraphicsFamily-DWARF entries and pair: BigSurfXeAccel derives from IOService (IOGraphicsFamily is not in the Boot KC), so the accelerator probe's superclass vtable is the kernel's __ZTV9IOService (269 entries, as IOAccelerator's was).",
+ "target": "macOS 26.7.1 25G241 RELEASE_X86_64",
+ "probe": "AbiProbe.cpp",
+ "prefix": "xe_slot_",
+ "dwarf": {
+  "kernel": "System/Library/Kernels/kernel.dSYM/Contents/Resources/DWARF/kernel",
+  "pci": "System/Library/Extensions/IOPCIFamily.kext.dSYM/Contents/Resources/DWARF/IOPCIFamily"
+ },
+ "uuid_pairs": [
+  [
+   "System/Library/Kernels/kernel",
+   "System/Library/Kernels/kernel.dSYM/Contents/Resources/DWARF/kernel"
+  ],
+  [
+   "System/Library/Extensions/IOPCIFamily.kext/Contents/MacOS/IOPCIFamily",
+   "System/Library/Extensions/IOPCIFamily.kext.dSYM/Contents/Resources/DWARF/IOPCIFamily"
+  ]
+ ],
+ "entries": [
+  {
+   "name": "OSObject_retain",
+   "class": "OSObject",
+   "method": "retain",
+   "linkage": "_ZNK8OSObject6retainEv",
+   "dwarf": "kernel",
+   "slot": 4
+  },
+  {
+   "name": "OSObject_release",
+   "class": "OSObject",
+   "method": "release",
+   "linkage": "_ZNK8OSObject7releaseEv",
+   "dwarf": "kernel",
+   "slot": 5
+  },
+  {
+   "name": "IORegistryEntry_getProperty_cstr",
+   "class": "IORegistryEntry",
+   "method": "getProperty",
+   "linkage": "_ZNK15IORegistryEntry11getPropertyEPKc",
+   "dwarf": "kernel",
+   "slot": 87
+  },
+  {
+   "name": "IORegistryEntry_copyProperty_cstr",
+   "class": "IORegistryEntry",
+   "method": "copyProperty",
+   "linkage": "_ZNK15IORegistryEntry12copyPropertyEPKc",
+   "dwarf": "kernel",
+   "slot": 93
+  },
+  {
+   "name": "IORegistryEntry_setProperty_cstr_object",
+   "class": "IORegistryEntry",
+   "method": "setProperty",
+   "linkage": "_ZN15IORegistryEntry11setPropertyEPKcP8OSObject",
+   "dwarf": "kernel",
+   "slot": 77
+  },
+  {
+   "name": "IORegistryEntry_setProperty_cstr_string",
+   "class": "IORegistryEntry",
+   "method": "setProperty",
+   "linkage": "_ZN15IORegistryEntry11setPropertyEPKcS1_",
+   "dwarf": "kernel",
+   "slot": 78
+  },
+  {
+   "name": "IORegistryEntry_setProperty_cstr_bool",
+   "class": "IORegistryEntry",
+   "method": "setProperty",
+   "linkage": "_ZN15IORegistryEntry11setPropertyEPKcb",
+   "dwarf": "kernel",
+   "slot": 79
+  },
+  {
+   "name": "IORegistryEntry_setProperty_cstr_number",
+   "class": "IORegistryEntry",
+   "method": "setProperty",
+   "linkage": "_ZN15IORegistryEntry11setPropertyEPKcyj",
+   "dwarf": "kernel",
+   "slot": 80
+  },
+  {
+   "name": "IORegistryEntry_removeProperty_cstr",
+   "class": "IORegistryEntry",
+   "method": "removeProperty",
+   "linkage": "_ZN15IORegistryEntry14removePropertyEPKc",
+   "dwarf": "kernel",
+   "slot": 84
+  },
+  {
+   "name": "OSDictionary_setObject_cstr",
+   "class": "OSDictionary",
+   "method": "setObject",
+   "linkage": "_ZN12OSDictionary9setObjectEPKcPK15OSMetaClassBase",
+   "dwarf": "kernel",
+   "slot": 58
+  },
+  {
+   "name": "OSArray_setObject",
+   "class": "OSArray",
+   "method": "setObject",
+   "linkage": "_ZN7OSArray9setObjectEPK15OSMetaClassBase",
+   "dwarf": "kernel",
+   "slot": 55
+  },
+  {
+   "name": "OSData_getBytesNoCopy",
+   "class": "OSData",
+   "method": "getBytesNoCopy",
+   "linkage": "_ZNK6OSData14getBytesNoCopyEv",
+   "dwarf": "kernel",
+   "slot": 47
+  },
+  {
+   "name": "OSData_getLength",
+   "class": "OSData",
+   "method": "getLength",
+   "linkage": "_ZNK6OSData9getLengthEv",
+   "dwarf": "kernel",
+   "slot": 40
+  },
+  {
+   "name": "OSString_getCStringNoCopy",
+   "class": "OSString",
+   "method": "getCStringNoCopy",
+   "linkage": "_ZNK8OSString16getCStringNoCopyEv",
+   "dwarf": "kernel",
+   "slot": 41
+  },
+  {
+   "name": "OSDictionary_getObject_cstr",
+   "class": "OSDictionary",
+   "method": "getObject",
+   "linkage": "_ZNK12OSDictionary9getObjectEPKc",
+   "dwarf": "kernel",
+   "slot": 65
+  },
+  {
+   "name": "OSIterator_getNextObject",
+   "class": "OSIterator",
+   "method": "getNextObject",
+   "linkage": "_ZN10OSIterator13getNextObjectEv",
+   "dwarf": "kernel",
+   "slot": 37
+  },
+  {
+   "name": "OSObject_init",
+   "class": "OSObject",
+   "method": "init",
+   "linkage": "_ZN8OSObject4initEv",
+   "dwarf": "kernel",
+   "slot": 17
+  },
+  {
+   "name": "OSMetaClass_alloc",
+   "class": "OSMetaClass",
+   "method": "alloc",
+   "linkage": "_ZNK11OSMetaClass5allocEv",
+   "dwarf": "kernel",
+   "slot": 17
+  },
+  {
+   "name": "IORegistryEntry_getParentEntry",
+   "class": "IORegistryEntry",
+   "method": "getParentEntry",
+   "linkage": "_ZNK15IORegistryEntry14getParentEntryEPK15IORegistryPlane",
+   "dwarf": "kernel",
+   "slot": 99
+  },
+  {
+   "name": "IORegistryEntry_getChildEntry",
+   "class": "IORegistryEntry",
+   "method": "getChildEntry",
+   "linkage": "_ZNK15IORegistryEntry13getChildEntryEPK15IORegistryPlane",
+   "dwarf": "kernel",
+   "slot": 102
+  },
+  {
+   "name": "IORegistryEntry_getChildIterator",
+   "class": "IORegistryEntry",
+   "method": "getChildIterator",
+   "linkage": "_ZNK15IORegistryEntry16getChildIteratorEPK15IORegistryPlane",
+   "dwarf": "kernel",
+   "slot": 100
+  },
+  {
+   "name": "IORegistryEntry_getName",
+   "class": "IORegistryEntry",
+   "method": "getName",
+   "linkage": "_ZNK15IORegistryEntry7getNameEPK15IORegistryPlane",
+   "dwarf": "kernel",
+   "slot": 113
+  },
+  {
+   "name": "IORegistryIterator_getNextObject",
+   "class": "IORegistryIterator",
+   "method": "getNextObject",
+   "linkage": "_ZN18IORegistryIterator13getNextObjectEv",
+   "dwarf": "kernel",
+   "slot": 37
+  },
+  {
+   "name": "IOGeneralMemoryDescriptor_prepare",
+   "class": "IOGeneralMemoryDescriptor",
+   "method": "prepare",
+   "linkage": "_ZN25IOGeneralMemoryDescriptor7prepareEj",
+   "dwarf": "kernel",
+   "slot": 62
+  },
+  {
+   "name": "IOGeneralMemoryDescriptor_complete",
+   "class": "IOGeneralMemoryDescriptor",
+   "method": "complete",
+   "linkage": "_ZN25IOGeneralMemoryDescriptor8completeEj",
+   "dwarf": "kernel",
+   "slot": 63
+  },
+  {
+   "name": "OSArray_getCount",
+   "class": "OSArray",
+   "method": "getCount",
+   "linkage": "_ZNK7OSArray8getCountEv",
+   "dwarf": "kernel",
+   "slot": 38
+  },
+  {
+   "name": "OSArray_getObject",
+   "class": "OSArray",
+   "method": "getObject",
+   "linkage": "_ZNK7OSArray9getObjectEj",
+   "dwarf": "kernel",
+   "slot": 61
+  },
+  {
+   "name": "OSNumber_unsigned64BitValue",
+   "class": "OSNumber",
+   "method": "unsigned64BitValue",
+   "linkage": "_ZNK8OSNumber18unsigned64BitValueEv",
+   "dwarf": "kernel",
+   "slot": 42
+  },
+  {
+   "name": "OSString_getLength",
+   "class": "OSString",
+   "method": "getLength",
+   "linkage": "_ZNK8OSString9getLengthEv",
+   "dwarf": "kernel",
+   "slot": 38
+  },
+  {
+   "name": "OSBoolean_isTrue",
+   "class": "OSBoolean",
+   "method": "isTrue",
+   "linkage": "_ZNK9OSBoolean6isTrueEv",
+   "dwarf": "kernel",
+   "slot": 35
+  },
+  {
+   "name": "IOACPIPlatformDevice_validateObject_cstr",
+   "class": "IOACPIPlatformDevice",
+   "method": "validateObject",
+   "linkage": "_ZN20IOACPIPlatformDevice14validateObjectEPKc",
+   "dwarf": "pci",
+   "slot": 278
+  },
+  {
+   "name": "IOACPIPlatformDevice_evaluateObject_cstr",
+   "class": "IOACPIPlatformDevice",
+   "method": "evaluateObject",
+   "linkage": "_ZN20IOACPIPlatformDevice14evaluateObjectEPKcPP8OSObjectS4_jj",
+   "dwarf": "pci",
+   "slot": 280
+  },
+  {
+   "name": "IONotifier_remove",
+   "class": "IONotifier",
+   "method": "remove",
+   "linkage": "_ZN10IONotifier6removeEv",
+   "dwarf": "kernel",
+   "slot": 35
+  },
+  {
+   "name": "IOService_probe",
+   "class": "IOService",
+   "method": "probe",
+   "linkage": "_ZN9IOService5probeEPS_Pi",
+   "dwarf": "kernel",
+   "slot": 183
+  },
+  {
+   "name": "IOService_start",
+   "class": "IOService",
+   "method": "start",
+   "linkage": "_ZN9IOService5startEPS_",
+   "dwarf": "kernel",
+   "slot": 184
+  },
+  {
+   "name": "IOService_stop",
+   "class": "IOService",
+   "method": "stop",
+   "linkage": "_ZN9IOService4stopEPS_",
+   "dwarf": "kernel",
+   "slot": 185
+  },
+  {
+   "name": "IOService_open",
+   "class": "IOService",
+   "method": "open",
+   "linkage": "_ZN9IOService4openEPS_jPv",
+   "dwarf": "kernel",
+   "slot": 186
+  },
+  {
+   "name": "IOService_close",
+   "class": "IOService",
+   "method": "close",
+   "linkage": "_ZN9IOService5closeEPS_j",
+   "dwarf": "kernel",
+   "slot": 187
+  },
+  {
+   "name": "IOService_registerService",
+   "class": "IOService",
+   "method": "registerService",
+   "linkage": "_ZN9IOService15registerServiceEj",
+   "dwarf": "kernel",
+   "slot": 182
+  },
+  {
+   "name": "IOService_callPlatformFunction_symbol",
+   "class": "IOService",
+   "method": "callPlatformFunction",
+   "linkage": "_ZN9IOService20callPlatformFunctionEPK8OSSymbolbPvS3_S3_S3_",
+   "dwarf": "kernel",
+   "slot": 215
+  },
+  {
+   "name": "IOService_callPlatformFunction_char",
+   "class": "IOService",
+   "method": "callPlatformFunction",
+   "linkage": "_ZN9IOService20callPlatformFunctionEPKcbPvS2_S2_S2_",
+   "dwarf": "kernel",
+   "slot": 216
+  },
+  {
+   "name": "IOService_registerInterest",
+   "class": "IOService",
+   "method": "registerInterest",
+   "linkage": "_ZN9IOService16registerInterestEPK8OSSymbolPFiPvS3_jPS_S3_mES3_S3_",
+   "dwarf": "kernel",
+   "slot": 233
+  },
+  {
+   "name": "IOService_terminate",
+   "class": "IOService",
+   "method": "terminate",
+   "linkage": "_ZN9IOService9terminateEj",
+   "dwarf": "kernel",
+   "slot": 192
+  },
+  {
+   "name": "IOService_attach",
+   "class": "IOService",
+   "method": "attach",
+   "linkage": "_ZN9IOService6attachEPS_",
+   "dwarf": "kernel",
+   "slot": 206
+  },
+  {
+   "name": "IOService_detach",
+   "class": "IOService",
+   "method": "detach",
+   "linkage": "_ZN9IOService6detachEPS_",
+   "dwarf": "kernel",
+   "slot": 207
+  },
+  {
+   "name": "IOService_getProvider",
+   "class": "IOService",
+   "method": "getProvider",
+   "linkage": "_ZNK9IOService11getProviderEv",
+   "dwarf": "kernel",
+   "slot": 208
+  },
+  {
+   "name": "IOService_getWorkLoop",
+   "class": "IOService",
+   "method": "getWorkLoop",
+   "linkage": "_ZNK9IOService11getWorkLoopEv",
+   "dwarf": "kernel",
+   "slot": 209
+  },
+  {
+   "name": "IOService_registerInterrupt",
+   "class": "IOService",
+   "method": "registerInterrupt",
+   "linkage": "_ZN9IOService17registerInterruptEiP8OSObjectPFvS1_PvPS_iES2_",
+   "dwarf": "kernel",
+   "slot": 223
+  },
+  {
+   "name": "IOService_unregisterInterrupt",
+   "class": "IOService",
+   "method": "unregisterInterrupt",
+   "linkage": "_ZN9IOService19unregisterInterruptEi",
+   "dwarf": "kernel",
+   "slot": 224
+  },
+  {
+   "name": "IOService_getInterruptType",
+   "class": "IOService",
+   "method": "getInterruptType",
+   "linkage": "_ZN9IOService16getInterruptTypeEiPi",
+   "dwarf": "kernel",
+   "slot": 225
+  },
+  {
+   "name": "IOService_enableInterrupt",
+   "class": "IOService",
+   "method": "enableInterrupt",
+   "linkage": "_ZN9IOService15enableInterruptEi",
+   "dwarf": "kernel",
+   "slot": 226
+  },
+  {
+   "name": "IOService_disableInterrupt",
+   "class": "IOService",
+   "method": "disableInterrupt",
+   "linkage": "_ZN9IOService16disableInterruptEi",
+   "dwarf": "kernel",
+   "slot": 227
+  },
+  {
+   "name": "IOService_PMinit",
+   "class": "IOService",
+   "method": "PMinit",
+   "linkage": "_ZN9IOService6PMinitEv",
+   "dwarf": "kernel",
+   "slot": 242
+  },
+  {
+   "name": "IOService_PMstop",
+   "class": "IOService",
+   "method": "PMstop",
+   "linkage": "_ZN9IOService6PMstopEv",
+   "dwarf": "kernel",
+   "slot": 243
+  },
+  {
+   "name": "IOService_addPowerChild",
+   "class": "IOService",
+   "method": "addPowerChild",
+   "linkage": "_ZN9IOService13addPowerChildEPS_",
+   "dwarf": "kernel",
+   "slot": 250
+  },
+  {
+   "name": "IOService_registerPowerDriver",
+   "class": "IOService",
+   "method": "registerPowerDriver",
+   "linkage": "_ZN9IOService19registerPowerDriverEPS_P14IOPMPowerStatem",
+   "dwarf": "kernel",
+   "slot": 245
+  },
+  {
+   "name": "IOService_setPowerState",
+   "class": "IOService",
+   "method": "setPowerState",
+   "linkage": "_ZN9IOService13setPowerStateEmPS_",
+   "dwarf": "kernel",
+   "slot": 253
+  },
+  {
+   "name": "IOPCIDevice_configRead32_space",
+   "class": "IOPCIDevice",
+   "method": "configRead32",
+   "linkage": "_ZN11IOPCIDevice12configRead32E17IOPCIAddressSpaceh",
+   "dwarf": "pci",
+   "slot": 266,
+   "gpu_slot": "configRead32"
+  },
+  {
+   "name": "IOPCIDevice_configWrite32_space",
+   "class": "IOPCIDevice",
+   "method": "configWrite32",
+   "linkage": "_ZN11IOPCIDevice13configWrite32E17IOPCIAddressSpacehj",
+   "dwarf": "pci",
+   "slot": 267
+  },
+  {
+   "name": "IOPCIDevice_configRead16_space",
+   "class": "IOPCIDevice",
+   "method": "configRead16",
+   "linkage": "_ZN11IOPCIDevice12configRead16E17IOPCIAddressSpaceh",
+   "dwarf": "pci",
+   "slot": 268
+  },
+  {
+   "name": "IOPCIDevice_configWrite16_space",
+   "class": "IOPCIDevice",
+   "method": "configWrite16",
+   "linkage": "_ZN11IOPCIDevice13configWrite16E17IOPCIAddressSpaceht",
+   "dwarf": "pci",
+   "slot": 269
+  },
+  {
+   "name": "IOPCIDevice_setBusMasterEnable",
+   "class": "IOPCIDevice",
+   "method": "setBusMasterEnable",
+   "linkage": "_ZN11IOPCIDevice18setBusMasterEnableEb",
+   "dwarf": "pci",
+   "slot": 283
+  },
+  {
+   "name": "IOPCIDevice_setMemoryEnable",
+   "class": "IOPCIDevice",
+   "method": "setMemoryEnable",
+   "linkage": "_ZN11IOPCIDevice15setMemoryEnableEb",
+   "dwarf": "pci",
+   "slot": 281
+  },
+  {
+   "name": "IOPCIDevice_setIOEnable",
+   "class": "IOPCIDevice",
+   "method": "setIOEnable",
+   "linkage": "_ZN11IOPCIDevice11setIOEnableEbb",
+   "dwarf": "pci",
+   "slot": 282
+  },
+  {
+   "name": "IOPCIDevice_findPCICapability",
+   "class": "IOPCIDevice",
+   "method": "findPCICapability",
+   "linkage": "_ZN11IOPCIDevice17findPCICapabilityEhPh",
+   "dwarf": "pci",
+   "slot": 284
+  },
+  {
+   "name": "IOPCIDevice_getBusNumber",
+   "class": "IOPCIDevice",
+   "method": "getBusNumber",
+   "linkage": "_ZN11IOPCIDevice12getBusNumberEv",
+   "dwarf": "pci",
+   "slot": 285
+  },
+  {
+   "name": "IOPCIDevice_getDeviceNumber",
+   "class": "IOPCIDevice",
+   "method": "getDeviceNumber",
+   "linkage": "_ZN11IOPCIDevice15getDeviceNumberEv",
+   "dwarf": "pci",
+   "slot": 286
+  },
+  {
+   "name": "IOPCIDevice_getFunctionNumber",
+   "class": "IOPCIDevice",
+   "method": "getFunctionNumber",
+   "linkage": "_ZN11IOPCIDevice17getFunctionNumberEv",
+   "dwarf": "pci",
+   "slot": 287
+  },
+  {
+   "name": "IOPCIDevice_getDeviceMemoryWithRegister",
+   "class": "IOPCIDevice",
+   "method": "getDeviceMemoryWithRegister",
+   "linkage": "_ZN11IOPCIDevice27getDeviceMemoryWithRegisterEh",
+   "dwarf": "pci",
+   "slot": 288,
+   "gpu_slot": "getDeviceMemoryWithRegister"
+  },
+  {
+   "name": "IOPCIDevice_mapDeviceMemoryWithRegister",
+   "class": "IOPCIDevice",
+   "method": "mapDeviceMemoryWithRegister",
+   "linkage": "_ZN11IOPCIDevice27mapDeviceMemoryWithRegisterEhj",
+   "dwarf": "pci",
+   "slot": 289,
+   "gpu_slot": "mapDeviceMemoryWithRegister"
+  },
+  {
+   "name": "IOPCIDevice_hasPCIPowerManagement",
+   "class": "IOPCIDevice",
+   "method": "hasPCIPowerManagement",
+   "linkage": "_ZN11IOPCIDevice21hasPCIPowerManagementEj",
+   "dwarf": "pci",
+   "slot": 297
+  },
+  {
+   "name": "IOPCIDevice_enablePCIPowerManagement",
+   "class": "IOPCIDevice",
+   "method": "enablePCIPowerManagement",
+   "linkage": "_ZN11IOPCIDevice24enablePCIPowerManagementEj",
+   "dwarf": "pci",
+   "slot": 298
+  },
+  {
+   "name": "IOWorkLoop_addEventSource",
+   "class": "IOWorkLoop",
+   "method": "addEventSource",
+   "linkage": "_ZN10IOWorkLoop14addEventSourceEP13IOEventSource",
+   "dwarf": "kernel",
+   "slot": 40,
+   "gpu_slot": "addEventSource"
+  },
+  {
+   "name": "IOWorkLoop_removeEventSource",
+   "class": "IOWorkLoop",
+   "method": "removeEventSource",
+   "linkage": "_ZN10IOWorkLoop17removeEventSourceEP13IOEventSource",
+   "dwarf": "kernel",
+   "slot": 41,
+   "gpu_slot": "removeEventSource"
+  },
+  {
+   "name": "IOWorkLoop_runAction",
+   "class": "IOWorkLoop",
+   "method": "runAction",
+   "linkage": "_ZN10IOWorkLoop9runActionEPFiP8OSObjectPvS2_S2_S2_ES1_S2_S2_S2_S2_",
+   "dwarf": "kernel",
+   "slot": 52
+  },
+  {
+   "name": "IOWorkLoop_getThread",
+   "class": "IOWorkLoop",
+   "method": "getThread",
+   "linkage": "_ZNK10IOWorkLoop9getThreadEv",
+   "dwarf": "kernel",
+   "slot": 37
+  },
+  {
+   "name": "IOCommandGate_runAction",
+   "class": "IOCommandGate",
+   "method": "runAction",
+   "linkage": "_ZN13IOCommandGate9runActionEPFiP8OSObjectPvS2_S2_S2_ES2_S2_S2_S2_",
+   "dwarf": "kernel",
+   "slot": 57,
+   "gpu_slot": "runAction"
+  },
+  {
+   "name": "IOEventSource_getWorkLoop",
+   "class": "IOEventSource",
+   "method": "getWorkLoop",
+   "linkage": "_ZNK13IOEventSource11getWorkLoopEv",
+   "dwarf": "kernel",
+   "slot": 45,
+   "gpu_slot": "getWorkLoop"
+  },
+  {
+   "name": "IOEventSource_enable",
+   "class": "IOEventSource",
+   "method": "enable",
+   "linkage": "_ZN13IOEventSource6enableEv",
+   "dwarf": "kernel",
+   "slot": 42
+  },
+  {
+   "name": "IOEventSource_disable",
+   "class": "IOEventSource",
+   "method": "disable",
+   "linkage": "_ZN13IOEventSource7disableEv",
+   "dwarf": "kernel",
+   "slot": 43
+  },
+  {
+   "name": "IOInterruptEventSource_enable",
+   "class": "IOInterruptEventSource",
+   "method": "enable",
+   "linkage": "_ZN22IOInterruptEventSource6enableEv",
+   "dwarf": "kernel",
+   "slot": 42
+  },
+  {
+   "name": "IOInterruptEventSource_disable",
+   "class": "IOInterruptEventSource",
+   "method": "disable",
+   "linkage": "_ZN22IOInterruptEventSource7disableEv",
+   "dwarf": "kernel",
+   "slot": 43
+  },
+  {
+   "name": "IOMemoryDescriptor_getLength",
+   "class": "IOMemoryDescriptor",
+   "method": "getLength",
+   "linkage": "_ZNK18IOMemoryDescriptor9getLengthEv",
+   "dwarf": "kernel",
+   "slot": 57,
+   "gpu_slot": "descriptorLength"
+  },
+  {
+   "name": "IOMemoryDescriptor_getPhysicalSegment",
+   "class": "IOMemoryDescriptor",
+   "method": "getPhysicalSegment",
+   "linkage": "_ZN18IOMemoryDescriptor18getPhysicalSegmentEyPyj",
+   "dwarf": "kernel",
+   "slot": 39,
+   "gpu_slot": "getPhysicalSegment"
+  },
+  {
+   "name": "IOMemoryDescriptor_prepare",
+   "class": "IOMemoryDescriptor",
+   "method": "prepare",
+   "linkage": "_ZN18IOMemoryDescriptor7prepareEj",
+   "dwarf": "kernel",
+   "slot": 62
+  },
+  {
+   "name": "IOMemoryDescriptor_complete",
+   "class": "IOMemoryDescriptor",
+   "method": "complete",
+   "linkage": "_ZN18IOMemoryDescriptor8completeEj",
+   "dwarf": "kernel",
+   "slot": 63
+  },
+  {
+   "name": "IOMemoryDescriptor_readBytes",
+   "class": "IOMemoryDescriptor",
+   "method": "readBytes",
+   "linkage": "_ZN18IOMemoryDescriptor9readBytesEyPvy",
+   "dwarf": "kernel",
+   "slot": 60
+  },
+  {
+   "name": "IOMemoryDescriptor_writeBytes",
+   "class": "IOMemoryDescriptor",
+   "method": "writeBytes",
+   "linkage": "_ZN18IOMemoryDescriptor10writeBytesEyPKvy",
+   "dwarf": "kernel",
+   "slot": 61
+  },
+  {
+   "name": "IOMemoryDescriptor_map",
+   "class": "IOMemoryDescriptor",
+   "method": "map",
+   "linkage": "_ZN18IOMemoryDescriptor3mapEj",
+   "dwarf": "kernel",
+   "slot": 64,
+   "gpu_slot": "descriptorMap"
+  },
+  {
+   "name": "IOMemoryMap_getLength",
+   "class": "IOMemoryMap",
+   "method": "getLength",
+   "linkage": "_ZN11IOMemoryMap9getLengthEv",
+   "dwarf": "kernel",
+   "slot": 37,
+   "gpu_slot": "mapLength"
+  },
+  {
+   "name": "IOMemoryMap_getVirtualAddress",
+   "class": "IOMemoryMap",
+   "method": "getVirtualAddress",
+   "linkage": "_ZN11IOMemoryMap17getVirtualAddressEv",
+   "dwarf": "kernel",
+   "slot": 35,
+   "gpu_slot": "getVirtualAddress"
+  },
+  {
+   "name": "IOMemoryMap_getMapOptions",
+   "class": "IOMemoryMap",
+   "method": "getMapOptions",
+   "linkage": "_ZN11IOMemoryMap13getMapOptionsEv",
+   "dwarf": "kernel",
+   "slot": 40,
+   "gpu_slot": "getMapOptions"
+  },
+  {
+   "name": "IOMemoryMap_getMemoryDescriptor",
+   "class": "IOMemoryMap",
+   "method": "getMemoryDescriptor",
+   "linkage": "_ZN11IOMemoryMap19getMemoryDescriptorEv",
+   "dwarf": "kernel",
+   "slot": 39,
+   "gpu_slot": "mapDescriptor"
+  },
+  {
+   "name": "IOMemoryMap_unmap",
+   "class": "IOMemoryMap",
+   "method": "unmap",
+   "linkage": "_ZN11IOMemoryMap5unmapEv",
+   "dwarf": "kernel",
+   "slot": 41
+  },
+  {
+   "name": "IOBufferMemoryDescriptor_getBytesNoCopy",
+   "class": "IOBufferMemoryDescriptor",
+   "method": "getBytesNoCopy",
+   "linkage": "_ZN24IOBufferMemoryDescriptor14getBytesNoCopyEv",
+   "dwarf": "kernel",
+   "slot": 92,
+   "gpu_slot": "getBytesNoCopy"
+  },
+  {
+   "name": "IOBufferMemoryDescriptor_getBytesNoCopy_range",
+   "class": "IOBufferMemoryDescriptor",
+   "method": "getBytesNoCopy",
+   "linkage": "_ZN24IOBufferMemoryDescriptor14getBytesNoCopyEmm",
+   "dwarf": "kernel",
+   "slot": 93
+  },
+  {
+   "name": "IOBufferMemoryDescriptor_setLength",
+   "class": "IOBufferMemoryDescriptor",
+   "method": "setLength",
+   "linkage": "_ZN24IOBufferMemoryDescriptor9setLengthEm",
+   "dwarf": "kernel",
+   "slot": 89
+  },
+  {
+   "name": "IOMultiMemoryDescriptor_initWithDescriptors",
+   "class": "IOMultiMemoryDescriptor",
+   "method": "initWithDescriptors",
+   "linkage": "_ZN23IOMultiMemoryDescriptor19initWithDescriptorsEPP18IOMemoryDescriptorjjb",
+   "dwarf": "kernel",
+   "slot": 72
+  },
+  {
+   "name": "IODMACommand_setMemoryDescriptor",
+   "class": "IODMACommand",
+   "method": "setMemoryDescriptor",
+   "linkage": "_ZN12IODMACommand19setMemoryDescriptorEPK18IOMemoryDescriptorb",
+   "dwarf": "kernel",
+   "slot": 37,
+   "gpu_slot": "setMemoryDescriptor"
+  },
+  {
+   "name": "IODMACommand_clearMemoryDescriptor",
+   "class": "IODMACommand",
+   "method": "clearMemoryDescriptor",
+   "linkage": "_ZN12IODMACommand21clearMemoryDescriptorEb",
+   "dwarf": "kernel",
+   "slot": 38,
+   "gpu_slot": "clearMemoryDescriptor"
+  },
+  {
+   "name": "IODMACommand_prepare",
+   "class": "IODMACommand",
+   "method": "prepare",
+   "linkage": "_ZN12IODMACommand7prepareEyybb",
+   "dwarf": "kernel",
+   "slot": 40,
+   "gpu_slot": "prepare"
+  },
+  {
+   "name": "IODMACommand_complete",
+   "class": "IODMACommand",
+   "method": "complete",
+   "linkage": "_ZN12IODMACommand8completeEbb",
+   "dwarf": "kernel",
+   "slot": 41,
+   "gpu_slot": "complete"
+  },
+  {
+   "name": "IODMACommand_synchronize",
+   "class": "IODMACommand",
+   "method": "synchronize",
+   "linkage": "_ZN12IODMACommand11synchronizeEj",
+   "dwarf": "kernel",
+   "slot": 42
+  },
+  {
+   "name": "IODMACommand_genIOVMSegments",
+   "class": "IODMACommand",
+   "method": "genIOVMSegments",
+   "linkage": "_ZN12IODMACommand15genIOVMSegmentsEPyPvPj",
+   "dwarf": "kernel",
+   "slot": 43,
+   "gpu_slot": "genIOVMSegments"
+  },
+  {
+   "name": "IOMapper_mapToPhysicalAddress",
+   "class": "IOMapper",
+   "method": "mapToPhysicalAddress",
+   "linkage": "_ZN8IOMapper20mapToPhysicalAddressEy",
+   "dwarf": "kernel",
+   "slot": 271,
+   "gpu_slot": "mapToPhysicalAddress"
+  },
+  {
+   "name": "IOService_init_dict",
+   "class": "IOService",
+   "method": "init",
+   "linkage": "_ZN9IOService4initEP12OSDictionary",
+   "dwarf": "kernel",
+   "slot": 73
+  },
+  {
+   "name": "IOService_newUserClient_props",
+   "class": "IOService",
+   "method": "newUserClient",
+   "linkage": "_ZN9IOService13newUserClientEP4taskPvjP12OSDictionaryPP12IOUserClient",
+   "dwarf": "kernel",
+   "slot": 238
+  },
+  {
+   "name": "IOUserClient_initWithTask_props",
+   "class": "IOUserClient",
+   "method": "initWithTask",
+   "linkage": "_ZN12IOUserClient12initWithTaskEP4taskPvjP12OSDictionary",
+   "dwarf": "kernel",
+   "slot": 284
+  },
+  {
+   "name": "IOUserClient_clientClose",
+   "class": "IOUserClient",
+   "method": "clientClose",
+   "linkage": "_ZN12IOUserClient11clientCloseEv",
+   "dwarf": "kernel",
+   "slot": 286
+  },
+  {
+   "name": "IOUserClient_clientDied",
+   "class": "IOUserClient",
+   "method": "clientDied",
+   "linkage": "_ZN12IOUserClient10clientDiedEv",
+   "dwarf": "kernel",
+   "slot": 287
+  },
+  {
+   "name": "IOUserClient_externalMethod",
+   "class": "IOUserClient",
+   "method": "externalMethod",
+   "linkage": "_ZN12IOUserClient14externalMethodEjP25IOExternalMethodArgumentsP24IOExternalMethodDispatchP8OSObjectPv",
+   "dwarf": "kernel",
+   "slot": 266
+  }
+ ],
+ "vtables": [
+  {
+   "probe_class": "XeProbeAccelerator",
+   "superclass": "IOService",
+   "binary": "System/Library/Kernels/kernel",
+   "symbol": "__ZTV9IOService",
+   "entries": 269
+  },
+  {
+   "probe_class": "XeProbeUserClient",
+   "superclass": "IOUserClient",
+   "binary": "System/Library/Kernels/kernel",
+   "symbol": "__ZTV12IOUserClient",
+   "entries": 303
+  }
+ ],
+ "structs": [
+  {
+   "struct": "IOExternalMethodArguments",
+   "dwarf": "kernel",
+   "size": 248,
+   "fields": {
+    "scalarInput": 32,
+    "scalarInputCount": 40,
+    "structureInput": 48,
+    "structureInputSize": 56,
+    "structureInputDescriptor": 64,
+    "scalarOutput": 72,
+    "scalarOutputCount": 80,
+    "structureOutput": 88,
+    "structureOutputSize": 96,
+    "structureOutputDescriptor": 104,
+    "structureOutputDescriptorSize": 112
+   }
+  }
+ ],
+ "forbidden_classes": {
+  "IODTNVRAM": "Pinned MacKernelSDK IONVRAM.h virtual layout differs from 25G241 (sync(): SDK slot 0x11d, release DWARF 0x10b). Deliberately unprobed; any virtual call through IODTNVRAM fails T-ABI-COVER as uncovered (addendum A29)."
+ }
+}

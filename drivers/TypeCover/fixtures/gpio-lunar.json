@@ -1,0 +1,52 @@
+{
+  "provenance": {
+    "capture": "captured Surface DSDT ACPI table",
+    "note": "Sanitized static firmware description; not observed MMIO values."
+  },
+  "compatible": "INTC105F",
+  "pad_stride": 16,
+  "offsets": {
+    "pad_own": 208,
+    "padcfglock": 272,
+    "hostsw_own": 304,
+    "gpi_is": 512,
+    "gpi_ie": 528
+  },
+  "communities": [
+    {
+      "path": "\\_SB.GPI0",
+      "community": 0,
+      "pads": 48
+    },
+    {
+      "path": "\\_SB.GPI1",
+      "community": 1,
+      "pads": 65
+    },
+    {
+      "path": "\\_SB.GPI3",
+      "community": 3,
+      "pads": 66
+    },
+    {
+      "path": "\\_SB.GPI4",
+      "community": 4,
+      "pads": 8
+    },
+    {
+      "path": "\\_SB.GPI5",
+      "community": 5,
+      "pads": 67
+    }
+  ],
+  "sam_wake": {
+    "controller": "\\_SB.GPI5",
+    "pin": 40
+  },
+  "unverified": [
+    "REVID",
+    "PADBAR",
+    "ownership",
+    "interrupt routing"
+  ]
+}

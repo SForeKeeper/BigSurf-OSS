@@ -1,0 +1,56 @@
+BigSurfAccel third-party sources
+================================
+
+vendor/wtl/  WTLIntelGfx (https://github.com/watchthelight-labs/WTLIntelGfx), commit
+             ff64f8361a11a0995dae2cf5c4528752f388d5bb (refs.lock row "wtlintelgfx"), fetched with
+             tools/fetch-refs.sh into build/src-cache/wtlintelgfx. Per WTL's NOTICE (vendor/wtl/NOTICE),
+             kexts/XeGfxAccel and kexts/XeGfxAGDC are forks of NullMoth Systems' nvidia-macos-driver and are
+             under the PolyForm Noncommercial License 1.0.0 (vendor/wtl/PolyForm-Noncommercial-1.0.0.md):
+             no commercial use, keep the notices. WTL's own BSD 2-Clause licence is vendor/wtl/LICENSE-BSD-2-Clause.
+             BigSurf is source-only and for personal use.
+
+  Taken (each read in full; file headers kept):
+    kexts/XeGfxAccel/accel/iofam/*.h (22 files)           -> vendor/wtl/iofam/
+    kexts/XeGfxAccel/accel/re/IOGraphicsAccelerator2.h     -> vendor/wtl/re/
+    kexts/XeGfxAGDC/AppleGraphicsDeviceControl_re.h        -> vendor/wtl/agdc/
+    kexts/XeGfxAccel/nvrm_vram_abi.h                       -> vendor/wtl/  (framebuffer interface, PLAN §4)
+
+  src/AGDC.cpp derives its packed vendor and 0x980 reply layouts from
+    kexts/XeGfxAGDC/nvrm-agdc.cpp at the same WTL commit, Copyright (c) 2026
+    NullMoth Systems, PolyForm Noncommercial 1.0.0. See the license above.
+
+  Not taken (looked at, not vendored): accel/re/IOAccelerator.h (MacKernelSDK's IOAccelerator.h is used; D3.1 showed it equal
+    to 25G241 in all 266 inherited slots), accel/re/IOAccelDevice2.h and IOAccelSharedUserClient2.h (not
+    subclassed), accel/nvaccel_stubs.h and nvrm-accel.cpp (NVIDIA RM
+    implementation; BigSurf's classes are BigSurfAccelClasses.hpp and D3.3's sources),
+    accel/tahoe_fwd.h and gen_tahoe_fwd.py (trampolines are regenerated from abi/contract-25G241.json
+    by tools/inspect-accel-abi.py generate; nothing from WTL is run).
+
+  BigSurf changes, each marked "BigSurf:" in the file:
+    re/IOGraphicsAccelerator2.h   includes <IOKit/graphics/IOAccelerator.h> (MacKernelSDK).
+    iofam/iofam_types.h           IOAccelStereoMode, eDoSwap, eIOAccelSurfaceShapeBits, eLockType are enums
+                                  (25G241 mangles them by name; the 7 slots WTL forwarded as "retyped" now
+                                  bind to Apple's exports); includes IOAccelTypes.h instead of forward-declaring
+                                  IOAccelBounds/IOAccelSurfaceInformation/IOAccelSurfaceScaling; declares
+                                  IORangeAllocator, IOAccelDrawable2, IOAccel2DBlitRectStruc.
+    iofam/IOAccelGLContext2.h     _pure362/_pure363/_pure364/_pure367 named from AppleIntelICLGraphics.
+    iofam/IOAccel2DContext2.h     _pure362/_pure363 named from AppleIntelICLGraphics.
+  D3.3 return types, checked against the 25G241 implementations (AppleIntelICLGraphics, ICLLP framebuffer,
+  AMDRadeonX6000) and the family's callers; each line marked "BigSurf:":
+    re/IOGraphicsAccelerator2.h   getStampMemory returns IOMemoryDescriptor* (was uint64_t; same register).
+    iofam/IOAccelMemoryMap.h      releaseFromGPUPageTable returns bool (was void).
+    iofam/IOAccelEventMachineFast2.h  completeBarrier returns bool (was void).
+    iofam/IOAccelGLContext2.h     setCompatibleSurfaceMode returns bool (was void).
+    iofam/IOAccelResource2.h      calculateIOSurfaceDeviceCacheVRAMBytes returns void (was uint64_t).
+
+D3.3 kext sources (src/, BigSurfAccelMembers.hpp, Info.plist) are BigSurf's own. Read for them, not
+vendored: WTL kexts/XeGfxAccel/accel/nvrm-accel.cpp, nvaccel_stubs.h, xe/Info.plist and
+kexts/XeGfxAGDC/nvrm-agdc.cpp, xe/Info.plist. Two values come from nvrm-accel.cpp (NVAccel): the 16 KiB
+stamp buffer and the per-task GPU range (IORangeAllocator end 1<<40, first 1 MiB reserved).
+
+Class names (PLAN §3): NVAccel -> BigSurfAccel, NVDisplayMachine/Pipe -> BigSurfDisplayMachine/Pipe,
+NVSurface -> BigSurfSurface, NVEventMachine/Task/MemoryMap/Resource/SysMemory/VidMemory and the four
+contexts -> BigSurf<same>, NVDADeviceControl -> BigSurfAGDC.
+
+NullMoth nvidia-macos-driver d96eaca (refs.lock "nullmoth-gpuport", sparse gpu-port/) is fetched into
+build/src-cache for D3.6; nothing from it is vendored here.

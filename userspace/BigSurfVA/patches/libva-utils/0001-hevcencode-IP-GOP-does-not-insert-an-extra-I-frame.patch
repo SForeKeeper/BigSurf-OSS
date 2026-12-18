@@ -1,0 +1,33 @@
+From: BigSurf <bigsurf@localhost>
+Subject: [PATCH] hevcencode: make IDR + P output decodable and periodic
+
+The IP path inserts an I at intra_period - 1, immediately before the
+next IDR when both periods are equal. Use intra_period for IP-only GOPs.
+
+With --p2b 0, advertising weighted prediction from the device's feature
+capability makes P slices invalid: this tool never emits pred_weight_table.
+Disable weighted prediction in both the packed PPS and VA picture parameters
+(the latter already takes its flag from the PPS).
+
+diff --git a/encode/hevcencode.c b/encode/hevcencode.c
+index 8fde465..cf9a38b 100644
+--- a/encode/hevcencode.c
++++ b/encode/hevcencode.c
+@@ -905,7 +905,7 @@ static void fill_pps_header(
+     pps->pps_cb_qp_offset = 0;
+     pps->pps_cr_qp_offset = 0;
+     pps->pps_slice_chroma_qp_offsets_present_flag = 0;
+-    pps->weighted_pred_flag = use_features ? features.weighted_prediction : 0;
++    pps->weighted_pred_flag = 0; /* No pred_weight_table is emitted by this tool. */
+     pps->weighted_bipred_flag = 0;
+     pps->transquant_bypass_enabled_flag = use_features ? features.transquant_bypass : 0;
+     pps->entropy_coding_sync_enabled_flag = 0;
+@@ -1650,7 +1650,7 @@ void encoding2display_order(
+         *displaying_order = encoding_order - 1;
+     } else if ((intra_period != 0) && /* have I frames */
+                (encoding_order_gop >= 2) &&
+-               ((ip_period == 1 && encoding_order_gop % (intra_period - 1) == 0) || /* for IDR PPPPP IPPPP */
++               ((ip_period == 1 && encoding_order_gop % intra_period == 0) || /* for IDR PPPPP IPPPP */
+                 /* for IDR (PBB)(PBB)(IBB) */
+                 (ip_period >= 2 && ((encoding_order_gop - 1) / ip_period % ((intra_period - 1) / ip_period)) == 0))) {
+         *frame_type = FRAME_I;

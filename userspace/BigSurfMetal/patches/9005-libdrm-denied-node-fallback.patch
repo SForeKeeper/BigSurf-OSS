@@ -1,0 +1,67 @@
+--- a/xf86drm.c
++++ b/xf86drm.c
+@@ -4597,7 +4597,7 @@
+ static int
+ process_device(drmDevicePtr *device, const char *d_name,
+                int req_subsystem_type,
+-               bool fetch_deviceinfo, uint32_t flags)
++               bool fetch_deviceinfo, uint32_t flags, bool *denied)
+ {
+     struct stat sbuf;
+     char node[PATH_MAX + 1];
+@@ -4634,9 +4634,11 @@
+ 
+     switch (subsystem_type) {
+     case DRM_BUS_PCI:
+-    case DRM_BUS_VIRTIO:
+-        return drmProcessPciDevice(device, node, node_type, maj, min,
+-                                   fetch_deviceinfo, flags);
++    case DRM_BUS_VIRTIO: {
++        int result = drmProcessPciDevice(device, node, node_type, maj, min, fetch_deviceinfo, flags);
++        if (denied && (result == -EACCES || result == -EPERM)) *denied = true;
++        return result;
++    }
+     case DRM_BUS_USB:
+         return drmProcessUsbDevice(device, node, node_type, maj, min,
+                                    fetch_deviceinfo, flags);
+@@ -4801,7 +4803,7 @@
+ 
+     i = 0;
+     while ((dent = readdir(sysdir))) {
+-        ret = process_device(&d, dent->d_name, subsystem_type, true, flags);
++        ret = process_device(&d, dent->d_name, subsystem_type, true, flags, NULL);
+         if (ret)
+             continue;
+ 
+@@ -4925,6 +4927,7 @@
+     DIR *sysdir;
+     struct dirent *dent;
+     int ret, i, node_count, device_count;
++    bool denied_node = false;
+ 
+     if (drm_device_validate_flags(flags))
+         return -EINVAL;
+@@ -4945,7 +4948,7 @@
+ 
+     i = 0;
+     while ((dent = readdir(sysdir))) {
+-        ret = process_device(&device, dent->d_name, -1, devices != NULL, flags);
++        ret = process_device(&device, dent->d_name, -1, devices != NULL, flags, &denied_node);
+         BS_DRM_DIAG("enum-node name=%s result=%d errno=%d", dent->d_name, ret, errno);
+         if (ret)
+             continue;
+@@ -4977,7 +4980,13 @@
+     }
+ 
+     closedir(sysdir);
+-
++#ifdef __APPLE__
++    if (device_count == 0 && denied_node) {
++        ret = drm_darwin_sandbox_devices(flags, devices, max_devices);
++        BS_DRM_DIAG("enum-denied-fallback result=%d errno=%d", ret, errno);
++        return ret;
++    }
++#endif
+     if (devices != NULL) {
+         ret = MIN2(device_count, max_devices);
+         BS_DRM_DIAG("enum-result result=%d errno=%d", ret, errno);

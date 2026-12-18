@@ -1,0 +1,1 @@
+/usr/bin/sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "SELECT count(*) FROM access WHERE service='kTCCServiceScreenCapture' AND client='dev.lizardbyte.sunshine' AND client_type=0;"	# Surface macOS 26.7.1 25G241, read-only root capture

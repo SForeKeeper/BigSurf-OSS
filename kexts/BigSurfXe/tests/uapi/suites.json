@@ -1,0 +1,111 @@
+[
+  {
+    "name": "uapi-transport",
+    "sources": [
+      "glue/core/UapiGate.cpp",
+      "glue/core/OpenTable.cpp",
+      "glue/core/UapiFilter.cpp",
+      "tests/uapi/HostCommands.c",
+      "tests/uapi/UapiTests.cpp"
+    ],
+    "flags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "uapi-transport-tsan",
+    "sources": [
+      "glue/core/UapiGate.cpp",
+      "glue/core/OpenTable.cpp",
+      "glue/core/UapiFilter.cpp",
+      "tests/uapi/HostCommands.c",
+      "tests/uapi/UapiTests.cpp"
+    ],
+    "flags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "thread"
+  },
+  {
+    "name": "uapi-drm-client",
+    "sources": [
+      "glue/core/DrmClientCore.cpp",
+      "tests/uapi/HostCommands.c",
+      "tests/uapi/DrmClientTests.cpp"
+    ],
+    "flags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "uapi-drm-client-tsan",
+    "sources": [
+      "glue/core/DrmClientCore.cpp",
+      "tests/uapi/HostCommands.c",
+      "tests/uapi/DrmClientTests.cpp"
+    ],
+    "flags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "thread"
+  },
+  {
+    "name": "uapi-abi-user",
+    "sources": [
+      "tests/uapi/abi_user.c"
+    ],
+    "flags": [
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "uapi-drm-nub",
+    "sources": [
+      "glue/xnu/uapi/BigSurfXeDrmNub.cpp",
+      "tests/uapi/NubTests.cpp"
+    ],
+    "flags": [
+      "-Ikexts/BigSurfXe/tests/uapi/nub-stubs",
+      "-Ikexts/BigSurfXe/glue/core",
+      "-Ikexts/BigSurfXe/glue/include",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "uapi-busy",
+    "sources": [
+      "tests/uapi/BusyTests.cpp"
+    ],
+    "flags": [
+      "-Ikexts/BigSurfXe/glue/include",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<array>
+	<dict>
+		<key>IOClass</key>
+		<string>IONDRVFramebuffer</string>
+		<key>IOFBDependentID</key>
+		<integer>4294968001</integer>
+		<key>IOFramebufferOpenGLIndex</key>
+		<integer>0</integer>
+		<key>IOObjectClass</key>
+		<string>IONDRVFramebuffer</string>
+		<key>IOProviderClass</key>
+		<string>IOPCIDevice</string>
+		<key>IORegistryEntryName</key>
+		<string>display</string>
+	</dict>
+</array>
+</plist>

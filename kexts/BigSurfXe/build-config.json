@@ -1,0 +1,1627 @@
+{
+  "schema": 1,
+  "comment": [
+    "Read by tools/build-xe.py (X4) and tools/preflight-xe.py audit_dependencies (T-CONFIG, T-CONFIG-OFF).",
+    "Paths are kext-relative (PLAN.md D8) and resolve inside <work>/src. Tokens: @gen = <work>/gen,",
+    "@mks = <deps>/MacKernelSDK/Headers, @sdk = xcrun --show-sdk-path, @work = the build work directory.",
+    "Sources are globs so that glue chunks add files without editing this file (PLAN.md section 2).",
+    "Flag or define changes go through the X4 owner."
+  ],
+  "target": "x86_64-apple-macos11.0",
+  "c_flags": [
+    "-target",
+    "x86_64-apple-macos11.0",
+    "-isysroot",
+    "@sdk",
+    "-nostdinc",
+    "-std=gnu11",
+    "-mkernel",
+    "-mno-red-zone",
+    "-mcmodel=kernel",
+    "-mno-sse",
+    "-mno-sse2",
+    "-mno-mmx",
+    "-msoft-float",
+    "-fno-vectorize",
+    "-fno-slp-vectorize",
+    "-fno-builtin",
+    "-fno-common",
+    "-fno-strict-aliasing",
+    "-fno-strict-overflow",
+    "-fno-delete-null-pointer-checks",
+    "-fms-extensions",
+    "-fno-stack-protector",
+    "-fno-asynchronous-unwind-tables",
+    "-fvisibility=hidden",
+    "-O2",
+    "-gline-tables-only",
+    "-ffile-prefix-map=@work=/bigsurf-xe"
+  ],
+  "c_flags_notes": {
+    "source": "build-plan.md 3.2 (NullMoth cc-xe.sh:17-20 + tools/build-power.py:127-136) adjusted by PLAN-ADDENDA A20",
+    "no -fapple-kext": "A20: -fapple-kext is a C++ ABI switch (kext vtables); NullMoth passed it to C units where it has no effect",
+    "-Werror": "glue units only (warning_policy); vendored units report their warnings in build.json"
+  },
+  "cxx_flags": [
+    "-target",
+    "x86_64-apple-macos11.0",
+    "-isysroot",
+    "@sdk",
+    "-nostdinc",
+    "-std=gnu++17",
+    "-fno-rtti",
+    "-mkernel",
+    "-fapple-kext",
+    "-mno-red-zone",
+    "-mcmodel=kernel",
+    "-mno-sse",
+    "-mno-sse2",
+    "-mno-mmx",
+    "-msoft-float",
+    "-fno-vectorize",
+    "-fno-slp-vectorize",
+    "-O2",
+    "-gline-tables-only",
+    "-fvisibility=hidden",
+    "-fno-common",
+    "-fno-exceptions",
+    "-fno-builtin",
+    "-fno-asynchronous-unwind-tables",
+    "-fno-stack-protector",
+    "-ffile-prefix-map=@work=/bigsurf-xe"
+  ],
+  "cxx_flags_notes": {
+    "source": "build-plan.md 3.5: tools/test-display.py:96-107 kernel_flags with -std=gnu++17 (PLAN.md D26); -nostdlib dropped (link-only option)",
+    "defines": "-DKERNEL -D_KERNEL only; no KERNEL_PRIVATE/DRIVER_PRIVATE/APPLE/NeXT (build-plan.md 3.5)"
+  },
+  "asm_flags": [
+    "-target",
+    "x86_64-apple-macos11.0",
+    "-isysroot",
+    "@sdk",
+    "-c"
+  ],
+  "defines": [
+    "-D_KERNEL",
+    "-DKERNEL",
+    "-DKERNEL_PRIVATE",
+    "-DLINUXKPI_VERSION=61400",
+    "-DNMXKPI=1",
+    "-DBIGSURF_XE=1"
+  ],
+  "cxx_defines": [
+    "-DKERNEL",
+    "-D_KERNEL"
+  ],
+  "glue_identity_defines": {
+    "BSXE_BUILD_ID": "input_digest",
+    "BSXE_GLUE_SHA256": "glue_sha256",
+    "BSXE_FORK_SHA256": "fork_sha256",
+    "notes": "defined as quoted strings for every glue unit (C and C++); input_digest = build.json input_digest, glue_sha256 = SHA-256 over sorted (kext-relative path, SHA-256) of every file under kexts/BigSurfXe/glue, fork_sha256 = SHA-256 of kexts/BigSurfXe/fork_edits.py. All three are functions of the build inputs, so T-REPRO holds (REVIEW-1 C12)"
+  },
+  "stage_profiles": {
+    "d0": {
+      "BSXE_MAX_STAGE": 1,
+      "exclude": [
+        "glue/xnu/uapi/*.cpp",
+        "glue/xnu/uapi/*.c",
+        "glue/core/UapiGate.cpp",
+        "glue/core/OpenTable.cpp",
+        "glue/core/UapiFilter.cpp",
+        "glue/core/DrmClientCore.cpp"
+      ]
+    },
+    "d1": {
+      "BSXE_MAX_STAGE": 6,
+      "exclude": [
+        "glue/xnu/uapi/*.cpp",
+        "glue/xnu/uapi/*.c",
+        "glue/core/UapiGate.cpp",
+        "glue/core/OpenTable.cpp",
+        "glue/core/UapiFilter.cpp",
+        "glue/core/DrmClientCore.cpp"
+      ]
+    },
+    "d2": {
+      "BSXE_MAX_STAGE": 6,
+      "BSXE_UAPI": 1,
+      "exclude": [
+        "shim/nullmoth/xnu/nmx_devfs.cpp"
+      ],
+      "replaced": [
+        "shim/nullmoth/xnu/nmx_devfs.cpp"
+      ]
+    },
+    "disp": {
+      "BSXE_MAX_STAGE": 6,
+      "BSXE_UAPI": 1,
+      "exclude": [
+        "shim/nullmoth/xnu/nmx_devfs.cpp"
+      ],
+      "replaced": [
+        "shim/nullmoth/xnu/nmx_devfs.cpp"
+      ],
+      "config": {
+        "DRM_XE_DISPLAY": "1",
+        "DRM_MIPI_DSI": "1",
+        "DRM_CLIENT": "1"
+      },
+      "display_probe": "pre-checks",
+      "config_off": [
+        "BACKLIGHT_CLASS_DEVICE"
+      ],
+      "firmware_lock": "firmware-disp/firmware.lock",
+      "group_overrides": {
+        "xe": {
+          "includes": [
+            "glue",
+            "xe_override",
+            "lkpi",
+            "xe_dirs",
+            "xe_display",
+            "compat_c",
+            "mks"
+          ],
+          "force_include_sets": [
+            "xe",
+            "display"
+          ],
+          "defines": [
+            "-Ddrm_i915_private=xe_device"
+          ]
+        },
+        "xe-glue": {
+          "includes": [
+            "glue",
+            "xe_override",
+            "lkpi",
+            "xe_dirs",
+            "xe_display",
+            "compat_c",
+            "mks"
+          ],
+          "force_include_sets": [
+            "xe",
+            "display"
+          ],
+          "defines": [
+            "-Ddrm_i915_private=xe_device"
+          ]
+        },
+        "glue-cxx": {
+          "includes": [
+            "glue_cxx",
+            "compat_cxx",
+            "mks_cxx",
+            "nmx_boundary",
+            "kms_cxx"
+          ]
+        }
+      },
+      "groups": [
+        {
+          "name": "xe-display",
+          "lang": "c",
+          "origin": "vendored",
+          "unit": "xe",
+          "sources": [
+            "vendor/linux-6.14/drivers/gpu/drm/xe/display/*.c",
+            "vendor/linux-6.14/drivers/gpu/drm/xe/display/ext/*.c"
+          ],
+          "force_include_sets": [
+            "xe",
+            "display"
+          ],
+          "defines": [
+            "-Ddrm_i915_private=xe_device"
+          ],
+          "includes": [
+            "glue",
+            "xe_override",
+            "lkpi",
+            "xe_dirs",
+            "xe_display",
+            "compat_c",
+            "mks"
+          ]
+        },
+        {
+          "name": "i915-display",
+          "lang": "c",
+          "origin": "vendored",
+          "unit": "xe",
+          "sources": [
+            "vendor/drm-kmod/drivers/gpu/drm/i915/display/*.c",
+            "vendor/drm-kmod/drivers/gpu/drm/i915/soc/*.c"
+          ],
+          "force_include_sets": [
+            "xe",
+            "display"
+          ],
+          "defines": [
+            "-Ddrm_i915_private=xe_device"
+          ],
+          "includes": [
+            "glue",
+            "xe_override",
+            "lkpi",
+            "xe_dirs",
+            "xe_display",
+            "compat_c",
+            "mks"
+          ]
+        },
+        {
+          "name": "display-glue",
+          "lang": "c",
+          "origin": "glue",
+          "unit": "xe",
+          "sources": [
+            "glue/display/*.c",
+            "glue/xe/bsxe_kms_bridge.c",
+            "glue/xe/bsxe_kms_fb.c",
+            "glue/xe/bsxe_display_xe.c"
+          ],
+          "force_include_sets": [
+            "xe",
+            "display"
+          ],
+          "defines": [
+            "-Ddrm_i915_private=xe_device"
+          ],
+          "includes": [
+            "glue",
+            "xe_override",
+            "lkpi",
+            "xe_dirs",
+            "xe_display",
+            "compat_c",
+            "mks"
+          ]
+        },
+        {
+          "name": "drm-kms-helper",
+          "lang": "c",
+          "origin": "vendored",
+          "unit": "drm",
+          "sources": [
+            "vendor/drm-kmod/drivers/gpu/drm/drm_atomic_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_atomic_state_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_crtc_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_damage_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_flip_work.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_gem_atomic_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_gem_framebuffer_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_modeset_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_plane_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_probe_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_self_refresh_helper.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_mipi_dsi.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_client.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_client_event.c",
+            "vendor/drm-kmod/drivers/gpu/drm/drm_client_modeset.c"
+          ],
+          "includes": [
+            "lkpi",
+            "compat_c",
+            "mks"
+          ]
+        },
+        {
+          "name": "drm-display-helper",
+          "lang": "c",
+          "origin": "vendored",
+          "unit": "drm",
+          "sources": [
+            "vendor/drm-kmod/drivers/gpu/drm/display/*.c"
+          ],
+          "includes": [
+            "lkpi",
+            "compat_c",
+            "mks"
+          ]
+        },
+        {
+          "name": "display-glue-cxx",
+          "lang": "cxx",
+          "origin": "glue",
+          "sources": [
+            "glue/xnu/uapi/bsxe_kms_nub.cpp",
+            "glue/xnu/probe/TakeoverChecks.cpp",
+            "glue/xnu/probe/bsxe_kms_takeover.cpp",
+            "glue/xnu/display/DisplayTakeover.cpp",
+            "glue/xnu/display/bsxe_display_xnu.cpp"
+          ],
+          "includes": [
+            "glue_cxx",
+            "compat_cxx",
+            "mks_cxx",
+            "nmx_boundary",
+            "kms_cxx"
+          ]
+        }
+      ],
+      "vendored_warning_notes": [
+        {
+          "unit": "vendor/drm-kmod/drivers/gpu/drm/i915/display/intel_audio.c",
+          "flag": "-Wunused-function",
+          "counts": {
+            "21": 5
+          },
+          "reason": "audio component callbacks whose ops table drm-kmod compiles out for non-Linux (intel_audio.c:1242)"
+        },
+        {
+          "unit": "vendor/drm-kmod/drivers/gpu/drm/i915/display/intel_bios.c",
+          "flag": "-Wgnu-folding-constant",
+          "counts": {
+            "21": 2
+          },
+          "reason": "upstream const-sized arrays clang folds as an extension; same code as Linux"
+        },
+        {
+          "unit": "vendor/drm-kmod/drivers/gpu/drm/i915/display/intel_dp.c",
+          "flag": "-Wgnu-folding-constant",
+          "counts": {
+            "21": 1
+          },
+          "reason": "upstream const-sized array clang folds as an extension; same code as Linux"
+        },
+        {
+          "unit": "vendor/drm-kmod/drivers/gpu/drm/i915/display/intel_display.c",
+          "flag": "-Wformat-security",
+          "counts": {
+            "21": 1
+          },
+          "reason": "upstream passes a chip-name variable as a format string (intel_display.c:5298); same code as Linux"
+        },
+        {
+          "unit": "vendor/drm-kmod/drivers/gpu/drm/i915/display/intel_display_device.c",
+          "flag": "-Winitializer-overrides",
+          "counts": {
+            "21": 10
+          },
+          "reason": "platform descriptor tables override inherited template fields by design"
+        },
+        {
+          "unit": "vendor/drm-kmod/drivers/gpu/drm/i915/display/intel_hdmi.c",
+          "flag": "-Wunused-variable",
+          "counts": {
+            "21": 1
+          },
+          "reason": "intel_hdmi is used only as cec_notifier_set_phys_addr argument (intel_hdmi.c:2539), a LinuxKPI macro that discards it (CEC off)"
+        }
+      ],
+      "notes": "disp (#107 S0a): d2 plus CONFIG_DRM_XE_DISPLAY and the xe display source set (xe/display, i915 display/soc, DRM KMS and display helpers). Display is still not probed (E-DISP-1, probe_display=false). Compile probe: S5 T-CONFIG-OFF refuses DRM_XE_DISPLAY until S0b. S2 B3 (PLAN-s2-bridge.md): CONFIG_DRM_CLIENT with drm_client/drm_client_event/drm_client_modeset (group drm-kms-helper), the KMS bridge glue/xe/bsxe_kms_bridge.c and bsxe_kms_fb.c (group display-glue), its nub side glue/xnu/uapi/bsxe_kms_nub.cpp (group display-glue-cxx) and include set kms_cxx for every glue C++ unit (BigSurfXeDrmNub's KMS hook). S2 B4: fork edit E-DISP-INIT, glue/xnu/probe/TakeoverChecks.cpp and bsxe_kms_takeover.cpp (group display-glue-cxx)."
+    }
+  },
+  "stage_profile_default": "d1",
+  "stage_profile_notes": "Highest stage the service accepts (glue/xnu/service/ServiceInternal.hpp BSXE_MAX_STAGE; stages above are refused with EINVAL, ev=refused). build-xe.py --stage-profile d0|d1 selects one (default stage_profile_default) and passes -DBSXE_MAX_STAGE=<n> to every glue C++ unit and the audit_abi flags; the profile name is part of input_digest and recorded in build.json (stage_profile, max_stage). d1 is the default since X13 landed the stage bodies (PLAN-ADDENDA A26, A42); tools/test-gpu-xe.py host --with-build and prepare-xe-kit.py therefore build and check the D1 candidate without a flag; a D0-only candidate is built with --stage-profile d0. D2 (#98): d2 builds the D1 stages plus sub-stage U, the userspace window: -DBSXE_UAPI=1 for every C unit (vendored and glue: the fork edits E-D2-* are written under #if BSXE_UAPI) and every glue C++ unit, wedged_mode=2 in glue/xe/bsxe_xe_module.c (OD4; since #100 every profile has Linux's 1 and 2 is the boot-arg bigsurf-xe-wedged-mode=2), and glue/xnu/uapi/bsxe_devfs.cpp in place of the vendored shim/nullmoth/xnu/nmx_devfs.cpp. K2 adds the uAPI transport units: glue/core/UapiGate, OpenTable and UapiFilter (glue-cxx) and glue/xnu/uapi/*.c (xe-glue: compiled with the kernel uAPI headers), all excluded from d0/d1. K3 adds glue/core/DrmClientCore (the IOKit DRM client core; its XNU adapter glue/xnu/uapi/BigSurfXeAccel.cpp is covered by the glue/xnu/uapi patterns), also excluded from d0/d1. Each profile's `exclude` lists kext-relative paths (fnmatch) never compiled in that profile, and every pattern must match a source; `replaced` adds to the top-level replaced list for that profile. d0/d1 never compile glue/xnu/uapi and pass no BSXE_UAPI, so their units and flags are those of the D1 builds",
+  "units": {
+    "linuxkpi": {
+      "defines": [
+        "-DKBUILD_MODNAME=\"linuxkpi\"",
+        "-DLINUXKPI_PARAM_PREFIX=compat_"
+      ],
+      "source": "build-plan.md 3.2 unit table (WTL score.py make_cflags)"
+    },
+    "dmabuf": {
+      "defines": [
+        "-DKBUILD_MODNAME=\"dmabuf\""
+      ],
+      "source": "drm-kmod dmabuf/Makefile:39"
+    },
+    "drm": {
+      "defines": [
+        "-DKBUILD_MODNAME=\"drm\"",
+        "-DLINUXKPI_PARAM_PREFIX=drm_",
+        "-DDRM_SYSCTL_PARAM_PREFIX=_dri"
+      ],
+      "source": "drm-kmod drm/Makefile:190-191"
+    },
+    "ttm": {
+      "defines": [
+        "-DKBUILD_MODNAME=\"ttm\"",
+        "-DLINUXKPI_PARAM_PREFIX=ttm_",
+        "-DDRM_SYSCTL_PARAM_PREFIX=_ttm"
+      ],
+      "source": "drm-kmod ttm/Makefile:58-59"
+    },
+    "xe": {
+      "defines": [
+        "-DKBUILD_MODNAME=\"xe\"",
+        "-DLINUXKPI_PARAM_PREFIX=xe_",
+        "-DDRM_SYSCTL_PARAM_PREFIX=_xe"
+      ],
+      "source": "NullMoth cc-xe.sh:30"
+    }
+  },
+  "config": {
+    "DRM_EXEC": "1",
+    "DRM_GPUVM": "1",
+    "ARCH_HAVE_NMI_SAFE_CMPXCHG": "1",
+    "BACKLIGHT_CLASS_DEVICE": "1",
+    "DMI": "1",
+    "MTRR": "1",
+    "NEED_SG_DMA_LENGTH": "1",
+    "PCI": "1",
+    "PM": "1",
+    "PM_SLEEP": "1",
+    "SMP": "1",
+    "SUSPEND": "1",
+    "ACPI": "1",
+    "ACPI_SLEEP": "1",
+    "X86": "1",
+    "X86_PAT": "1",
+    "64BIT": "1",
+    "AS_MOVNTDQA": "1",
+    "X86_64": "1",
+    "DRM_XE": "1",
+    "DRM_XE_FORCE_PROBE": "\"\"",
+    "DRM_XE_JOB_TIMEOUT_MAX": "10000",
+    "DRM_XE_JOB_TIMEOUT_MIN": "1",
+    "DRM_XE_TIMESLICE_MAX": "10000000",
+    "DRM_XE_TIMESLICE_MIN": "1",
+    "DRM_XE_PREEMPT_TIMEOUT": "640000",
+    "DRM_XE_PREEMPT_TIMEOUT_MAX": "10000000",
+    "DRM_XE_PREEMPT_TIMEOUT_MIN": "1",
+    "DRM_XE_ENABLE_SCHEDTIMEOUT_LIMIT": "1"
+  },
+  "config_notes": {
+    "source": "build-plan.md 3.3: drm-kmod kconfig.mk (amd64, NO_FBDEV) minus NullMoth's gen_flags.py:5-12 exclusions and BigSurf's drops, plus 6.14 xe Kconfig.profile defaults (cc-xe.sh:26-29)",
+    "values": "passed as -DCONFIG_<name>=<value> argv words without shell quoting (build-plan.md 3.2: DRM_XE_FORCE_PROBE must reach clang as the two-character literal)"
+  },
+  "config_off": [
+    "DRM_XE_DISPLAY",
+    "PCI_IOV",
+    "HMM_MIRROR",
+    "HWMON",
+    "DEBUG_FS",
+    "DRM_XE_KUNIT_TEST",
+    "DRM_XE_DEBUG",
+    "DRM_XE_DEBUG_VM",
+    "DRM_XE_DEBUG_MEM",
+    "DRM_XE_DEBUG_SRIOV",
+    "DRM_XE_LARGE_GUC_BUFFER",
+    "DRM_XE_USERPTR_INVAL_INJECT",
+    "DRM_XE_WERROR",
+    "APERTURE_HELPERS",
+    "DRM_CLIENT",
+    "DRM_PANIC",
+    "COMPAT",
+    "PROC_FS",
+    "VIDEO_CMDLINE",
+    "DRM_I915_FORCE_PROBE",
+    "DRM_PANIC_FOREGROUND_COLOR",
+    "DRM_PANIC_BACKGROUND_COLOR",
+    "DRM_PANIC_SCREEN",
+    "DRM_DRAW",
+    "FB",
+    "DRM_FBDEV_EMULATION",
+    "DRM_FBDEV_OVERALLOC",
+    "DRM_CLIENT_DEFAULT_FBDEV",
+    "DRM_CLIENT_DEFAULT",
+    "DRM_CLIENT_SETUP",
+    "DRM_MIPI_DSI",
+    "DRM_PANEL_ORIENTATION_QUIRKS",
+    "DRM_PANEL_BACKLIGHT_QUIRKS",
+    "DRM_DISPLAY_DP_TUNNEL",
+    "AGP",
+    "ARM",
+    "ARM64",
+    "CPU_LOONGSON64",
+    "LOONGARCH",
+    "MIPS",
+    "PPC",
+    "UML",
+    "NOT_COHERENT_CACHE",
+    "OF",
+    "DCACHE_WORD_ACCESS",
+    "HAVE_EFFICIENT_UNALIGNED_ACCESS",
+    "PGTABLE_LEVELS",
+    "SWIOTLB",
+    "DEBUG_MUTEXES",
+    "LOCKDEP",
+    "PROVE_LOCKING",
+    "DRM_DEBUG_MM",
+    "DRM_DEBUG_MODESET_LOCK",
+    "DRM_USE_DYNAMIC_DEBUG",
+    "DRM_EXPORT_FOR_TESTS",
+    "DRM_TTM_KUNIT_TEST",
+    "DRM_XE_DEBUG_MEMIRQ",
+    "NO_MUTEX_SKIP",
+    "NO_RCU_SKIP",
+    "SPIN_SKIP",
+    "DRM",
+    "DRM_ACCEL",
+    "DRM_LOAD_EDID_FIRMWARE",
+    "DRM_PANEL",
+    "DRM_PANEL_BRIDGE",
+    "DRM_PRIVACY_SCREEN",
+    "VIDEOMODE_HELPERS",
+    "VGA_SWITCHEROO",
+    "DEV_COREDUMP",
+    "INTEL_MEI_GSC_PROXY",
+    "MMU_NOTIFIER",
+    "PCI_MSI",
+    "DRM_KMS_HELPER",
+    "DRM_DISPLAY_DP_AUX_CEC",
+    "DRM_DISPLAY_DP_AUX_CHARDEV",
+    "DRM_DEBUG_DP_MST_TOPOLOGY_REFS",
+    "DRM_I915_DEBUG",
+    "DRM_I915_DEBUG_RUNTIME_PM",
+    "DRM_I915_DEBUG_VBLANK_EVADE",
+    "DRM_I915_CAPTURE_ERROR",
+    "DRM_I915_DP_TUNNEL",
+    "FB_DEFERRED_IO",
+    "FRAMEBUFFER_CONSOLE",
+    "INTEL_MEI_HDCP",
+    "PMIC_OPREGION",
+    "PREEMPT_COUNT",
+    "VGA_ARB",
+    "DRM_KUNIT_TEST"
+  ],
+  "config_off_notes": {
+    "required": "the first 14 names are build-plan.md 3.3 'explicitly off' (preflight-xe REQUIRED_OFF)",
+    "dropped": "DRM_CLIENT .. DRM_DISPLAY_DP_TUNNEL: in drm-kmod kconfig.mk but dropped by build-plan.md 3.3 (NullMoth gen_flags.py:5-12 exclusions; DRM_I915_* for BigSurf)",
+    "other_arch": "AGP .. OF: other architectures or bus types; kconfig.mk sets none of them for amd64",
+    "arch_tuning": "DCACHE_WORD_ACCESS, HAVE_EFFICIENT_UNALIGNED_ACCESS, PGTABLE_LEVELS, SWIOTLB: Linux arch Kconfig selections that drm-kmod kconfig.mk does not set; the LinuxKPI fallbacks are used as on FreeBSD",
+    "debug": "DEBUG_MUTEXES .. DRM_XE_DEBUG_MEMIRQ: debug, lockdep and KUnit options, off as in a release build",
+    "freebsd_switches": "NO_MUTEX_SKIP, NO_RCU_SKIP, SPIN_SKIP: FreeBSD kernel options tested by vendored freebsd-src headers; unset as in GENERIC",
+    "features": "DRM .. PCI_MSI: features drm-kmod kconfig.mk leaves undefined on amd64 (the build is the drm-kmod configuration); with DRM_PANEL off drm_panel.c still compiles (build-plan.md 2.2), DEV_COREDUMP off leaves xe devcoredump capture inert, MMU_NOTIFIER off is NullMoth's userptr-by-pinning model (nmx_xe_hmm.c), PCI_MSI is a Linux arch switch the LinuxKPI MSI path does not test",
+    "scan": "every name after the first 14 was found by the T-CONFIG scan of the first X4 build (2026-11-03) and decided as listed; a new name fails T-CONFIG until it is decided here",
+    "display.DRM_KMS_HELPER": "only gates the drm_panel DP AUX backlight (drm_dp_helper.h:766); i915 drives AUX backlight itself (intel_dp_aux_backlight.c)",
+    "display.DRM_DISPLAY_DP_AUX_CEC": "CEC over DP AUX (drm_dp_cec.c, not vendored); no CEC on macOS",
+    "display.DRM_DISPLAY_DP_AUX_CHARDEV": "/dev/drm_dp_aux* character devices (drm_dp_aux_dev.c, not vendored); a Linux debug interface",
+    "display.DRM_DEBUG_DP_MST_TOPOLOGY_REFS": "MST topology reference-count tracing (debug)",
+    "display.DRM_I915_DEBUG": "i915 debug checks; off as in a release build (preflight refuses DRM_I915_* on)",
+    "display.DRM_I915_DEBUG_RUNTIME_PM": "runtime-PM wakeref tracking (debug)",
+    "display.DRM_I915_DEBUG_VBLANK_EVADE": "vblank-evasion timing histogram (debug)",
+    "display.DRM_I915_CAPTURE_ERROR": "i915 GPU error capture; xe has its own devcoredump and xe display does not build the i915 capture",
+    "display.DRM_I915_DP_TUNNEL": "DP tunnelling over Thunderbolt/USB4 BW allocation (#69); 6.14 xe has no intel_dp_tunnel.o",
+    "display.FB_DEFERRED_IO": "fbdev deferred I/O; FBDEV emulation is off",
+    "display.FRAMEBUFFER_CONSOLE": "Linux fbcon; xe_plane_initial.c:118 then keeps no takeover-for-console special case",
+    "display.INTEL_MEI_HDCP": "MEI HDCP firmware interface; HDCP is not offered (intel_hdcp.c:2350 takes the non-MEI path)",
+    "display.PMIC_OPREGION": "ACPI PMIC OpRegion for DSI panel power (intel_dsi_vbt.c:562); this Surface has no DSI panel",
+    "display.PREEMPT_COUNT": "Linux preempt counter; only combined with DRM_I915_DEBUG in i915_utils.h:273",
+    "display.VGA_ARB": "Linux VGA arbiter; macOS has none, LinuxKPI vgaarb.h:104-107 then makes vga_get/vga_put (intel_vga.c:38,97) no-ops",
+    "display.DRM_KUNIT_TEST": "KUnit tests of the DRM core; drm_client_modeset.c (#107 S2 B3) includes tests/drm_client_modeset_test.c under it, which is not vendored"
+  },
+  "force_includes": {
+    "c": [
+      "@gen/compat/c/bsxe_shadow.h",
+      "shim/nullmoth/bsdcompat/include/nmxkpi_prelude.h",
+      "vendor/freebsd-src/sys/compat/linuxkpi/common/include/linux/compiler_types.h",
+      "vendor/freebsd-src/sys/compat/linuxkpi/common/include/linux/kconfig.h",
+      "shim/nullmoth/bsdcompat/include/nmxkpi_post.h"
+    ],
+    "xe": [
+      "shim/nullmoth/override/xe/nmx_xe_compat.h",
+      "glue/include/bsxe_xe_compat.h"
+    ],
+    "source": "build-plan.md 3.2 (NullMoth cc-xe.sh:21-22); PLAN.md section 2 bsxe_xe_compat.h",
+    "display": [
+      "glue/include/bsxe_display_compat.h"
+    ]
+  },
+  "include_sets": {
+    "glue": [
+      {
+        "dir": "glue/include",
+        "system": false
+      }
+    ],
+    "xe_override": [
+      {
+        "dir": "shim/nullmoth/override/xe",
+        "system": true
+      }
+    ],
+    "lkpi": [
+      {
+        "dir": "shim/nullmoth/override/include",
+        "system": true
+      },
+      {
+        "dir": "shim/nullmoth/bsdcompat/include",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/linuxkpi/bsd/include",
+        "system": true
+      },
+      {
+        "dir": "vendor/freebsd-src/sys/compat/linuxkpi/common/include",
+        "system": true
+      },
+      {
+        "dir": "vendor/freebsd-src/sys/compat/linuxkpi/dummy/include",
+        "system": true
+      },
+      {
+        "dir": "vendor/freebsd-src/sys",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/include",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/include/drm",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/include/uapi",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/include/uapi/drm",
+        "system": true,
+        "source": "PLAN-ADDENDA A9: 6.14 xe_drm.h does #include \"drm.h\""
+      },
+      {
+        "dir": "vendor/linux-6.14/include/uapi",
+        "system": true
+      },
+      {
+        "dir": "vendor/linux-6.14/include",
+        "system": true,
+        "source": "build-plan.md 3.2 item 10: xe includes <uapi/drm/xe_drm.h>"
+      },
+      {
+        "dir": "vendor/drm-kmod/drivers/gpu/drm",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/drivers/gpu",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/drivers",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/drivers/gpu/drm/scheduler",
+        "system": true
+      }
+    ],
+    "xe_dirs": [
+      {
+        "dir": "vendor/linux-6.14/drivers/gpu/drm/xe",
+        "system": true
+      },
+      {
+        "dir": "@gen",
+        "system": true,
+        "source": "<generated/xe_wa_oob.h> (step S3)"
+      }
+    ],
+    "compat_c": [
+      {
+        "dir": "@gen/compat/c",
+        "system": true,
+        "source": "compat_headers wrappers; just ahead of MacKernelSDK so a wrapper's #include_next reaches it"
+      }
+    ],
+    "compat_cxx": [
+      {
+        "dir": "@gen/compat/cxx",
+        "system": true,
+        "source": "compat_headers wrappers"
+      }
+    ],
+    "mks": [
+      {
+        "dir": "@mks",
+        "system": true,
+        "source": "build-plan.md 3.2 item 13: last, as NullMoth puts Kernel.framework/Headers last"
+      }
+    ],
+    "nmx_boundary": [
+      {
+        "dir": "shim/nullmoth/bsdcompat/include",
+        "system": true,
+        "source": "PLAN-ADDENDA A24: the bsdcompat/include nmx_xnu.h (6-argument nmx_xnu_map_user, matching nmx_devfs.cpp) is the one NullMoth's ccxx.sh copies into nmxxnu/ on every build; the vendored nmxxnu/ copy is stale (5-argument form) and is not searched. Placed after MacKernelSDK so XNU's own headers win every name both trees carry"
+      }
+    ],
+    "glue_cxx": [
+      {
+        "dir": "glue/include",
+        "system": false
+      },
+      {
+        "dir": "glue/core",
+        "system": false
+      },
+      {
+        "dir": "glue/xnu/platform",
+        "system": false,
+        "optional": true
+      },
+      {
+        "dir": "glue/xnu/service",
+        "system": false,
+        "optional": true
+      },
+      {
+        "dir": "glue/selftest",
+        "system": false,
+        "optional": true,
+        "source": "glue/xnu/service/BigSurfXe.cpp includes bsxe_selftest.h (X6 calls the X11 runner)"
+      },
+      {
+        "dir": "glue/xnu/probe",
+        "system": false,
+        "optional": true
+      },
+      {
+        "dir": "glue/stages",
+        "system": false,
+        "optional": true
+      },
+      {
+        "dir": "drivers/GPU",
+        "system": false,
+        "source": "PLAN-ADDENDA A42: GpuRegisters.hpp/GpuMemory.hpp for glue/xnu/probe ProbeLnl (LnlRegisters), copied by build-xe.py from repo_sources"
+      }
+    ],
+    "mks_cxx": [
+      {
+        "dir": "@mks",
+        "system": false,
+        "source": "BigSurf kexts and audit-xe kernel_cxx_flags put MacKernelSDK/Headers on -I"
+      }
+    ],
+    "xe_display": [
+      {
+        "dir": "vendor/linux-6.14/drivers/gpu/drm/xe/display/ext",
+        "system": true
+      },
+      {
+        "dir": "vendor/linux-6.14/drivers/gpu/drm/xe/compat-i915-headers",
+        "system": true
+      },
+      {
+        "dir": "vendor/drm-kmod/drivers/gpu/drm/i915/display",
+        "system": true
+      }
+    ],
+    "kms_cxx": [
+      {
+        "dir": "glue/xnu/uapi/kms",
+        "system": false
+      },
+      {
+        "dir": "glue/xnu/display",
+        "system": false
+      }
+    ]
+  },
+  "include_notes": {
+    "order": "build-plan.md 3.2 items 1-13 (first wins); vendored directories are -isystem (PLAN-ADDENDA A20) so their headers do not count against the glue's zero-warning rule; clang searches every -I directory before any -isystem directory",
+    "linux_include": "vendor/linux-6.14/include holds only uapi/drm/xe_drm.h (MIT); it is searched for <uapi/drm/xe_drm.h>",
+    "xe_display": "xe Makefile:152-157 (subdir-ccflags under CONFIG_DRM_XE_DISPLAY), after the xe directories as in NullMoth cc-xe.sh:25; used by stage profile disp only",
+    "kms_cxx": "#107 S2 B3, stage profile disp only: holds bsxe_kms_nub_hook.h, which BigSurfXeDrmNub.hpp includes when it is on the path (__has_include), so the nub routes the KMS selectors in disp and compiles unchanged elsewhere"
+  },
+  "compat_headers": {
+    "c/linux/pagewalk.h": {
+      "section": "PAGEWALK",
+      "reason": "6.14 xe_pt_walk.h:8 needs enum page_walk_action only; LinuxKPI has no pagewalk.h (A20)"
+    },
+    "c/bsxe_shadow.h": {
+      "section": "SHADOW",
+      "reason": "renames the 16 shim symbols that collide with 25G241 kernel exports (T-SHADOW); force-included first"
+    },
+    "c/string.h": {
+      "section": "STRING",
+      "next": "string.h",
+      "reason": "MacKernelSDK strnstr prototype predates the const form NullMoth nmx_misc.c defines"
+    },
+    "c/intel_acpi.h": {
+      "section": "INTEL_ACPI",
+      "reason": "nmx_xe_glue.c includes the (unvendored) i915 display header for two prototypes"
+    },
+    "cxx/kern/task_ref.h": {
+      "section": "TASK_REF",
+      "reason": "nmx_mm.cpp includes the Kernel.framework header MacKernelSDK lacks"
+    }
+  },
+  "compat_notes": "wrappers are generated into <work>/gen/compat/{c,cxx}/; declarations live in glue/include/bsxe_build_compat.h",
+  "groups": [
+    {
+      "name": "bsdcompat",
+      "lang": "c",
+      "origin": "vendored",
+      "unit": "linuxkpi",
+      "sources": [
+        "shim/nullmoth/bsdcompat/src/*.c"
+      ],
+      "exclude": [
+        "shim/nullmoth/bsdcompat/src/nmx_acpica.c"
+      ],
+      "includes": [
+        "lkpi",
+        "compat_c",
+        "mks"
+      ]
+    },
+    {
+      "name": "linuxkpi",
+      "lang": "c",
+      "origin": "vendored",
+      "unit": "linuxkpi",
+      "sources": [
+        "vendor/freebsd-src/sys/compat/linuxkpi/common/src/*.c",
+        "vendor/freebsd-src/sys/contrib/ck/src/*.c",
+        "shim/nullmoth/override/src/*.c"
+      ],
+      "exclude": [
+        "vendor/freebsd-src/sys/compat/linuxkpi/common/src/linux_acpi.c",
+        "vendor/freebsd-src/sys/compat/linuxkpi/common/src/linux_idr.c"
+      ],
+      "exclude_notes": "linux_idr.c is replaced by the project-owned FreeBSD-derived compatibility unit; linux_acpi.c: the first link's T-CLOSURE report lists it unreferenced, and its ACPICA calls (AcpiWalkNamespace, AcpiGetObjectInfo, AcpiOsFree, acpi_EvaluateDSM...) have no provider once nmx_acpica.c is out (PLAN.md D3, build-plan.md 9 item 4)",
+      "replaced_by_dir": "shim/nullmoth/override/src",
+      "includes": [
+        "lkpi",
+        "compat_c",
+        "mks"
+      ]
+    },
+    {
+      "name": "linuxkpi-owned",
+      "lang": "c",
+      "origin": "vendored",
+      "origin_notes": "FreeBSD-derived compatibility source with a local preload fix; use the same warning policy as the original linuxkpi unit.",
+      "unit": "linuxkpi",
+      "sources": [
+        "glue/linuxkpi/linux_idr.c"
+      ],
+      "includes": [
+        "lkpi",
+        "compat_c",
+        "mks"
+      ]
+    },
+    {
+      "name": "dmabuf",
+      "lang": "c",
+      "origin": "vendored",
+      "unit": "dmabuf",
+      "sources": [
+        "vendor/drm-kmod/drivers/dma-buf/*.c"
+      ],
+      "includes": [
+        "lkpi",
+        "compat_c",
+        "mks"
+      ]
+    },
+    {
+      "name": "drm",
+      "lang": "c",
+      "origin": "vendored",
+      "unit": "drm",
+      "sources": [
+        "vendor/drm-kmod/drivers/gpu/drm/*.c",
+        "vendor/drm-kmod/drivers/gpu/drm/scheduler/*.c"
+      ],
+      "includes": [
+        "lkpi",
+        "compat_c",
+        "mks"
+      ],
+      "exclude": [
+        "vendor/drm-kmod/drivers/gpu/drm/drm_atomic_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_atomic_state_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_crtc_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_damage_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_flip_work.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_gem_atomic_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_gem_framebuffer_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_modeset_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_plane_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_probe_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_self_refresh_helper.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_mipi_dsi.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_client.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_client_event.c",
+        "vendor/drm-kmod/drivers/gpu/drm/drm_client_modeset.c"
+      ],
+      "exclude_notes": "the DRM KMS helpers vendored for xe display (#107) are compiled only by stage profile disp (group drm-kms-helper); drm_client, drm_client_event and drm_client_modeset (#107 S2 B3, CONFIG_DRM_CLIENT) likewise"
+    },
+    {
+      "name": "ttm",
+      "lang": "c",
+      "origin": "vendored",
+      "unit": "ttm",
+      "sources": [
+        "vendor/drm-kmod/drivers/gpu/drm/ttm/*.c"
+      ],
+      "includes": [
+        "lkpi",
+        "compat_c",
+        "mks"
+      ]
+    },
+    {
+      "name": "xe",
+      "lang": "c",
+      "origin": "vendored",
+      "unit": "xe",
+      "sources": [
+        "vendor/linux-6.14/drivers/gpu/drm/xe/*.c",
+        "shim/nullmoth/override/xe/*.c"
+      ],
+      "exclude": [
+        "vendor/linux-6.14/drivers/gpu/drm/xe/xe_gen_wa_oob.c"
+      ],
+      "force_include_sets": [
+        "xe"
+      ],
+      "includes": [
+        "glue",
+        "xe_override",
+        "lkpi",
+        "xe_dirs",
+        "compat_c",
+        "mks"
+      ]
+    },
+    {
+      "name": "xe-glue",
+      "lang": "c",
+      "origin": "glue",
+      "unit": "xe",
+      "sources": [
+        "glue/xe/*.c",
+        "glue/stages/*.c",
+        "glue/xnu/uapi/*.c"
+      ],
+      "force_include_sets": [
+        "xe"
+      ],
+      "includes": [
+        "glue",
+        "xe_override",
+        "lkpi",
+        "xe_dirs",
+        "compat_c",
+        "mks"
+      ],
+      "exclude": [
+        "glue/xe/bsxe_kms_bridge.c",
+        "glue/xe/bsxe_kms_fb.c",
+        "glue/xe/bsxe_display_xe.c"
+      ],
+      "exclude_notes": "the KMS bridge (#107 S2 B3) and the display report sampler (#47 I3) are compiled only by stage profile disp (group display-glue)"
+    },
+    {
+      "name": "selftest",
+      "lang": "c",
+      "origin": "glue",
+      "unit": "linuxkpi",
+      "sources": [
+        "glue/selftest/*.c"
+      ],
+      "includes": [
+        "glue",
+        "lkpi",
+        "compat_c",
+        "mks"
+      ]
+    },
+    {
+      "name": "xnu",
+      "lang": "cxx",
+      "origin": "vendored",
+      "sources": [
+        "shim/nullmoth/xnu/*.cpp"
+      ],
+      "exclude": [
+        "shim/nullmoth/xnu/nmx_pci.cpp",
+        "shim/nullmoth/xnu/nmx_dma.cpp",
+        "shim/nullmoth/xnu/nmx_kext.cpp",
+        "shim/nullmoth/xnu/nmx_fb.cpp",
+        "shim/nullmoth/xnu/nmx_npu_kext.cpp",
+        "shim/nullmoth/xnu/nmx_drmuc.cpp"
+      ],
+      "includes": [
+        "compat_cxx",
+        "mks_cxx",
+        "nmx_boundary"
+      ]
+    },
+    {
+      "name": "glue-cxx",
+      "lang": "cxx",
+      "origin": "glue",
+      "sources": [
+        "glue/core/*.cpp",
+        "glue/xnu/**/*.cpp",
+        "glue/stages/*.cpp",
+        "drivers/GPU/GpuRegisters.cpp",
+        "drivers/GPU/GpuMemory.cpp"
+      ],
+      "includes": [
+        "glue_cxx",
+        "compat_cxx",
+        "mks_cxx",
+        "nmx_boundary"
+      ],
+      "exclude": [
+        "glue/xnu/uapi/bsxe_kms_nub.cpp",
+        "glue/xnu/probe/TakeoverChecks.cpp",
+        "glue/xnu/probe/bsxe_kms_takeover.cpp",
+        "glue/xnu/display/DisplayTakeover.cpp",
+        "glue/xnu/display/bsxe_display_xnu.cpp"
+      ],
+      "exclude_notes": "the KMS bridge's nub side, the takeover checks (#107 S2 B3/B4) and the display takeover (#47 I3) are compiled only by stage profile disp (group display-glue-cxx)"
+    }
+  ],
+  "landing_dirs": {},
+  "landing_dirs_notes": "emptied in X4 fix round 1 (REVIEW-1 C5): X6 and X11 have landed; every unit must compile and T-WARN covers every glue unit. Add an entry only while a chunk is landing; build.json pass then stays false (candidate_complete)",
+  "pending_sources": {
+    "drivers/GPU/GpuRegisters.cpp, drivers/GPU/GpuMemory.cpp": "landed (PLAN-ADDENDA A42): copied with their headers from repo_sources into <work>/src/drivers/GPU by build-xe.py S2 and compiled in group glue-cxx; GpuMmio.cpp is not used (IOKitMmio::open calls Controller::matches, PLAN.md section 6.3)"
+  },
+  "repo_sources": [
+    "drivers/Display/BootStartupOutcome.hpp",
+    "drivers/GPU/GpuMemory.hpp",
+    "drivers/GPU/GpuMemory.cpp",
+    "drivers/GPU/GpuBufferTypes.hpp",
+    "drivers/GPU/GpuRegisters.hpp",
+    "drivers/GPU/GpuRegisters.cpp"
+  ],
+  "repo_sources_notes": "Repository files outside kexts/BigSurfXe that the build copies (S2) to <work>/src/<same path> and hashes into input_digest. drivers/GPU is used read-only (PLAN.md section 7.2 X12); the copies keep their SPDX MIT headers. Source: PLAN-ADDENDA A42; GpuBufferTypes.hpp since GpuRegisters.hpp includes it (7f2cab0, #36 K5)",
+  "replaced": [
+    "shim/nullmoth/xnu/nmx_pci.cpp",
+    "shim/nullmoth/xnu/nmx_dma.cpp"
+  ],
+  "replaced_notes": "PLAN.md D6: replaced whole by glue/xnu/platform/bsxe_pci.cpp and bsxe_dma.cpp; vendored, not compiled; profile d2 also replaces shim/nullmoth/xnu/nmx_devfs.cpp with glue/xnu/uapi/bsxe_devfs.cpp (stage_profiles.d2.replaced)",
+  "excluded": [
+    "vendor/freebsd-src/sys/compat/linuxkpi/common/src/linux_acpi.c",
+    "shim/nullmoth/xnu/nmx_kext.cpp",
+    "shim/nullmoth/xnu/nmx_fb.cpp",
+    "shim/nullmoth/xnu/nmx_npu_kext.cpp",
+    "shim/nullmoth/xnu/nmx_drmuc.cpp",
+    "shim/nullmoth/bsdcompat/src/nmx_acpica.c"
+  ],
+  "excluded_notes": "PLAN.md D3 (nmx_acpica.c until the closure report shows an ACPI reference), D6 (the four xnu files are not compiled; X1 did not vendor them)",
+  "warning_policy": {
+    "glue": "glue units (origin glue) compile with glue_warnings / glue_cxx_warnings. Under an Apple clang major with a vendored_warning_tables entry those include -Werror and T-WARN requires empty stderr for every glue unit; under another major (R5a) -Werror is left out, the glue's diagnostics are shown and counted in T-WARN, and the build says that no reference exists for that compiler",
+    "vendored": "vendored units compile with vendored_warnings plus the suppressions below and without -Werror; their warnings are counted per flag and per file in build.json (T-WARN details, T-WARN-VENDORED report) and do not fail the build; their headers are -isystem",
+    "source": "PLAN-ADDENDA A20 and the X4 dispatch; overrides build-plan.md 3.4 'every unit compiles with -Werror'",
+    "errors": "a compile error in any unit fails the build"
+  },
+  "vendored_warning_notes": [
+    {
+      "unit": "glue/linuxkpi/linux_idr.c",
+      "flag": "-Wsign-conversion",
+      "counts": {
+        "21": 11
+      },
+      "reason": "Inherited FreeBSD IDR conversions between allocation flags, bitmap masks, and nonnegative ID/index values; this compatibility copy retains the upstream arithmetic."
+    },
+    {
+      "unit": "glue/linuxkpi/linux_idr.c",
+      "flag": "-Wshorten-64-to-32",
+      "counts": {
+        "21": 1
+      },
+      "reason": "Inherited find_next_bit result is bounded by IDR_SIZE before use as the IDR tree index."
+    },
+    {
+      "unit": "shim/nullmoth/xnu/nmx_devfs.cpp",
+      "flag": "-Wsign-conversion",
+      "counts": {
+        "21": 16
+      },
+      "reason": "-mkernel C++ sign conversion: XNU dev_t is int and minor()/makedev() take/return it while devfs_make_node_clone and the clone callbacks use __uint32_t; major/minor numbers are small non-negative values, so the conversion is value-preserving"
+    },
+    {
+      "unit": "vendor/linux-6.14/drivers/gpu/drm/xe/xe_guc_ct.c",
+      "flag": "-Wunused-variable",
+      "counts": {
+        "21": 4
+      },
+      "reason": "locals (xe, h2g, g2h) used only by xe_assert/xe_gt_assert/debug prints that compile away with CONFIG_DRM_XE_DEBUG off"
+    },
+    {
+      "unit": "vendor/linux-6.14/drivers/gpu/drm/xe/xe_pt.c",
+      "flag": "-Wunused-variable",
+      "counts": {
+        "21": 2
+      },
+      "reason": "local xe used only by xe_assert with CONFIG_DRM_XE_DEBUG off"
+    },
+    {
+      "unit": "vendor/linux-6.14/drivers/gpu/drm/xe/xe_pci.c",
+      "flag": "-Wunused-variable",
+      "counts": {
+        "21": 1
+      },
+      "reason": "_pci_pciidlist_driver is emitted by LinuxKPI MODULE_DEVICE_TABLE for FreeBSD's PNP info; nothing reads it here"
+    },
+    {
+      "unit": "vendor/drm-kmod/drivers/gpu/drm/drm_syncobj.c",
+      "flag": "-Wunused-variable",
+      "counts": {
+        "21": 6
+      },
+      "reason": "ev_fd_cur/ev_fd_tmp declared for the Linux eventfd path that drm-kmod compiles out on FreeBSD"
+    },
+    {
+      "unit": "vendor/drm-kmod/drivers/gpu/drm/drm_drv.c",
+      "flag": "-Wunused-variable",
+      "counts": {
+        "21": 1
+      },
+      "reason": "Linux-only inode local in a function whose Linux branch drm-kmod compiles out (drm-kmod drm/Makefile CWARNFLAGS.drm_drv.c already lists -Wno-unused-variable)"
+    },
+    {
+      "unit": "vendor/linux-6.14/drivers/gpu/drm/xe/xe_pci.c",
+      "flag": "-Winitializer-overrides",
+      "counts": {
+        "21": 3
+      },
+      "reason": "xe device descriptors override fields of a shared designated-initialiser macro on purpose; Linux builds with -Wno-override-init (scripts/Makefile.extrawarn)"
+    },
+    {
+      "unit": "vendor/linux-6.14/drivers/gpu/drm/xe/xe_wa.c",
+      "flag": "-Winitializer-overrides",
+      "counts": {
+        "21": 3
+      },
+      "reason": "XE_RTP rule tables override macro-provided fields on purpose; Linux builds with -Wno-override-init"
+    },
+    {
+      "unit": "shim/nullmoth/override/src/linux_pci.c",
+      "flag": "-Wformat",
+      "counts": {
+        "21": 5
+      },
+      "reason": "%jx with a (uintmax_t) cast: bsdcompat's uintmax_t (unsigned long long) and the format checker's (unsigned long) are both 64-bit on x86_64; printed values are unchanged"
+    },
+    {
+      "unit": "shim/nullmoth/override/src/linux_compat.c",
+      "flag": "-Wunused-function",
+      "counts": {
+        "21": 2
+      },
+      "reason": "linux_cdev_handle_find and linux_file_mmap_single: their FreeBSD cdev callers are replaced by NullMoth's nmx_linux_cdev.c paths"
+    },
+    {
+      "unit": "shim/nullmoth/override/src/linux_page.c",
+      "flag": "-Wunused-function",
+      "counts": {
+        "21": 1
+      },
+      "reason": "linux_get_user_pages_internal: its FreeBSD callers are replaced by NullMoth's user-wiring path"
+    },
+    {
+      "unit": "vendor/drm-kmod/drivers/gpu/drm/drm_edid.c",
+      "flag": "-Wdeprecated-declarations",
+      "counts": {
+        "21": 3
+      },
+      "reason": "MacKernelSDK marks sprintf deprecated; the three calls write a fixed 12-character prefix into char prefix[20], so they cannot overflow"
+    },
+    {
+      "unit": "shim/nullmoth/override/src/linux_compat.c",
+      "flag": "-Wincompatible-pointer-types-discards-qualifiers",
+      "counts": {
+        "21": 1
+      },
+      "reason": "finit() in bsdcompat takes a non-const struct fileops * while LinuxKPI's linuxfileops is const; finit only stores the pointer and never writes through it"
+    },
+    {
+      "unit": "vendor/linux-6.14/drivers/gpu/drm/xe/xe_gt_topology.c",
+      "flag": "-Wincompatible-pointer-types-discards-qualifiers",
+      "counts": {
+        "21": 1
+      },
+      "reason": "LinuxKPI bitmap_empty() takes unsigned long * where Linux takes const unsigned long *; it only reads the bitmap"
+    },
+    {
+      "unit": "shim/nullmoth/override/src/nmx_linux_cdev.c",
+      "flag": "-Wcomment",
+      "counts": {
+        "21": 1
+      },
+      "reason": "the text '/dev/dri/*' inside a block comment"
+    },
+    {
+      "unit": "vendor/drm-kmod/drivers/gpu/drm/drm_blend.c",
+      "flag": "-Wgnu-folding-constant",
+      "counts": {
+        "21": 1
+      },
+      "reason": "array sized by a const int local, folded to a constant array as GNU C does"
+    },
+    {
+      "unit": "vendor/drm-kmod/drivers/gpu/drm/drm_file.c",
+      "flag": "-Wunused-but-set-variable",
+      "counts": {
+        "21": 1
+      },
+      "reason": "FreeBSD branch keeps pid_t old from the Linux pid swap logic (drm-kmod CWARNFLAGS.drm_file.c lists -Wno-unused-but-set-variable)"
+    },
+    {
+      "unit": "vendor/drm-kmod/drivers/gpu/drm/drm_file.c",
+      "flag": "-Wunused-value",
+      "counts": {
+        "21": 1
+      },
+      "reason": "LinuxKPI get_pid() is an expression macro on FreeBSD (drm-kmod CWARNFLAGS.drm_file.c lists -Wno-unused-value)"
+    },
+    {
+      "unit": "vendor/linux-6.14/drivers/gpu/drm/xe/xe_observation.c",
+      "flag": "-Wunused-const-variable",
+      "counts": {
+        "21": 1
+      },
+      "reason": "observation_ctl_table is registered with register_sysctl only under CONFIG_SYSCTL, which this build does not define"
+    }
+  ],
+  "vendored_warning_notes_policy": "Each note's counts are keyed by Apple clang major. Under a major listed in vendored_warning_tables, T-WARN-VENDORED fails when a vendored warning has no note with the same unit (glob) and flag, or when a note's count for that major (absent = 0) differs from the observed count (a new or vanished warning must be re-explained). Under a major without a table the build passes T-WARN-VENDORED as a report (report_only, reference null), writes the observed counts to build.json, and `build-xe.py --record-warning-counts <finished build>` writes them here as that major's table; a pair without a note gets one whose reason starts 'unreviewed:'. Source: REVIEW-1 C11, VALIDATE-1 classification; R5a (#826)",
+  "vendored_warning_tables": {
+    "21": {
+      "clang": "Apple clang version 21.0.0 (clang-2100.4.1.1)",
+      "developer_dir": "Xcode 27.2 (also matched by Command Line Tools 27.0, clang-2100.3.34.2)",
+      "stage_profile": "disp",
+      "build": "xe-841-001",
+      "recorded_by": "hand-written notes (#96 X4, REVIEW-1 C11); keyed by major in R5a"
+    }
+  },
+  "glue_warnings": [
+    "-Wall",
+    "-Wextra",
+    "-Wno-unused-parameter",
+    "-Werror"
+  ],
+  "glue_cxx_warnings": [
+    "-Wall",
+    "-Wextra",
+    "-Wno-unused-parameter",
+    "-Wno-deprecated-declarations",
+    "-Wno-deprecated-register",
+    "-Wno-stdlibcxx-not-found",
+    "-Werror"
+  ],
+  "glue_cxx_warnings_source": "tools/test-display.py:96-107 kernel_flags (MacKernelSDK headers carry deprecated declarations)",
+  "vendored_warnings": [
+    "-Wall"
+  ],
+  "vendored_cxx_warnings": [
+    "-Wall"
+  ],
+  "suppressions": [
+    {
+      "flag": "-Wno-unused-parameter",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xnu",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "Linux and FreeBSD callbacks keep unused parameters by design",
+      "source": "refs/linux-6.14/drivers/gpu/drm/Makefile subdir-ccflags; NullMoth cc-xe.sh:19, ccxx.sh"
+    },
+    {
+      "flag": "-Wno-missing-field-initializers",
+      "scope": "unit",
+      "groups": [
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "designated initialisers leave fields zero",
+      "source": "refs/linux-6.14/drivers/gpu/drm/Makefile subdir-ccflags"
+    },
+    {
+      "flag": "-Wno-type-limits",
+      "scope": "unit",
+      "groups": [
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "generic range checks on unsigned types",
+      "source": "refs/linux-6.14/drivers/gpu/drm/Makefile subdir-ccflags"
+    },
+    {
+      "flag": "-Wno-shift-negative-value",
+      "scope": "unit",
+      "groups": [
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "GENMASK-style constants; the kernel builds with -fno-strict-overflow",
+      "source": "refs/linux-6.14/drivers/gpu/drm/Makefile subdir-ccflags"
+    },
+    {
+      "flag": "-Wno-sign-compare",
+      "scope": "unit",
+      "groups": [
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "Linux builds without -Wsign-compare",
+      "source": "refs/linux-6.14/drivers/gpu/drm/Makefile subdir-ccflags"
+    },
+    {
+      "flag": "-Wno-format",
+      "scope": "unit",
+      "groups": [
+        "drm",
+        "ttm",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "Linux printk formats (%p extensions) differ from the FreeBSD/XNU printf checker",
+      "source": "drm-kmod drm/Makefile CWARNFLAGS, ttm/Makefile:65"
+    },
+    {
+      "flag": "-Wno-gnu-pointer-arith",
+      "scope": "unit",
+      "groups": [
+        "drm",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "void * arithmetic is GNU C the kernel relies on",
+      "source": "drm-kmod drm/Makefile CWARNFLAGS"
+    },
+    {
+      "flag": "-Wno-pointer-arith",
+      "scope": "unit",
+      "groups": [
+        "ttm"
+      ],
+      "reason": "void * arithmetic",
+      "source": "drm-kmod ttm/Makefile:65"
+    },
+    {
+      "flag": "-Wno-expansion-to-defined",
+      "scope": "unit",
+      "groups": [
+        "ttm"
+      ],
+      "reason": "IS_ENABLED-style macros",
+      "source": "drm-kmod ttm/Makefile:66"
+    },
+    {
+      "flag": "-Wno-pointer-sign",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "char/u8 buffers mixed as the kernel does (Linux builds with -Wno-pointer-sign)",
+      "source": "NullMoth cc-xe.sh:19; Linux top Makefile KBUILD_CFLAGS"
+    },
+    {
+      "flag": "-Wno-microsoft-anon-tag",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "-fms-extensions anonymous tagged members, used by LinuxKPI and xe",
+      "source": "NullMoth cc-xe.sh:19"
+    },
+    {
+      "flag": "-Wno-shadow",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "-mkernel enables -Wshadow for C; Linux does not build with it (W=2 only)",
+      "source": "PLAN-ADDENDA A20; clang -### -mkernel"
+    },
+    {
+      "flag": "-Wno-sign-conversion",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "-mkernel enables -Wsign-conversion for C; Linux does not build with it (W=3 only)",
+      "source": "PLAN-ADDENDA A20; clang -### -mkernel"
+    },
+    {
+      "flag": "-Wno-implicit-int-conversion",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "-mkernel enables -Wimplicit-int-conversion for C; Linux relies on implicit narrowing into bitfields and u8/u16 registers",
+      "source": "PLAN-ADDENDA A20; clang -### -mkernel"
+    },
+    {
+      "flag": "-Wno-shorten-64-to-32",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "-mkernel enables -Wshorten-64-to-32 for C; Linux code is written for implicit truncation",
+      "source": "clang -### -mkernel (same class as A20)"
+    },
+    {
+      "flag": "-Wno-vla",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "-mkernel enables -Wvla; every hit is LinuxKPI BUILD_BUG_ON's compile-time typedef char[(x) ? 1 : -1] inside a never-run while (0) (a VLA only because x is not an ICE to clang), no runtime stack array",
+      "source": "PLAN-ADDENDA A32; vendor/freebsd-src/sys/compat/linuxkpi/common/include/linux/build_bug.h:48-52"
+    },
+    {
+      "flag": "-Wno-conditional-uninitialized",
+      "scope": "unit",
+      "groups": [
+        "bsdcompat",
+        "linuxkpi",
+        "dmabuf",
+        "drm",
+        "ttm",
+        "xe",
+        "xe-display",
+        "i915-display",
+        "drm-kms-helper",
+        "drm-display-helper"
+      ],
+      "reason": "-mkernel enables -Wconditional-uninitialized; Linux builds with -Wno-maybe-uninitialized, and -mkernel zero-initialises automatic variables (-ftrivial-auto-var-init=zero)",
+      "source": "PLAN-ADDENDA A20; Linux top Makefile"
+    }
+  ],
+  "firmware": {
+    "lock": "firmware/firmware.lock",
+    "table_symbol": "_bsxe_fw_embedded",
+    "entry": "{name, data, size, sha256[32]} (56 bytes), terminated by an all-zero entry",
+    "source": "build-plan.md 5 step 3; PLAN-ADDENDA A12; glue/xnu/platform/bsxe_firmware.cpp static_asserts"
+  },
+  "wa_oob": {
+    "generator": "vendor/linux-6.14/drivers/gpu/drm/xe/xe_gen_wa_oob.c",
+    "rules": [
+      "vendor/linux-6.14/drivers/gpu/drm/xe/xe_wa_oob.rules"
+    ],
+    "outputs": [
+      "generated/xe_wa_oob.c",
+      "generated/xe_wa_oob.h"
+    ],
+    "host_flags": [
+      "-O2",
+      "-Dprogram_invocation_short_name=\"xe_gen_wa_oob\""
+    ],
+    "expected": {
+      "generated/xe_wa_oob.h": "7c67c39673e0ad580cf5b4957cd247c6f815bb7dec3d839f34205a3b2f836887",
+      "generated/xe_wa_oob.c": "d02fa239d0c3dc2fe6afabdd47e657df0335afef11a2bab47938f2050e0f6d1f",
+      "rules": 29
+    },
+    "expected_notes": "SHA-256 of the generator's output from the vendored 6.14 xe_gen_wa_oob.c + xe_wa_oob.rules (first X4 builds, identical across run1-run8); rules = distinct rule names (lines not starting with whitespace or #) in xe_wa_oob.rules, which must equal the header's enum entries and _XE_WA_OOB_COUNT. A change to either vendored file must update these values in the same change",
+    "source": "build-plan.md 7 S3 (NullMoth all-xe.sh:31-32); PLAN-ADDENDA A20 for the define"
+  },
+  "link": {
+    "relocatable": [
+      "ld",
+      "-r",
+      "-arch",
+      "x86_64",
+      "-keep_private_externs",
+      "-oso_prefix",
+      "@work/"
+    ],
+    "final": [
+      "-target",
+      "x86_64-apple-macos11.0",
+      "-arch",
+      "x86_64",
+      "-isysroot",
+      "@sdk",
+      "-nostdlib",
+      "-Wl,-kext",
+      "-Wl,-static",
+      "-Wl,-undefined,dynamic_lookup",
+      "-Wl,-oso_prefix,@work/"
+    ],
+    "libraries": [
+      "@mksroot/Library/x86_64/libkmod.a",
+      "@cc_kext"
+    ],
+    "source": "build-plan.md 3.6 (-keep_private_externs: ld -r otherwise turns hidden symbols local, so libkmod's _start/_stop could not bind __realmain/__antimain and T-SHADOW could not see private externals); PLAN-ADDENDA A12 (classic -static pointers, no chained fixups); -oso_prefix on both links keeps the work path out of the OSO debug-map stabs (T-REPRO: ld -r writes them for every input object)"
+  },
+  "bundle": {
+    "name": "BigSurfXe.kext",
+    "executable": "BigSurfXe",
+    "info_plist": "Info.plist"
+  }
+}

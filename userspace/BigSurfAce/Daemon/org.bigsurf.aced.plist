@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>org.bigsurf.aced</string>
+  <key>ProgramArguments</key><array><string>/Library/Application Support/BigSurf/Ace/bin/aced</string></array>
+  <key>UserName</key><string>root</string>
+  <key>GroupName</key><string>wheel</string>
+  <key>MachServices</key><dict><key>org.bigsurf.aced</key><true/></dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><dict><key>SuccessfulExit</key><false/></dict>
+  <key>ThrottleInterval</key><integer>10</integer>
+  <key>ProcessType</key><string>Background</string>
+  <key>ExitTimeOut</key><integer>15</integer>
+  <key>Umask</key><integer>18</integer>
+  <key>StandardErrorPath</key><string>/Library/Logs/BigSurf/aced.log</string>
+</dict></plist>

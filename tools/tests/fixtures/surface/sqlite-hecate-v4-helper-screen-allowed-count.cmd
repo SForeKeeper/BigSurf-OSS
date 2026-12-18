@@ -1,0 +1,1 @@
+/usr/bin/sqlite3 "/Library/Application Support/com.apple.TCC/TCC.db" "SELECT count(*) FROM access WHERE service='kTCCServiceScreenCapture' AND auth_value=2 AND client='/opt/bigsurf-hecate/bin/hecate-privacy-helper' AND client_type=1;"	# Surface macOS 26.7.1 25G241, read-only root capture

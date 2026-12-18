@@ -1,0 +1,509 @@
+{
+  "uuid": "1291D44A-C0CD-3AC7-A9E4-CA2749B33959",
+  "kc_sha256": "21d6da1c4c3e7b72dddf5144da8a4c4b48e294249a16018a5006b61bb2155ccc",
+  "rel_to_kc": "0xe8000",
+  "targets": [
+    {
+      "id": "KernelUUIDString",
+      "address": "0xffffff80013752d0",
+      "note": "0.2 UUID string",
+      "name": "_kernel_uuid_string",
+      "width": 37,
+      "checks": []
+    },
+    {
+      "id": "SchedNumPsets",
+      "address": "0xffffff80002214c0",
+      "note": "uint8: movzbl ffffff80003d90c0",
+      "name": "_sched_num_psets",
+      "width": 1,
+      "checks": []
+    },
+    {
+      "id": "PsetArray",
+      "address": "0xffffff8000218730",
+      "note": "MAX_PSETS 64 pointers (next symbol +0x200)",
+      "name": "_pset_array",
+      "width": 512,
+      "checks": []
+    },
+    {
+      "id": "ProcessorArray",
+      "address": "0xffffff80002214d0",
+      "note": "MAX_SCHED_CPUS 64 pointers (next symbol +0x200)",
+      "name": "_processor_array",
+      "width": 512,
+      "checks": []
+    },
+    {
+      "id": "RealNcpus",
+      "address": "0xffffff80011cb46c",
+      "note": "uint32: movl ffffff800022d47a",
+      "name": "_real_ncpus",
+      "width": 4,
+      "checks": []
+    },
+    {
+      "id": "AvailCount",
+      "address": "0xffffff80011f2308",
+      "note": "int32: movl ffffff80002a1b71",
+      "name": "_processor_avail_count",
+      "width": 4,
+      "checks": []
+    },
+    {
+      "id": "Dispatch",
+      "address": "0xffffff8000221910",
+      "note": "struct sched_dispatch_table, slots verified offline",
+      "name": "_sched_dualq_dispatch",
+      "width": 256,
+      "checks": []
+    },
+    {
+      "id": "PmDispatch",
+      "address": "0xffffff800134dba8",
+      "note": "pmDispatch_t *",
+      "name": "_pmDispatch",
+      "width": 8,
+      "checks": []
+    },
+    {
+      "id": "PmInitDone",
+      "address": "0xffffff800134dbb0",
+      "note": "int32: cmpl ffffff80002aa756",
+      "name": "_pmInitDone",
+      "width": 4,
+      "checks": []
+    },
+    {
+      "id": "XcpmMode",
+      "address": "0xffffff800139ba80",
+      "note": "int32: cmpl ffffff800040331a",
+      "name": "_xcpm_mode",
+      "width": 4,
+      "checks": []
+    },
+    {
+      "id": "ChooseProcessor",
+      "address": "0xffffff80003926d0",
+      "note": "H1 target, routed through Lilu routeMultiple (its trampoline copies the prologue pushes/movs at +0); processor +0x0 +0x6 +0x28 +0x48 +0x618, pset +0x8 +0xc +0x10 +0x30 +0x58 +0x70 (idle word = +0x70 & +0x58 & +0x30, ffffff8000392874), thread +0x434, pmDispatch +0xb8",
+      "name": "_choose_processor_smt",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54157415641554154534883ec684989d44989fd4885f6742f4c8bb61806000041837d08000f84c10000004d85f67450498b5e284c39eb0f85bc00000041833e047440e9b10000004531f641837d0800be00000000752c664183bc2434040000610f8c6b0100004c89ef4c89e24883c4685b415c415d415e415f5de9cd5800004531f6833d53b4fb00004c89f074514d85f67406418b5648eb05baffffffff488b0d2fb4fb004c89f04885c97432488b89b80000004c89f04885c97423418b7d0c418b7510ffd183f8ff74204898488d0db838e300488b04c1488b80500200004885c074074c8bb0180600004d85f60f84cb000000498b5e284c39eb0f85be00000041f64606010f84b3000000418b068d48fb83f9027354664183bc2434040000610f8cdf050000418b4e48833daa82e40000740885c90f8483000000498b453049238580000000498b5578490b9558080000be0100000048d3e648f7d24821c64885d60f85f7000000eb5483f804754f664183bc2434040000617c0f4c89ef4c89f6e87506000084c07434488b83a8080000418b4e48480fa3c80f83c0000000498b45704923455849234530"
+        },
+        {
+          "offset": 876,
+          "bytes": "488b4760480b4768488bb7580800004889b570ffffff48f7d64821c6482375b0410fbf8c2434040000ba0100000048d3e2894d9c89c8c1e806488d0d44f8e500482314c148899578ffffff750d488b876008000048f7d04821c6"
+        }
+      ]
+    },
+    {
+      "id": "SMTBalance",
+      "address": "0xffffff8000391c20",
+      "note": "H3 target, through its returns: is_SMT +0x4 false -> unlock cpset+0x100, return false; the stock IPI after the unlock; routed through Lilu routeMultiple",
+      "name": "_sched_SMT_balance",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415741564155415453504889f3f64704010f84cb000000488b87200600004885c0740a8338047415e9b5000000488b87180600008338040f85a50000004c8b637049f7d44c2363680f8494000000f34d0fbcfc4c8d2d52f8e8ffeb2348c7c0feffffff4489f948d3e04983ff3fb900000000480f45c84c21e14c0fbcf974634f8b74fd00498b861806000083380675cc41837e30607fc54c89f731f6ba03000000e826a9ffff85c074b24189c74881c3000100004889dfe82029fefff705a6480101f7ffffff753a4183ff0174574489fe4183ff027558418b7e48e87cfb1400eb0f4881c3000100004889dfe8eb28feff31c04883c4085b415c415d415e415f5dc3"
+        }
+      ]
+    },
+    {
+      "id": "ThreadSetrun",
+      "address": "0xffffff800038b720",
+      "note": "thread +0x4b0, pset lock +0x100; H1 enforce contract: lock(starting_pset+0x100), call, NULL retry; result pset+0x28 owner check +0x10c; #698: after the call the enqueue re-reads +0x4b0 (bound -> processor+0x268 runq, else pset+0x110) at +0x418",
+      "name": "_thread_setrun",
+      "checks": [
+        {
+          "offset": 80,
+          "bytes": "4c8bb3b00400004d85f67434bf0001000049037e28e8768bfefff6050ff3e400020f8489010000f605f2ad0101010f847c01000048c7c2feffffffe9400b000048c78570ffffff00000000488b3d065de9ff488d9570ffffff4889dee8ef0b00004989c6488db800010000e8208bfeff"
+        },
+        {
+          "offset": 177,
+          "bytes": "4989c6488db800010000e8208bfeff488bb570ffffff4c89f74889dae8de6e00004885c00f85dd000000"
+        },
+        {
+          "offset": 440,
+          "bytes": "4989c64c8b782865488b0425100000008b8030070000413b870c0100000f857b0a0000"
+        },
+        {
+          "offset": 1033,
+          "bytes": "498d842410010000498dbe680200004883bbb004000000480f44f84889de4489fae841690000"
+        }
+      ]
+    },
+    {
+      "id": "ThreadDispatch",
+      "address": "0xffffff800038f620",
+      "note": "#698 off-core callout inlined twice: pmInitDone!=0 && pmDispatch!=NULL, call *(pmDispatch+0xe0)(thread, terminating, last_dispatch, runnable); runnable path before thread_setrun",
+      "name": "_thread_dispatch",
+      "checks": [
+        {
+          "offset": 718,
+          "bytes": "833dbbe2fb0000400f94c6488b0da8e2fb004885c9400f94c74008f7751d4c8b81e00000004d85c074114c89ff31f6b90100000041ffd0"
+        },
+        {
+          "offset": 1131,
+          "bytes": "833d1ee1fb0000400f94c7488b0d0be1fb004885c9410f94c04108f875274c8b81e00000004d85c0741b4088c64c89ff31c944894dc8448955cc41ffd0"
+        }
+      ]
+    },
+    {
+      "id": "ProcessorInit",
+      "address": "0xffffff8000384b90",
+      "note": "pset +0x0 (u8 pset_id) +0xc +0x10 +0x14 +0x28 cpu_bitmask +0x30 recommended +0x38 +0x70",
+      "name": "_processor_init",
+      "checks": [
+        {
+          "offset": 1274,
+          "bytes": "4d096f284d096f30410fb60f48d3e0498b8f90080000f0480941404d096f704d096f38418b47148d480141894f1485c07420418b470c418b4f104139c6410f4cc64189470c4139ce410f4fce41894f10eb08458977104589770c"
+        }
+      ]
+    },
+    {
+      "id": "AstCheck",
+      "address": "0xffffff8000393180",
+      "note": "processor +0x0 state, +0x10 active_thread",
+      "name": "_ast_check",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "833f060f8501010000554889e54157415641554154534883ec184889fbf605fc78e400040f85e10000004c8b7b104d8d"
+        }
+      ]
+    },
+    {
+      "id": "CauseAstCheck",
+      "address": "0xffffff80004e2b50",
+      "note": "processor +0x48 cpu_id",
+      "name": "_cause_ast_check",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5535048635f48653b1c252000"
+        }
+      ]
+    },
+    {
+      "id": "StateUpdate",
+      "address": "0xffffff8000385460",
+      "note": "processor +0x30 current_pri +0x38 class +0x40 urgency",
+      "name": "_processor_state_update_from_running_thread",
+      "checks": [
+        {
+          "offset": 13,
+          "bytes": "0fbf86340400008947308b8628040000894734c7473c010000004889f7e871e300008943384c89f731f631d2e822ab0000894340"
+        }
+      ]
+    },
+    {
+      "id": "PerfClass",
+      "address": "0xffffff8000393800",
+      "note": "whole function; thread +0x418 +0x41c sched_mode +0x436 base_pri",
+      "name": "_thread_get_perfcontrol_class",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "b801000000f6871804000080756ab80300000083bf1c04000001745c0fb78f36040000b8040000006683f9057c4ab8050000006683f915723fb8060000006683f9207234b8090000006683f9267229b8070000006683f930721e554889e5e89d940400483b0506baf1ffb902000000b8080000000f44c15dc3"
+        }
+      ]
+    },
+    {
+      "id": "EffectivePolicy",
+      "address": "0xffffff80003c2f50",
+      "note": "flavors 0x21..0x37 by jump table; TASK_POLICY_QOS 0x35",
+      "name": "_proc_get_effective_thread_policy",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e58d46df83f8160f87b1000000488d0dc5000000486304814801c8ffe08b8740070000eb678b8740070000c1e808e9860000008b8740070000c1e80beb"
+        }
+      ]
+    },
+    {
+      "id": "PortThread",
+      "address": "0xffffff80003660a0",
+      "note": "as BigSurfPower PinPortThread",
+      "name": "_port_name_to_thread",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54157415653504189ff418d47ff83f8fd775d4189f665488b3c2510000000e8396c0700488bb81803000048c745e00000000031db488d4de04489fe31"
+        }
+      ]
+    },
+    {
+      "id": "ThreadTID",
+      "address": "0xffffff80003b5d80",
+      "note": "as BigSurfPower PinTID; thread_id at thread +0x728 (ffffff80003b5d89), read inline by H1",
+      "name": "_thread_tid",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54885ff7409488b87280700005dc331c05dc3662e0f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "ThreadDeallocate",
+      "address": "0xffffff80003b5920",
+      "note": "as BigSurfPower PinDeallocate",
+      "name": "_thread_deallocate",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "4885ff7416b8fffffffff00fc1874804000085c0740683f8017411c3554889e54881c748040000e8b40a80008b8748040000e9f9efffff660f1f840000000000"
+        }
+      ]
+    },
+    {
+      "id": "ReadMSR",
+      "address": "0xffffff80002ead70",
+      "note": "as BigSurfPower ReadMSR",
+      "name": "_rdmsr_carefully",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "89f94889d70f328906891731c0c348c7c001000000c390909090909090909090"
+        }
+      ]
+    },
+    {
+      "id": "Rendezvous",
+      "address": "0xffffff80004e17f0",
+      "note": "as BigSurfPower Rendezvous",
+      "name": "_mp_rendezvous_no_intrs",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54889f14889fe488d3d3febffff488d1528edffff5de972edffff6690"
+        }
+      ]
+    },
+    {
+      "id": "CopyNofault",
+      "address": "0xffffff80004ccdc0",
+      "note": "as BigSurfPower CopyNofault",
+      "name": "_ml_nofault_copy",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e54157415641554154534883ec1831db4885d20f843c0100004989fc48"
+        }
+      ]
+    },
+    {
+      "id": "ProcUniqueID",
+      "address": "0xffffff80008ae300",
+      "note": "3.4 override resolution: pid + unique id from the daemon",
+      "name": "_proc_uniqueid",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5483b3d751ca0ff7467488b771848393588d196ff776348393587d196"
+        }
+      ]
+    },
+    {
+      "id": "ProcPidVersion",
+      "address": "0xffffff80008af430",
+      "note": "proc_pidversion identifies the executable image under the proc reference",
+      "name": "_proc_pidversion",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5488b771848393561c096ff775e48393560c096ff76558b05881597ff"
+        }
+      ]
+    },
+    {
+      "id": "ProcTask",
+      "address": "0xffffff80008b1910",
+      "note": "3.4 override resolution: the task pointer is the hash key, never dereferenced",
+      "name": "_proc_task",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5488b0de59092004801f931c0f687a804000002480f45c15dc30f1f00"
+        }
+      ]
+    },
+    {
+      "id": "AvoidProcessor",
+      "address": "0xffffff800038aba0",
+      "note": "H2 target, unnamed sched_dualq_thread_avoid_processor, through its returns: thread +0x4b0, processor +0x618 primary +0x620 secondary; false on this machine (no SMT); routed through Lilu routeMultiple",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415741564155415453504c8bb6b00400004939fe0f84bb0000004c8bbf180600004939ff746041837f30617c1d6683be3404000061b3010f8c9a000000833d9ccadd00000f848d000000448b25b7fee4004585e40f94c04d85f60f95c108c10f84830000004585e40f94c041833f060f95c108c1751041f64707017509b30141f64705017551488b87200600004885c07443833806753e0fb64007f6d0833d64fee400000f94c14d85f60f95c208ca08c2f6c201751fb301f686300400000175164889f7e893200500f780e803000000200000750231db89d84883c4085b415c415d415e415f5dc3"
+        }
+      ]
+    },
+    {
+      "id": "ChooseThread",
+      "address": "0xffffff800038a250",
+      "note": "unnamed sched_dualq_choose_thread; pset_runq +0x110, count +0x128",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415741564154534889f94c8b4728498db8100100008b916802000039f27d0839370f8c0b010000488d816802000083b98002000000418bb028010000740c85f674793b17480f4df8eb0885f6"
+        },
+        {
+          "offset": 188,
+          "bytes": "4889f84889c7be020000005b415c415e415f5de9fc7f0000"
+        },
+        {
+          "offset": 306,
+          "bytes": "c641710131c0"
+        }
+      ]
+    },
+    {
+      "id": "StealThread",
+      "address": "0xffffff800038a3a0",
+      "note": "unnamed sched_dualq_steal_thread",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415741564155415453504889fb0fb60f48c7c0feffffff48d3e0488b9790080000488b521831f680f93f480f42f04821d6f3480fbcc6480fbccabaff"
+        }
+      ]
+    },
+    {
+      "id": "GetThreadTask",
+      "address": "0xffffff80003dcd00",
+      "note": "H1 override key (3.4): called from the hook, as the plan 6.1 rule 4 allows; thread +0x630",
+      "name": "_get_threadtask",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5488bb7300600004839358ee7e3ff775a4839358de7e3ff76518b05a5"
+        }
+      ]
+    },
+    {
+      "id": "CpuNumber",
+      "address": "0xffffff80004e17e0",
+      "note": "cpu_number is movl %gs:0x20: the hook reads that word inline (KernelABI.hpp CpuNumberGs)",
+      "name": "_cpu_number",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5658b0425200000005dc3"
+        }
+      ]
+    },
+    {
+      "id": "LckTicketLock",
+      "address": "0xffffff8000374300",
+      "note": "H1 enforce pset hand-over: lck_ticket_lock(lck), grp unused (rsi overwritten); owner ctid at +0xc",
+      "name": "_lck_ticket_lock",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e565488b14251000000065ff042558000000be00000002f00fc1770889"
+        }
+      ]
+    },
+    {
+      "id": "LckTicketUnlock",
+      "address": "0xffffff8000374600",
+      "note": "H1 enforce pset hand-over: lck_ticket_unlock(lck)",
+      "name": "_lck_ticket_unlock",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e55350c7470c00000000488d5f08f6470902751780470a02833d7eb008"
+        }
+      ]
+    },
+    {
+      "id": "CswCheckLocked",
+      "address": "0xffffff800038c730",
+      "note": "unnamed csw_check_locked: H2 call (processor, thread; rdx not set) and its true -> reason | AST_PREEMPT",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "554889e5415741565350f64606017411488b8270080000448b46484c0fa3c07310"
+        },
+        {
+          "offset": 223,
+          "bytes": "4c89f74889dee886e3ffff84c074054489f9eb43"
+        },
+        {
+          "offset": 310,
+          "bytes": "83c901e9e6feffff"
+        }
+      ]
+    },
+    {
+      "id": "ThreadBlockReason",
+      "address": "0xffffff800038d510",
+      "name": "_thread_block_reason",
+      "note": "thread_select inlined: still_running = (thread +0x418 & 0x97) == TH_RUN, bound +0x4b0, H2 call skipped for AST_YIELD; H3 call with (processor, pset) locked, result to processor +0x72, no unlock after",
+      "checks": [
+        {
+          "offset": 1045,
+          "bytes": "458bbc2418040000b9970000004121cf498b8c24b00400004885c94c89e6410f95c54c39f14d89f4410f95c6a810751b4c89e7e843d2ffff89c3"
+        },
+        {
+          "offset": 1120,
+          "bytes": "31db4520f54183ff04410f95c6"
+        },
+        {
+          "offset": 3891,
+          "bytes": "4c89f74c89fee8d237000041884672f70534810101f7ffffff0f85b90500004d8b6618"
+        },
+        {
+          "offset": 2681,
+          "bytes": "4c89f731f6e8bdc2ffff4885c00f854203000041f64671010f85d9030000"
+        }
+      ]
+    },
+    {
+      "id": "RunQueueDequeue",
+      "address": "0xffffff8000392320",
+      "name": "_run_queue_dequeue",
+      "note": "Bound runq removal under the pset lock, SCHED_HEADQ as in ChooseThread.",
+      "checks": [
+        {
+          "offset": 0,
+          "bytes": "486317488b44d72040f6c60275364885c0745e488b48084c"
+        }
+      ]
+    },
+    {
+      "id": "PreemptPri",
+      "address": "0xffffff80011f22c0",
+      "name": "_sched_preempt_pri",
+      "note": "The 128-bit urgency bitmap consulted by choose_processor_smt for pending preemption.",
+      "checks": [],
+      "width": 16
+    }
+  ],
+  "dispatch_slots": [
+    {
+      "offset": 48,
+      "target": "ChooseThread"
+    },
+    {
+      "offset": 64,
+      "target": "StealThread"
+    },
+    {
+      "offset": 88,
+      "target": "ChooseProcessor"
+    },
+    {
+      "offset": 240,
+      "target": "AvoidProcessor"
+    },
+    {
+      "offset": 248,
+      "target": "SMTBalance"
+    }
+  ]
+}

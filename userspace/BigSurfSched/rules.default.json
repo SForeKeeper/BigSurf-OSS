@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "comment": "BigSurfSched policy. Rule: any | P|E now|never [displace] [leave]. Installed as /Library/Application Support/BigSurf/sched/rules.json; change it with bigsurf-sched rules apply|try or app set.",
+  "modes": {
+    "performance": {"interactive": "P now displace leave", "default": "any", "utility": "any", "background": "E now leave", "parked": []},
+    "balanced": {"interactive": "P now displace leave", "default": "any", "utility": "E now leave", "background": "E never leave", "parked": []},
+    "saver": {"interactive": "P now displace leave", "default": "E now leave", "utility": "E never leave", "background": "E never leave", "parked": [2, 3]}
+  },
+  "thresholds": {"leave_min_us": 2000, "ipi_min_us": 500, "unpark_queue": 2, "saver_battery_percent": 20, "debounce_ms": 5000},
+  "apps": []
+}

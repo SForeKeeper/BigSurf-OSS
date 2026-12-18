@@ -1,0 +1,20 @@
+# Every download the builds take: id, path (relative to the repository), sha256, URL, unpack.
+# tools/bigsurf.py fetch places each file at its path from a --cache directory or its URL and refuses any
+# other hash. unpack: "-" (used as it is); "tar:DEST[:ONLY,...]" (strip the top directory into DEST, only
+# the listed entries when given); "zip:DEST" (a zip without a top directory, into DEST); "kdk:DEST" (pkgutil --expand-full of the dmg's KernelDebugKit.pkg into DEST).
+# Sources: GitHub releases of acidanthera, GitHub API tarballs at the commits pinned in
+# kexts/BigSurfPower/dependencies.lock and drivers/TypeCover/dependencies.json, OcBinaryData at a commit,
+# w1.fi (tools/build-be201-supplicant.py), and the dortania KdkSupportPkg release 25G241.
+opencore	downloads/OpenCore-1.0.8-DEBUG.zip	3f5f42b85703cf2c08e8dcd9245a52fb4326c9f4ef335c75b49f516cbbe131c6	https://github.com/acidanthera/OpenCorePkg/releases/download/1.0.8/OpenCore-1.0.8-DEBUG.zip	zip:build/oc
+lilu-release	downloads/Lilu-1.7.2-RELEASE.zip	53967d7dcfaab01023a33df2e969a89522f13d6654a6a56ac4711b62dabf3ab8	https://github.com/acidanthera/Lilu/releases/download/1.7.2/Lilu-1.7.2-RELEASE.zip	-
+virtualsmc-release	downloads/VirtualSMC-1.3.8-RELEASE.zip	2e29a8aaf91b4eb0bcdf5913ed17e70f5cf76531122acd4132eff7813a54de8b	https://github.com/acidanthera/VirtualSMC/releases/download/1.3.8/VirtualSMC-1.3.8-RELEASE.zip	-
+nvmefix-release	downloads/NVMeFix-1.1.3-RELEASE.zip	e1d5657ab7ac31f69771708f7b80bf218ab9aa0b8e4c4fe6ff943983037e3dfb	https://github.com/acidanthera/NVMeFix/releases/download/1.1.3/NVMeFix-1.1.3-RELEASE.zip	-
+hibernationfixup-release	downloads/HibernationFixup-1.5.4-RELEASE.zip	89f50c5118e664d981d36b8f2b61e02c91ee6f33a7dfb089be890a4231e3b8ae	https://github.com/acidanthera/HibernationFixup/releases/download/1.5.4/HibernationFixup-1.5.4-RELEASE.zip	-
+hfsplus	downloads/HfsPlus.efi	a55b5fff36578864ba6792c4c6369c71f6f35b61dd5a853ddf8583cd36c31d8f	https://raw.githubusercontent.com/acidanthera/OcBinaryData/640e7e9240938f2529e725351e1e1150dc3569db/Drivers/HfsPlus.efi	-
+lilu-source	downloads/package-diag-lilu-archive/Lilu.tar.gz	7aac97e65bb61067f14b97a8744f8abfbb761d0345949394c6979fa3ec97ddd9	https://api.github.com/repos/acidanthera/Lilu/tarball/e4748cc081bf060302c7d3c44a643ce1d11b7e1d	tar:build/package-diag-deps/Lilu
+mksdk-source	downloads/package-diag-mksdk-archive/MacKernelSDK.tar.gz	93cfb6658f94b8e71fe2b11cd56d82d94132b9d883d8d8cf7546edde9035402c	https://api.github.com/repos/acidanthera/MacKernelSDK/tarball/3f750085caa17ec3a7880f11c11bf4f48cd6a164	tar:build/package-diag-deps/MacKernelSDK
+virtualsmc-source	downloads/package-diag-virtualsmc-archive/VirtualSMC.tar.gz	791a6221bdb8c2c8a0af3d8998d3fe6285277328357f7c7739f30350b901302e	https://api.github.com/repos/acidanthera/VirtualSMC/tarball/b15991dd87e36a102bf159ea56490e3126245590	tar:build/package-diag-deps/VirtualSMC:VirtualSMCSDK/,LICENSE.txt
+typecover-voodooinput	build/typecover-deps/VoodooInput.tar.gz	e3236f419772bc3778281373531b7053bcfd34f678bd9a8ccb0c98d9a88fc41e	https://api.github.com/repos/acidanthera/VoodooInput/tarball/d897813718c2ef9ad143b6a86240fe52dcb1693e	tar:build/typecover-deps/VoodooInput
+typecover-mksdk	build/typecover-deps/MacKernelSDK.tar.gz	93cfb6658f94b8e71fe2b11cd56d82d94132b9d883d8d8cf7546edde9035402c	https://api.github.com/repos/acidanthera/MacKernelSDK/tarball/3f750085caa17ec3a7880f11c11bf4f48cd6a164	tar:build/typecover-deps/MacKernelSDK
+wpa-supplicant	downloads/hostap/wpa_supplicant-2.12.tar.gz	08e23937e16d0155e55cab2b51f51fbe10d80a1aa91c4e15442645059b737ef6	https://w1.fi/releases/wpa_supplicant-2.12.tar.gz	-
+kdk-25G241	downloads/kdk-25G241/Kernel_Debug_Kit_26.7.1_build_25G241.dmg	9045a521c8ae362d4cb2cc54701b03462686e0069518a0b66cfe2028f87dfe9b	https://github.com/dortania/KdkSupportPkg/releases/download/25G241/Kernel_Debug_Kit_26.7.1_build_25G241.dmg	kdk:build/kdk-25G241-expanded

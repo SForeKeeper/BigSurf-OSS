@@ -1,0 +1,174 @@
+{
+ "chips": {
+  "adl": {
+   "compute_pipeline": 0,
+   "device_id": 18048,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) UHD Graphics 770 (ADL-S GT1)",
+   "ok": true
+  },
+  "arl": {
+   "compute_pipeline": 0,
+   "device_id": 32103,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Graphics (ARL)",
+   "ok": true
+  },
+  "bmg": {
+   "compute_pipeline": 0,
+   "device_id": 57858,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Graphics (BMG G21)",
+   "ok": true
+  },
+  "bxt": {
+   "compute_pipeline": 0,
+   "device_id": 23173,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) HD Graphics 500 (APL 2)",
+   "ok": true
+  },
+  "cfl": {
+   "compute_pipeline": 0,
+   "device_id": 16027,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) UHD Graphics 630 (CFL GT2)",
+   "ok": true
+  },
+  "cml": {
+   "compute_pipeline": 0,
+   "device_id": 39745,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) UHD Graphics (CML GT2)",
+   "ok": true
+  },
+  "dg1": {
+   "compute_pipeline": 0,
+   "device_id": 18693,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Iris(R) Xe MAX Graphics (DG1)",
+   "ok": true
+  },
+  "dg2": {
+   "compute_pipeline": 0,
+   "device_id": 22160,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Arc(tm) A770M Graphics (DG2)",
+   "ok": true
+  },
+  "ehl": {
+   "compute_pipeline": 0,
+   "device_id": 17777,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) UHD Graphics (EHL)",
+   "ok": true
+  },
+  "glk": {
+   "compute_pipeline": 0,
+   "device_id": 12677,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) UHD Graphics 600 (GLK 2)",
+   "ok": true
+  },
+  "icl": {
+   "compute_pipeline": 0,
+   "device_id": 35410,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Iris(R) Plus Graphics (ICL GT2)",
+   "ok": true
+  },
+  "jsl": {
+   "compute_pipeline": 0,
+   "device_id": 20081,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) UHD Graphics (JSL)",
+   "ok": true
+  },
+  "kbl": {
+   "compute_pipeline": 0,
+   "device_id": 22802,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) HD Graphics 630 (KBL GT2)",
+   "ok": true
+  },
+  "lnl": {
+   "compute_pipeline": 0,
+   "device_id": 25760,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Graphics (LNL)",
+   "ok": true
+  },
+  "mtl": {
+   "compute_pipeline": 0,
+   "device_id": 32096,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Graphics (MTL)",
+   "ok": true
+  },
+  "ptl": {
+   "compute_pipeline": 0,
+   "device_id": 45184,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Arc(tm) B390 (PTL)",
+   "ok": true
+  },
+  "rkl": {
+   "compute_pipeline": 0,
+   "device_id": 19594,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Graphics (RKL GT1)",
+   "ok": true
+  },
+  "rpl": {
+   "compute_pipeline": 0,
+   "device_id": 42880,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Graphics (RPL-S)",
+   "ok": true
+  },
+  "skl": {
+   "compute_pipeline": 0,
+   "device_id": 6418,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) HD Graphics 530 (SKL GT2)",
+   "ok": true
+  },
+  "tgl": {
+   "compute_pipeline": 0,
+   "device_id": 39497,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) Iris(R) Xe Graphics (TGL GT2)",
+   "ok": true
+  },
+  "whl": {
+   "compute_pipeline": 0,
+   "device_id": 16033,
+   "exit_code": 0,
+   "failed_step": null,
+   "name": "Intel(R) UHD Graphics 610 (WHL GT1)",
+   "ok": true
+  }
+ },
+ "passed": 21,
+ "total": 21
+}

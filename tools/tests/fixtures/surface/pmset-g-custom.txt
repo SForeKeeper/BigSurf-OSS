@@ -1,0 +1,35 @@
+Battery Power:
+ Sleep On Power Button 1
+ standbydelayhigh     86400
+ lowpowermode         0
+ proximitywake        0
+ standby              0
+ standbydelaylow      86400
+ ttyskeepawake        1
+ hibernatemode        0
+ powernap             0
+ highstandbythreshold 50
+ hibernatefile        /var/vm/sleepimage
+ displaysleep         0
+ sleep                0
+ tcpkeepalive         1
+ halfdim              1
+ lessbright           1
+ disksleep            0
+AC Power:
+ Sleep On Power Button 1
+ standbydelayhigh     86400
+ lowpowermode         0
+ proximitywake        1
+ standby              0
+ standbydelaylow      86400
+ ttyskeepawake        1
+ hibernatemode        0
+ powernap             0
+ highstandbythreshold 50
+ hibernatefile        /var/vm/sleepimage
+ displaysleep         0
+ sleep                0
+ tcpkeepalive         1
+ halfdim              1
+ disksleep            0

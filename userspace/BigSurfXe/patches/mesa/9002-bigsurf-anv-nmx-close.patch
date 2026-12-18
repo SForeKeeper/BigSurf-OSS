@@ -1,0 +1,71 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Thu, 5 Nov 2026 12:00:00 +0800
+Subject: [PATCH] anv: Darwin closes its node fds through drmNmxClose
+
+libdrm 9002 binds a fd to its IOKit DRM client once and keeps the binding
+until drmNmxClose. ANV opens
+the render node through drmNmxOpen (NullMoth-Xe 0008), so it closes it
+through drmNmxClose where it calls intel_virtio_unref_fd, the upstream
+counterpart for a rerouted fd: the client goes with the fd, and a later
+open of the same fd number starts unbound.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+
+diff --git a/src/intel/vulkan/anv_device.c b/src/intel/vulkan/anv_device.c
+index 7f37f9c..c6ca50d 100644
+--- a/src/intel/vulkan/anv_device.c
++++ b/src/intel/vulkan/anv_device.c
+@@ -1473,7 +1473,11 @@ VkResult anv_CreateDevice(
+    anv_device_destroy_context_or_vm(device);
+  fail_fd:
+    intel_virtio_unref_fd(device->fd);
++#ifdef __APPLE__
++   drmNmxClose(device->fd);
++#else
+    close(device->fd);
++#endif
+  fail_device:
+    vk_device_finish(&device->vk);
+  fail_alloc:
+@@ -1624,7 +1628,11 @@ void anv_DestroyDevice(
+       }
+    }
+ 
++#ifdef __APPLE__
++   drmNmxClose(device->fd);
++#else
+    close(device->fd);
++#endif
+ 
+    vk_device_finish(&device->vk);
+    vk_free(&device->vk.alloc, device);
+diff --git a/src/intel/vulkan/anv_physical_device.c b/src/intel/vulkan/anv_physical_device.c
+index 01d77a2..22ba947 100644
+--- a/src/intel/vulkan/anv_physical_device.c
++++ b/src/intel/vulkan/anv_physical_device.c
+@@ -3357,7 +3357,11 @@ fail_alloc:
+    vk_free(&instance->vk.alloc, device);
+ fail_fd:
+    intel_virtio_unref_fd(fd);
++#ifdef __APPLE__
++   drmNmxClose(fd);
++#else
+    close(fd);
++#endif
+    if (master_fd != -1)
+       close(master_fd);
+    return result;
+@@ -3378,7 +3382,11 @@ anv_physical_device_destroy(struct vk_physical_device *vk_device)
+    intel_perf_free(device->perf);
+    anv_physical_device_finish_drirc(device);
+    intel_virtio_unref_fd(device->local_fd);
++#ifdef __APPLE__
++   drmNmxClose(device->local_fd);
++#else
+    close(device->local_fd);
++#endif
+    if (device->master_fd >= 0)
+       close(device->master_fd);
+    vk_physical_device_finish(&device->vk);

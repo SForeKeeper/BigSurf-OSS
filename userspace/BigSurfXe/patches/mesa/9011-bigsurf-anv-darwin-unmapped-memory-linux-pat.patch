@@ -1,0 +1,200 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Wed, 25 Nov 2026 12:00:00 +0800
+Subject: [PATCH] anv: Darwin memory without a CPU view takes Linux's PAT entry
+
+Issue #716. Patch 0004 gives every BO on an integrated GPU the cached
+coherent PAT entry (Xe2: index 1, 1-way coherent), because XNU maps
+every CPU view of a BO write-back and a view of unsnooped memory would
+lose CPU writes. That reason holds only for a BO that has a CPU view.
+Linux binds an integrated GPU's memory that is not host-cached with the
+write-combining entry (anv_device_get_pat_entry; Xe2: index 0, no
+snoop), so on Darwin every image, also the render targets nothing ever
+maps, paid for a snoop Linux does not ask for.
+
+Memory allocated from a type without HOST_VISIBLE, and neither imported
+nor exported, is marked ANV_BO_ALLOC_HOST_UNMAPPED and takes Linux's
+entry: a write-combined BO bound without snoop. Such memory has no CPU
+view by these rules:
+ - vkMapMemory already refuses a type without HOST_VISIBLE;
+ - ANV maps application memory by itself in two places, the binding of
+   a host-transfer image and video session memory. On Darwin both now
+   report host-visible types only. On Linux Xe2 they end with the same
+   set, the only type without HOST_VISIBLE being the compressed one;
+ - anv_device_map_bo refuses a marked BO or slab entry, so a bind
+   against those memory type bits fails instead of reading stale lines.
+Imports (host pointers: IOSurface pages), exports, internal BOs and
+slab parents keep the coherent entry. A slab entry keeps the mark, so
+it cannot be mapped either, but its pages are a range of its parent,
+and a parent is shared with host-visible allocations: allocations of
+1 MiB or less stay write-back and snooped. A sparse bind names the
+parent BO, so anv_vm_bind_to_drm_xe_vm_bind takes the PAT index from
+the parent's flags; xe refuses an index without snoop for a
+write-back BO (xe_vm_bind_ioctl_validate_bo).
+
+Generated-by: LLM
+---
+  src/intel/vulkan/anv_allocator.c      | 11 +++++++++++
+  src/intel/vulkan/anv_device.c         | 24 +++++++++++++++++++++++-
+  src/intel/vulkan/anv_image.c          | 12 +++++++++++-
+  src/intel/vulkan/anv_private.h        |  9 +++++++++
+  src/intel/vulkan/anv_video.c          | 14 ++++++++++++++
+  src/intel/vulkan/xe/anv_kmd_backend.c | 10 +++++++++-
+  6 files changed, 77 insertions(+), 3 deletions(-)
+
+diff --git a/src/intel/vulkan/anv_allocator.c b/src/intel/vulkan/anv_allocator.c
+index 876f76b..718627a 100644
+--- a/src/intel/vulkan/anv_allocator.c
++++ b/src/intel/vulkan/anv_allocator.c
+@@ -1844,6 +1844,17 @@ anv_device_map_bo(struct anv_device *device,
+    struct anv_bo *real = anv_bo_get_real(bo);
+    uint64_t offset_adjustment = 0;
+ #ifdef __APPLE__
++   /* Linux maps such a BO write-combined. XNU's view would be write-back
++    * while the GPU reads the BO without snooping, so a CPU write could stay
++    * in the cache and later land over what the GPU wrote. The flag of a
++    * slab entry counts as well as that of the BO holding its pages: a slab
++    * parent never has the flag (anv_slab_alloc builds a parent's flags from
++    * its heap alone), and the parent of the compressed heap is bound with
++    * an entry the GPU does not snoop.
++    */
++   if ((bo->alloc_flags | real->alloc_flags) & ANV_BO_ALLOC_HOST_UNMAPPED)
++      return vk_errorf(device, VK_ERROR_MEMORY_MAP_FAILED,
++                       "BO has no CPU view on Darwin (unsnooped PAT entry)");
+    /* A map through the Darwin port populates, pins and maps the pages into the task on every call, so a slab
+     * entry (a batch BO from the pool, say: one per command batch) is served from one map of its whole parent,
+     * made on first use and kept until the parent is released.
+diff --git a/src/intel/vulkan/anv_device.c b/src/intel/vulkan/anv_device.c
+index c6ca50d..fe07104 100644
+--- a/src/intel/vulkan/anv_device.c
++++ b/src/intel/vulkan/anv_device.c
+@@ -2038,6 +2038,14 @@ VkResult anv_AllocateMemory(
+    } else {
+       /* Required to set some host mode to have a valid pat index set */
+       alloc_flags |= ANV_BO_ALLOC_HOST_COHERENT;
++#ifdef __APPLE__
++      /* Not host-visible, not imported, not exported: vkMapMemory refuses
++       * this memory, and the two places ANV maps application memory by
++       * itself (host-transfer images, video session memory) are kept off
++       * this type on Darwin.
++       */
++      alloc_flags |= ANV_BO_ALLOC_HOST_UNMAPPED;
++#endif
+    }
+ 
+    /* Regular allocate (not importing memory). */
+@@ -2585,7 +2593,21 @@ anv_device_get_pat_entry(struct anv_device *device,
+       return &device->info->pat.cached_coherent;
+ 
+ #ifdef __APPLE__
+-   if (!anv_physical_device_has_vram(device->physical))
++   /* XNU maps every CPU view of a BO write-back, whatever caching mode the
++    * BO was created with, so a BO that has or can get a CPU view needs an
++    * entry the GPU snoops. A BO without one (ANV_BO_ALLOC_HOST_UNMAPPED)
++    * falls through to the entry Linux picks: write-combined, no snoop, for
++    * an integrated GPU's memory that is not host-cached.
++    *
++    * A slab entry keeps the flag it was allocated with, but its pages are a
++    * range of its parent, and a parent never has the flag: it is shared with
++    * host-visible memory, so allocations small enough for a slab (1 MiB or
++    * less) stay on the snooped entry. The PAT entry of a slab entry's memory
++    * is therefore the one of anv_bo_get_real(bo)->alloc_flags, not of the
++    * entry's own flags.
++    */
++   if (!anv_physical_device_has_vram(device->physical) &&
++       !(alloc_flags & ANV_BO_ALLOC_HOST_UNMAPPED))
+       return &device->info->pat.cached_coherent;
+ #endif
+ 
+diff --git a/src/intel/vulkan/anv_image.c b/src/intel/vulkan/anv_image.c
+index 9eb7eeb..d0b1ea6 100644
+--- a/src/intel/vulkan/anv_image.c
++++ b/src/intel/vulkan/anv_image.c
+@@ -2773,7 +2773,17 @@ anv_image_get_memory_requirements(struct anv_device *device,
+       /* Remove non host visible heaps from the types for host transfers on
+        * non ReBAR devices
+        */
+-      if (device->physical->has_small_bar) {
++#ifdef __APPLE__
++      /* anv_image_bind_address maps the binding of such an image, and on
++       * Darwin memory of a type without HOST_VISIBLE has no CPU view
++       * (ANV_BO_ALLOC_HOST_UNMAPPED). Linux on Xe2 ends with the same set:
++       * its only type without HOST_VISIBLE is the compressed one.
++       */
++      const bool host_visible_only = true;
++#else
++      const bool host_visible_only = device->physical->has_small_bar;
++#endif
++      if (host_visible_only) {
+          for (uint32_t i = 0; i < device->physical->memory.type_count; i++) {
+             if (!(device->physical->memory.types[i].propertyFlags &
+                   VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT))
+diff --git a/src/intel/vulkan/anv_private.h b/src/intel/vulkan/anv_private.h
+index d1313f3..f05d47d 100644
+--- a/src/intel/vulkan/anv_private.h
++++ b/src/intel/vulkan/anv_private.h
+@@ -391,6 +391,15 @@ enum anv_bo_alloc_flags {
+     * beyond the limit of the mapped null pages (causing a page fault).
+     */
+    ANV_BO_ALLOC_NULL_INITIALIZED_HEAP =   (1 << 23),
++
++   /** Darwin: the BO backs application memory of a type without
++    * VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT. It never gets a CPU mapping
++    * (anv_device_map_bo refuses one), so it takes the PAT entry Linux gives
++    * it instead of the snooped entry every mappable BO needs on Darwin. On a
++    * slab entry the flag only refuses the mapping: the caching mode and the
++    * PAT entry are those of the parent BO. See anv_device_get_pat_entry().
++    */
++   ANV_BO_ALLOC_HOST_UNMAPPED =           (1 << 24),
+ };
+ 
+ /** Specifies that the BO should be cached and coherent. */
+diff --git a/src/intel/vulkan/anv_video.c b/src/intel/vulkan/anv_video.c
+index ac49280..f378202 100644
+--- a/src/intel/vulkan/anv_video.c
++++ b/src/intel/vulkan/anv_video.c
+@@ -1258,6 +1258,20 @@ anv_GetVideoSessionMemoryRequirementsKHR(VkDevice _device,
+       device->physical->memory.protected_mem_types :
+       device->physical->memory.default_buffer_mem_types;
+ 
++#ifdef __APPLE__
++   /* anv_video_zero_mem and anv_init_av1_cdf_tables write session memory
++    * through a CPU map, and on Darwin memory of a type without HOST_VISIBLE
++    * has no CPU view (ANV_BO_ALLOC_HOST_UNMAPPED). Linux on Xe2 ends with
++    * the same set: its only type without HOST_VISIBLE is the compressed
++    * one, which default_buffer_mem_types leaves out.
++    */
++   for (uint32_t i = 0; i < device->physical->memory.type_count; i++) {
++      if (!(device->physical->memory.types[i].propertyFlags &
++            VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT))
++         memory_types &= ~BITFIELD_BIT(i);
++   }
++#endif
++
+    switch (vid->vk.op) {
+    case VK_VIDEO_CODEC_OPERATION_DECODE_H264_BIT_KHR:
+    case VK_VIDEO_CODEC_OPERATION_ENCODE_H264_BIT_KHR:
+diff --git a/src/intel/vulkan/xe/anv_kmd_backend.c b/src/intel/vulkan/xe/anv_kmd_backend.c
+index 4d8db33..8c8ca52 100644
+--- a/src/intel/vulkan/xe/anv_kmd_backend.c
++++ b/src/intel/vulkan/xe/anv_kmd_backend.c
+@@ -204,8 +204,16 @@ anv_vm_bind_to_drm_xe_vm_bind(struct anv_device *device,
+                               struct anv_vm_bind *anv_bind)
+ {
+    struct anv_bo *bo = anv_bind->bo;
++   /* The flags of the BO whose handle is bound, not of the slab entry in it
++    * that a sparse bind can name: xe checks the PAT index against the
++    * caching mode that BO was created with (xe_vm_bind_ioctl_validate_bo)
++    * and refuses an index without snoop for a write-back BO. An entry keeps
++    * the flags it was allocated with, and on Darwin those can resolve to
++    * another PAT entry than its parent's (ANV_BO_ALLOC_HOST_UNMAPPED).
++    */
+    uint16_t pat_index = bo ?
+-      anv_device_get_pat_entry(device, bo->alloc_flags)->index : 0;
++      anv_device_get_pat_entry(device,
++                               anv_bo_get_real(bo)->alloc_flags)->index : 0;
+    /* offset from real bo is needed for sparse bindings */
+    uint64_t obj_offset = (bo ? bo->offset - anv_bo_get_real(bo)->offset : 0) + anv_bind->bo_offset;
+ 
+-- 
+2.50.1

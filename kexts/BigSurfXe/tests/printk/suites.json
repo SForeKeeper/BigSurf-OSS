@@ -1,0 +1,15 @@
+[
+  {
+    "name": "printk-pv",
+    "sources": [
+      "glue/xe/bsxe_printf.c",
+      "tests/printk/PvTests.c"
+    ],
+    "flags": [
+      "-std=gnu11",
+      "-DBSXE_PRINTF_HOST=1",
+      "-Wno-format-nonliteral"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

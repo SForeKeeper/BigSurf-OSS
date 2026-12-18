@@ -1,0 +1,83 @@
+{
+ "exit_code": 0,
+ "probe": {
+  "arch": "x86_64",
+  "create_instance": 0,
+  "dlopen": 1,
+  "enumerate_physical_devices": 0,
+  "icd_interface_version": 7,
+  "icd_negotiate": 0,
+  "instance_version": 4211051,
+  "ok": true,
+  "physical_device_count": 1,
+  "physical_devices": [
+   {
+    "api_version": 4211051,
+    "device_id": 25760,
+    "device_type": 1,
+    "dispatch": {
+     "allocate_memory": 0,
+     "compute_pipeline": 0,
+     "correct": 0,
+     "create_buffer": 0,
+     "create_device": 0,
+     "destroyed": true,
+     "device_wait_idle": 0,
+     "elements": 16384,
+     "executed": false,
+     "family": 0,
+     "map_memory": 0,
+     "memory_type": 0,
+     "queue_submit": 0,
+     "queue_wait_idle": 0,
+     "untouched": 16384,
+     "wait_fence": 0
+    },
+    "driver_id": 6,
+    "driver_info": "Mesa 26.3.0-devel",
+    "driver_name": "Intel open-source Mesa driver",
+    "driver_version": 109060195,
+    "max_compute_workgroup_invocations": 1024,
+    "memory_heaps": [
+     {
+      "flags": 1,
+      "size": 2147483648
+     }
+    ],
+    "memory_types": [
+     {
+      "flags": 7,
+      "heap": 0
+     },
+     {
+      "flags": 11,
+      "heap": 0
+     },
+     {
+      "flags": 33,
+      "heap": 0
+     },
+     {
+      "flags": 7,
+      "heap": 0
+     },
+     {
+      "flags": 11,
+      "heap": 0
+     }
+    ],
+    "name": "Intel(R) Graphics (LNL)",
+    "queue_families": [
+     {
+      "count": 1,
+      "flags": 31,
+      "timestamp_valid_bits": 64
+     }
+    ],
+    "timestamp_period_ps": 80000,
+    "vendor_id": 32902
+   }
+  ],
+  "schema": "bsxe-vkprobe/1"
+ }
+}

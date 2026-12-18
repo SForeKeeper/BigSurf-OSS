@@ -1,0 +1,10 @@
+--- a/encode/hevcencode.c
++++ b/encode/hevcencode.c
+@@ -3392,3 +3392,7 @@
+ int main(int argc, char **argv)
+ {
++#ifdef BIGSURF_VA_INPUT
++    /* Receive the private snapshot before any VA/encoder initialization. */
++    bva_hevc_prepare();
++#endif
+     unsigned int start;

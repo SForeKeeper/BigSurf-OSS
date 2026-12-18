@@ -1,0 +1,1 @@
+/usr/bin/log show --last 10m --style compact --predicate 'process == "kernel" AND (eventMessage CONTAINS[c] "BigSurfPower" OR eventMessage CONTAINS[c] "TLB" OR eventMessage CONTAINS[c] "cross-call" OR eventMessage CONTAINS[c] "panic" OR eventMessage CONTAINS[c] "watchdog")'	# macOS build 25G241

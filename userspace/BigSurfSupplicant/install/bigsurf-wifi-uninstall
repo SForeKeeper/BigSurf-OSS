@@ -1,0 +1,239 @@
+#!/bin/sh
+# SPDX-License-Identifier: BSD-3-Clause
+# BigSurf WiFi broker uninstaller.
+#
+#   sudo bigsurf-wifi-uninstall [--purge] [--remove-network-service]
+#
+# Boots out org.bigsurf.wifi and removes the launchd descriptor, the service
+# binaries and runtime state, the bigsurf-wifi client and the BigSurf WiFi
+# menu-bar app with its LaunchAgent and /Applications link. Saved networks
+# (profiles.conf), their passwords (credentials/) and the profile-handle key
+# (profile-handles.key, so handles stay stable on reinstall) are kept unless
+# --purge is given. Network service preferences are never changed, except that
+# --remove-network-service removes the service named "BigSurf WiFi" that the
+# broker created. Idempotent; nothing secret is read or printed.
+set -eu
+umask 077
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+LC_ALL=C
+export PATH LC_ALL
+LABEL=org.bigsurf.wifi
+UI_LABEL=org.bigsurf.wifi.ui
+UI_APP=BigSurfWiFi.app
+NETWORK_SERVICE="BigSurf WiFi"
+
+say() { printf '%s\n' "$*"; }
+die() { printf 'bigsurf-wifi-uninstall: %s\n' "$*" >&2; exit 1; }
+warn() { printf 'bigsurf-wifi-uninstall: %s\n' "$*" >&2; }
+usage() {
+    say "Usage: sudo $0 [--purge] [--remove-network-service]"
+    say "  --purge                  also delete saved networks and their passwords"
+    say "  --remove-network-service also remove the \"$NETWORK_SERVICE\" network service"
+}
+
+PREFIX=
+TEST=0
+PURGE=0
+NETWORK=0
+while [ $# -gt 0 ]; do
+    case $1 in
+    --purge) PURGE=1; shift;;
+    --remove-network-service) NETWORK=1; shift;;
+    --root)
+        # Hidden offline test option (see bigsurf-wifi-install).
+        [ $# -ge 2 ] || die "--root needs a directory"
+        PREFIX=$2; TEST=1; shift 2;;
+    -h|--help) usage; exit 0;;
+    *) die "unknown argument: $1 (see --help)";;
+    esac
+done
+
+UID_NOW=$(id -u)
+if [ "$TEST" = 1 ]; then
+    [ "$UID_NOW" != 0 ] || die "--root is an offline test option and is refused for root"
+    case $PREFIX in /*) ;; *) die "--root must be an absolute path";; esac
+    case $PREFIX in *[!A-Za-z0-9._/-]*) die "--root contains unsupported characters";; esac
+    [ "$PREFIX" != / ] || die "--root must not be /"
+    case $PREFIX/ in */../*|*/./*|*//*) die "--root must be a canonical path";; esac
+    [ ! -L "$PREFIX" ] || die "--root must not contain symbolic links"
+    [ -d "$PREFIX" ] && [ ! -L "$PREFIX" ] || die "--root must be an existing directory"
+    [ "$(cd -P "$PREFIX" && pwd -P)" = "$PREFIX" ] || die "--root must not contain symbolic links"
+    [ "$(stat -f %u "$PREFIX")" = "$UID_NOW" ] || die "--root must be owned by the invoking user"
+    OWNER=$UID_NOW
+else
+    [ "$UID_NOW" = 0 ] || die "must be run as root, for example: sudo $0"
+    OWNER=0
+fi
+
+SERVICE_ROOT="/Library/Application Support/BigSurf/WiFi"
+BIGSURF="$PREFIX/Library/Application Support/BigSurf"
+ROOTDIR="$PREFIX$SERVICE_ROOT"
+BIN="$ROOTDIR/bin"
+CREDS="$ROOTDIR/credentials"
+RUNTIME="$ROOTDIR/runtime"
+TOOLS="$BIGSURF/bin"
+PLIST="$PREFIX/Library/LaunchDaemons/$LABEL.plist"
+LOCALBIN="$PREFIX/usr/local/bin"
+RECEIPT="$BIGSURF/wifi-install.receipt"
+APPS="$BIGSURF/Apps"
+LOGS="$PREFIX/Library/Logs/BigSurf"
+NEWSYSLOG_CONF="$PREFIX/private/etc/newsyslog.d/$LABEL.conf"
+APP="$APPS/$UI_APP"
+AGENT="$PREFIX/Library/LaunchAgents/$UI_LABEL.plist"
+APPLINK="$PREFIX/Applications/BigSurf WiFi.app"
+
+digest() {
+    if [ -x /sbin/sha256 ]; then /sbin/sha256 -q -- "$1"
+    elif [ -x /usr/bin/shasum ]; then /usr/bin/shasum -a 256 -- "$1" | cut -d ' ' -f 1
+    else /usr/bin/openssl dgst -sha256 -r "$1" | cut -d ' ' -f 1
+    fi
+}
+# A managed directory must be a real directory with the expected owner.
+managed_dir() {
+    [ -L "$1" ] && die "$1 is a symbolic link; refusing to touch it"
+    [ -e "$1" ] || return 1
+    [ -d "$1" ] || die "$1 is not a directory"
+    [ "$(stat -f %u "$1")" = "$OWNER" ] || die "$1 has an unexpected owner"
+    return 0
+}
+# Remove one managed entry (file, link or socket; never follows links).
+remove() {
+    if [ -L "$1" ] || [ -e "$1" ]; then
+        [ -d "$1" ] && [ ! -L "$1" ] && die "$1 is a directory"
+        rm -f "$1"
+        say "  removed $1"
+    fi
+}
+remove_dir_if_empty() {
+    if managed_dir "$1" && [ -z "$(ls -A "$1")" ]; then rmdir "$1"; say "  removed $1/"; fi
+}
+job_loaded() { [ "$TEST" = 0 ] && launchctl print "system/$LABEL" >/dev/null 2>&1; }
+
+for dir in "$BIGSURF" "$ROOTDIR" "$BIN" "$CREDS" "$RUNTIME" "$TOOLS" "$APPS" "$APP"; do managed_dir "$dir" || true; done
+
+# ---------------- 1. stop the job ----------------
+if job_loaded; then
+    say "Stopping $LABEL..."
+    launchctl bootout "system/$LABEL" 2>/dev/null || true
+    tries=0
+    while job_loaded; do
+        tries=$((tries + 1))
+        [ "$tries" -le 40 ] || die "$LABEL is still loaded after bootout"
+        sleep 0.5
+    done
+fi
+if [ "$TEST" = 0 ] && pgrep -f "^$SERVICE_ROOT/bin/" >/dev/null 2>&1; then
+    die "a process from $SERVICE_ROOT/bin is still running; nothing else was removed"
+fi
+
+# The menu-bar app: the console user's agent, then any other running copy.
+if [ "$TEST" = 0 ]; then
+    CONSOLE=$(stat -f %u /dev/console 2>/dev/null || printf '0\n')
+    if [ "$CONSOLE" != 0 ] && launchctl print "gui/$CONSOLE/$UI_LABEL" >/dev/null 2>&1; then
+        say "Stopping the menu-bar app for the console user..."
+        launchctl bootout "gui/$CONSOLE/$UI_LABEL" 2>/dev/null || true
+    fi
+    pkill -f "^$APP/Contents/MacOS/" 2>/dev/null || true
+    pkill -f "^/Applications/BigSurf WiFi.app/Contents/MacOS/" 2>/dev/null || true
+fi
+
+# ---------------- 2. descriptor, binaries, runtime ----------------
+say "Removing the BigSurf WiFi service:"
+remove "$PLIST"
+if managed_dir "$BIN"; then
+    for name in bigsurf-wifid wpa_supplicant wpa_cli bigsurf-credential; do remove "$BIN/$name"; done
+    for staged in "$BIN"/.bigsurf-install.*; do remove "$staged"; done
+    remove_dir_if_empty "$BIN"
+fi
+if managed_dir "$RUNTIME"; then
+    # Rendered configuration (credential-free), locks and control sockets only.
+    rm -rf "$RUNTIME"
+    say "  removed $RUNTIME/"
+fi
+
+# ---------------- 3. client ----------------
+CLIENT_LINKED=0
+CLIENT_HASH=
+if [ -f "$RECEIPT" ] && [ ! -L "$RECEIPT" ]; then
+    line=$(grep '^client ' "$RECEIPT" || true)
+    set -- $line
+    if [ $# = 3 ]; then CLIENT_LINKED=$2; CLIENT_HASH=$3; fi
+fi
+if [ -L "$LOCALBIN/bigsurf-wifi" ] || [ -e "$LOCALBIN/bigsurf-wifi" ]; then
+    if [ "$CLIENT_LINKED" = 1 ] && [ ! -L "$LOCALBIN/bigsurf-wifi" ] && [ -f "$LOCALBIN/bigsurf-wifi" ] &&
+       [ "$(stat -f %u "$LOCALBIN/bigsurf-wifi")" = "$OWNER" ] &&
+       [ "$(digest "$LOCALBIN/bigsurf-wifi")" = "$CLIENT_HASH" ]; then
+        remove "$LOCALBIN/bigsurf-wifi"
+    else
+        warn "kept $LOCALBIN/bigsurf-wifi: it does not match the installed copy recorded in the receipt"
+    fi
+fi
+if managed_dir "$TOOLS"; then
+    remove "$TOOLS/bigsurf-wifi"
+    for staged in "$TOOLS"/.bigsurf-install.*; do remove "$staged"; done
+    # This script may be the installed copy; unlinking it while running is safe.
+    remove "$TOOLS/bigsurf-wifi-uninstall"
+    remove_dir_if_empty "$TOOLS"
+fi
+remove "$NEWSYSLOG_CONF"
+
+# ---------------- 3b. menu-bar app ----------------
+remove "$AGENT"
+if [ -L "$APPLINK" ]; then
+    if [ "$(readlink "$APPLINK")" = "$APP" ]; then remove "$APPLINK"
+    else warn "kept $APPLINK: it does not point to $APP"
+    fi
+elif [ -e "$APPLINK" ]; then
+    warn "kept $APPLINK: it is not the link this installer creates"
+fi
+if managed_dir "$APPS"; then
+    if managed_dir "$APP"; then rm -rf "$APP"; say "  removed $APP/"; fi
+    for staged in "$APPS"/.bigsurf-install.* "$APPS"/.bigsurf-old.*; do
+        if [ -d "$staged" ] && [ ! -L "$staged" ]; then rm -rf "$staged"; say "  removed $staged/"; else remove "$staged"; fi
+    done
+    remove_dir_if_empty "$APPS"
+fi
+remove "$RECEIPT"
+if managed_dir "$BIGSURF"; then for staged in "$BIGSURF"/.bigsurf-install.*; do remove "$staged"; done; fi
+
+# ---------------- 4. saved networks ----------------
+if [ "$PURGE" = 1 ]; then
+    say "Deleting saved networks and passwords:"
+    if managed_dir "$CREDS"; then rm -rf "$CREDS"; say "  removed $CREDS/"; fi
+    if managed_dir "$ROOTDIR"; then
+        remove "$ROOTDIR/profiles.conf"
+        remove "$ROOTDIR/profiles.lock"
+        remove "$ROOTDIR/profile-handles.key"
+        for staged in "$ROOTDIR"/.bigsurf-install.* "$ROOTDIR"/.profiles-*; do remove "$staged"; done
+        if [ -n "$(ls -A "$ROOTDIR")" ]; then
+            warn "kept $ROOTDIR: it contains unexpected entries"
+        else
+            remove_dir_if_empty "$ROOTDIR"
+        fi
+    fi
+    remove_dir_if_empty "$BIGSURF"
+fi
+if [ "$PURGE" = 1 ] && managed_dir "$LOGS"; then
+    for log in "$LOGS"/wifi.log "$LOGS"/wifi.log.*; do remove "$log"; done
+    remove_dir_if_empty "$LOGS"
+elif [ "$PURGE" = 0 ] && [ -e "$LOGS/wifi.log" ]; then
+    say "Kept the broker log in /Library/Logs/BigSurf (deleted with --purge)."
+fi
+if [ "$PURGE" = 1 ]; then :
+elif [ -e "$ROOTDIR/profiles.conf" ] || [ -d "$CREDS" ]; then
+    say "Kept saved networks and passwords in $SERVICE_ROOT (profiles.conf, credentials/, profile-handles.key)."
+    say "Run with --purge to delete them."
+fi
+
+# ---------------- 5. optional network service ----------------
+if [ "$NETWORK" = 1 ]; then
+    if [ "$TEST" = 1 ]; then
+        say "Test root: would remove the \"$NETWORK_SERVICE\" network service."
+    elif networksetup -listallnetworkservices 2>/dev/null | sed 's/^\*//' | grep -qxF "$NETWORK_SERVICE"; then
+        networksetup -removenetworkservice "$NETWORK_SERVICE" || die "could not remove the \"$NETWORK_SERVICE\" network service"
+        say "Removed the \"$NETWORK_SERVICE\" network service."
+    else
+        say "No \"$NETWORK_SERVICE\" network service exists."
+    fi
+fi
+say "BigSurf WiFi is uninstalled."

@@ -1,0 +1,52 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Fri, 13 Nov 2026 12:00:00 +0800
+Subject: [PATCH] anv: no HiZ for a sampled depth image on Xe2 without CCS
+
+Issue #124. On Darwin, patch 0004 leaves every Xe2 memory type
+uncompressed (compressed_mem_types is 0), so a depth image never keeps
+CCS: vkBindImageMemory turns HIZ_CCS_WT into plain HIZ. Xe2 cannot
+sample HiZ (has_sample_with_hiz is false), and on the Surface
+(gpubench deferred) the sampler never saw the depth such an image was
+cleared or drawn to: not with the image left in the attachment layout,
+not after a full HiZ resolve on the transition to
+SHADER_READ_ONLY_OPTIMAL (kit 032), not with the HiZ fast clear
+replaced by a depth-writing rectangle (kit 034, the dropped 9006).
+Only INTEL_DEBUG=nohiz,noccs gave the M1 reference image; on Darwin
+noccs changes nothing at run time (CCS is dropped at bind for every
+image), so nohiz is what mattered: the depth image has no aux at all.
+
+A depth image with SAMPLED or INPUT_ATTACHMENT usage on Xe2 without a
+compressed memory type therefore gets no aux surface, as nohiz gives
+it: no HiZ clear, resolve or ambiguate, depth test without HiZ. The
+main surface layout is unchanged (isl picks it before aux). Depth
+images that are only attachments (and transfer sources/destinations)
+keep HiZ; with ANV_XE2_COMPRESS set nothing changes.
+
+Generated-by: LLM
+---
+ src/intel/vulkan/anv_image.c | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
+
+diff --git a/src/intel/vulkan/anv_image.c b/src/intel/vulkan/anv_image.c
+--- a/src/intel/vulkan/anv_image.c
++++ b/src/intel/vulkan/anv_image.c
+@@ -756,6 +756,16 @@ add_aux_surface_if_supported(struct anv_device *device,
+        * images.
+        */
+        assert(!(image->vk.usage & VK_IMAGE_USAGE_STORAGE_BIT));
++
++      if (device->info->ver >= 20 &&
++          device->physical->memory.compressed_mem_types == 0 &&
++          (image->vk.usage & (VK_IMAGE_USAGE_SAMPLED_BIT |
++                              VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT))) {
++         anv_perf_warn(VK_LOG_OBJS(&device->vk.base),
++                       "Skipping aux surface creation: "
++                       "sampled depth without CCS on Xe2");
++         return VK_SUCCESS;
++      }
+ 
+       ok = isl_surf_get_hiz_surf(&device->isl_dev, main_surf,
+                                  &image->planes[plane].aux_surface.isl);
+-- 
+2.50.1

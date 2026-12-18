@@ -1,0 +1,1522 @@
+{
+ "exit_code": 0,
+ "probe": {
+  "arch": "x86_64",
+  "create_instance": 0,
+  "dlopen": 1,
+  "enumerate_physical_devices": 0,
+  "icd_interface_version": 7,
+  "icd_negotiate": 0,
+  "instance_version": 4211051,
+  "ok": true,
+  "physical_device_count": 1,
+  "physical_devices": [
+   {
+    "api_version": 4211051,
+    "device_id": 25760,
+    "device_type": 1,
+    "dispatch": {
+     "allocate_memory": 0,
+     "compute_pipeline": 0,
+     "correct": 0,
+     "create_buffer": 0,
+     "create_device": 0,
+     "destroyed": true,
+     "device_wait_idle": 0,
+     "elements": 16384,
+     "executed": false,
+     "family": 1,
+     "map_memory": 0,
+     "memory_type": 2,
+     "queue_submit": 0,
+     "queue_wait_idle": 0,
+     "untouched": 16384,
+     "wait_fence": 0
+    },
+    "driver_id": 6,
+    "driver_info": "Mesa 26.3.0-devel",
+    "driver_name": "Intel open-source Mesa driver",
+    "driver_version": 109060195,
+    "max_compute_workgroup_invocations": 1024,
+    "memory_heaps": [
+     {
+      "flags": 1,
+      "size": 4294967296
+     }
+    ],
+    "memory_types": [
+     {
+      "flags": 1,
+      "heap": 0
+     },
+     {
+      "flags": 1,
+      "heap": 0
+     },
+     {
+      "flags": 7,
+      "heap": 0
+     },
+     {
+      "flags": 15,
+      "heap": 0
+     },
+     {
+      "flags": 1,
+      "heap": 0
+     },
+     {
+      "flags": 7,
+      "heap": 0
+     },
+     {
+      "flags": 15,
+      "heap": 0
+     }
+    ],
+    "name": "Intel(R) Graphics (LNL)",
+    "queue_families": [
+     {
+      "count": 1,
+      "flags": 15,
+      "timestamp_valid_bits": 64
+     },
+     {
+      "count": 1,
+      "flags": 14,
+      "timestamp_valid_bits": 64
+     },
+     {
+      "count": 1,
+      "flags": 12,
+      "timestamp_valid_bits": 64
+     }
+    ],
+    "timestamp_period_ps": 52083,
+    "vendor_id": 32902
+   }
+  ],
+  "schema": "bsxe-vkprobe/1"
+ },
+ "shim": {
+  "ban_at": 0,
+  "batches": [
+   {
+    "address": 26837254144,
+    "dwords": [
+     "0x61050001",
+     "0x039f0000",
+     "0xffff0040",
+     "0x7a000004",
+     "0x00101000",
+     "0x00000000",
+     "0x00000000",
+     "0x00000000",
+     "0x00000000",
+     "0x61010014",
+     "0x00000021",
+     "0x00000000",
+     "0x01020000",
+     "0x00000021",
+     "0x00000001",
+     "0xc0000021"
+    ],
+    "first_unmodelled_dword": 0
+   },
+   {
+    "address": 26837262336,
+    "dwords": [
+     "0x790a0001",
+     "0x00000000",
+     "0x00000000",
+     "0x78000002",
+     "0x00000000",
+     "0xffffffff",
+     "0x00000000",
+     "0x784c0000",
+     "0x00000000",
+     "0x78500003",
+     "0x00800000",
+     "0x00000000",
+     "0x00000000",
+     "0x00000000",
+     "0x780d0000",
+     "0x00000000"
+    ],
+    "first_unmodelled_dword": 0
+   },
+   {
+    "address": 26837270528,
+    "dwords": [
+     "0x11080003",
+     "0x00000608",
+     "0xc0000000",
+     "0x0000060c",
+     "0x00000000",
+     "0x0d000203",
+     "0x0800800c",
+     "0x08008401",
+     "0x10100000",
+     "0x18000032",
+     "0x150c0001",
+     "0x00000600",
+     "0x00000418",
+     "0x00800003",
+     "0x18808101",
+     "0x3fa0409c"
+    ],
+    "first_unmodelled_dword": 0
+   }
+  ],
+  "binds_by_pat": [
+   {
+    "backing": "wb",
+    "count": 12,
+    "largest": 8388608,
+    "pat": 1
+   }
+  ],
+  "commands": [
+   {
+    "cmd": "0xc0406400",
+    "count": 2,
+    "errnos": {},
+    "name": "VERSION",
+    "route": "fake"
+   },
+   {
+    "cmd": "0xc0286440",
+    "count": 15,
+    "errnos": {
+     "22": 1
+    },
+    "name": "XE_DEVICE_QUERY",
+    "route": "fake"
+   },
+   {
+    "cmd": "0xc0286440",
+    "count": 5,
+    "errnos": {
+     "19": 1
+    },
+    "name": "XE_DEVICE_QUERY",
+    "route": "shim"
+   },
+   {
+    "cmd": "0xc010640c",
+    "count": 2,
+    "errnos": {},
+    "name": "GET_CAP",
+    "route": "fake"
+   },
+   {
+    "cmd": "0xc00864bf",
+    "count": 11,
+    "errnos": {},
+    "name": "SYNCOBJ_CREATE",
+    "route": "shim"
+   },
+   {
+    "cmd": "0xc02864c3",
+    "count": 9,
+    "errnos": {},
+    "name": "SYNCOBJ_WAIT",
+    "route": "shim"
+   },
+   {
+    "cmd": "0xc00864c0",
+    "count": 11,
+    "errnos": {},
+    "name": "SYNCOBJ_DESTROY",
+    "route": "shim"
+   },
+   {
+    "cmd": "0xc0206443",
+    "count": 1,
+    "errnos": {},
+    "name": "XE_VM_CREATE",
+    "route": "fake"
+   },
+   {
+    "cmd": "0x80886445",
+    "count": 26,
+    "errnos": {},
+    "name": "XE_VM_BIND",
+    "route": "adapted"
+   },
+   {
+    "cmd": "0xc0386441",
+    "count": 12,
+    "errnos": {},
+    "name": "XE_GEM_CREATE",
+    "route": "fake"
+   },
+   {
+    "cmd": "0xc0286442",
+    "count": 10,
+    "errnos": {},
+    "name": "XE_GEM_MMAP_OFFSET",
+    "route": "fake"
+   },
+   {
+    "cmd": "0xc0204e40",
+    "count": 10,
+    "errnos": {},
+    "name": "NMX_MMAP",
+    "route": "fake"
+   },
+   {
+    "cmd": "0xc0306446",
+    "count": 3,
+    "errnos": {},
+    "name": "XE_EXEC_QUEUE_CREATE",
+    "route": "adapted"
+   },
+   {
+    "cmd": "0x80386449",
+    "count": 7,
+    "errnos": {},
+    "name": "XE_EXEC",
+    "route": "adapted"
+   },
+   {
+    "cmd": "0xc0286448",
+    "count": 6,
+    "errnos": {},
+    "name": "XE_EXEC_QUEUE_GET_PROPERTY",
+    "route": "shim"
+   },
+   {
+    "cmd": "0x80186447",
+    "count": 3,
+    "errnos": {},
+    "name": "XE_EXEC_QUEUE_DESTROY",
+    "route": "adapted"
+   },
+   {
+    "cmd": "0x80104e41",
+    "count": 10,
+    "errnos": {},
+    "name": "NMX_MUNMAP",
+    "route": "fake"
+   },
+   {
+    "cmd": "0x80086409",
+    "count": 12,
+    "errnos": {},
+    "name": "GEM_CLOSE",
+    "route": "fake"
+   },
+   {
+    "cmd": "0xc03064ca",
+    "count": 1,
+    "errnos": {},
+    "name": "SYNCOBJ_TIMELINE_WAIT",
+    "route": "shim"
+   },
+   {
+    "cmd": "0x80186444",
+    "count": 1,
+    "errnos": {},
+    "name": "XE_VM_DESTROY",
+    "route": "fake"
+   }
+  ],
+  "engine_cycles_clockids": [
+   1
+  ],
+  "enomem_at": 0,
+  "enomem_count": 1,
+  "exec_attempts": 3,
+  "exec_mode": "noexec",
+  "fake_hang": null,
+  "fake_spec": "",
+  "fake_stats_at_close": [
+   {
+    "bo-bytes-live": 0,
+    "bo-live": 0,
+    "engine-reset-failures": 0,
+    "engine-resets": 0,
+    "execq-live": 0,
+    "file": 1,
+    "gt-reset-failures": 0,
+    "gt-resets": 0,
+    "ioctl-etime": 0,
+    "ioctl-refused": 0,
+    "ioctl-restart": 0,
+    "ioctls": 3,
+    "job-timeouts": 0,
+    "jobs-done": 0,
+    "jobs-submitted": 0,
+    "opens-live": 1,
+    "opens-total": 1,
+    "suballoc-fences": 0,
+    "suballocs": 0,
+    "syncobj-live": 1,
+    "umap-bytes-live": 0,
+    "umaps-live": 0,
+    "umaps-total": 0,
+    "vm-live": 0,
+    "wedged": 0,
+    "xe-files-live": 1
+   },
+   {
+    "bo-bytes-live": 0,
+    "bo-live": 0,
+    "engine-reset-failures": 0,
+    "engine-resets": 0,
+    "execq-live": 0,
+    "file": 2,
+    "gt-reset-failures": 0,
+    "gt-resets": 0,
+    "ioctl-etime": 0,
+    "ioctl-refused": 0,
+    "ioctl-restart": 0,
+    "ioctls": 3,
+    "job-timeouts": 0,
+    "jobs-done": 0,
+    "jobs-submitted": 0,
+    "opens-live": 1,
+    "opens-total": 1,
+    "suballoc-fences": 0,
+    "suballocs": 0,
+    "syncobj-live": 1,
+    "umap-bytes-live": 0,
+    "umaps-live": 0,
+    "umaps-total": 0,
+    "vm-live": 0,
+    "wedged": 0,
+    "xe-files-live": 1
+   },
+   {
+    "bo-bytes-live": 0,
+    "bo-live": 0,
+    "engine-reset-failures": 0,
+    "engine-resets": 0,
+    "execq-live": 0,
+    "file": 4,
+    "gt-reset-failures": 0,
+    "gt-resets": 0,
+    "ioctl-etime": 0,
+    "ioctl-refused": 0,
+    "ioctl-restart": 0,
+    "ioctls": 3,
+    "job-timeouts": 0,
+    "jobs-done": 0,
+    "jobs-submitted": 0,
+    "opens-live": 1,
+    "opens-total": 1,
+    "suballoc-fences": 0,
+    "suballocs": 0,
+    "syncobj-live": 1,
+    "umap-bytes-live": 0,
+    "umaps-live": 0,
+    "umaps-total": 0,
+    "vm-live": 0,
+    "wedged": 0,
+    "xe-files-live": 1
+   },
+   {
+    "bo-bytes-live": 0,
+    "bo-live": 0,
+    "engine-reset-failures": 0,
+    "engine-resets": 0,
+    "execq-live": 0,
+    "file": 5,
+    "gt-reset-failures": 0,
+    "gt-resets": 0,
+    "ioctl-etime": 0,
+    "ioctl-refused": 0,
+    "ioctl-restart": 0,
+    "ioctls": 3,
+    "job-timeouts": 0,
+    "jobs-done": 0,
+    "jobs-submitted": 0,
+    "opens-live": 1,
+    "opens-total": 1,
+    "suballoc-fences": 0,
+    "suballocs": 0,
+    "syncobj-live": 1,
+    "umap-bytes-live": 0,
+    "umaps-live": 0,
+    "umaps-total": 0,
+    "vm-live": 0,
+    "wedged": 0,
+    "xe-files-live": 1
+   },
+   {
+    "bo-bytes-live": 0,
+    "bo-live": 0,
+    "engine-reset-failures": 0,
+    "engine-resets": 0,
+    "execq-live": 0,
+    "file": 6,
+    "gt-reset-failures": 0,
+    "gt-resets": 0,
+    "ioctl-etime": 0,
+    "ioctl-refused": 0,
+    "ioctl-restart": 0,
+    "ioctls": 89,
+    "job-timeouts": 0,
+    "jobs-done": 0,
+    "jobs-submitted": 0,
+    "opens-live": 1,
+    "opens-total": 1,
+    "suballoc-fences": 0,
+    "suballocs": 0,
+    "syncobj-live": 1,
+    "umap-bytes-live": 0,
+    "umaps-live": 0,
+    "umaps-total": 10,
+    "vm-live": 0,
+    "wedged": 0,
+    "xe-files-live": 1
+   },
+   {
+    "bo-bytes-live": 0,
+    "bo-live": 0,
+    "engine-reset-failures": 0,
+    "engine-resets": 0,
+    "execq-live": 0,
+    "file": 3,
+    "gt-reset-failures": 0,
+    "gt-resets": 0,
+    "ioctl-etime": 0,
+    "ioctl-refused": 0,
+    "ioctl-restart": 0,
+    "ioctls": 21,
+    "job-timeouts": 0,
+    "jobs-done": 0,
+    "jobs-submitted": 0,
+    "opens-live": 1,
+    "opens-total": 1,
+    "suballoc-fences": 0,
+    "suballocs": 0,
+    "syncobj-live": 1,
+    "umap-bytes-live": 0,
+    "umaps-live": 0,
+    "umaps-total": 0,
+    "vm-live": 0,
+    "wedged": 0,
+    "xe-files-live": 1
+   }
+  ],
+  "features": {
+   "bind-queue-create": 1,
+   "exec-no-batch": 4,
+   "exec-noexec": 3,
+   "exec-queue-create": 2,
+   "exec-queue-destroy": 2,
+   "exec-queue-ext-priority": 2,
+   "exec-queue-get-ban": 6,
+   "query-engine-cycles": 1,
+   "query-gt-topology": 2,
+   "query-uc-fw-guc": 1,
+   "query-uc-fw-huc": 1,
+   "sync-binary-out": 8,
+   "sync-timeline-in": 3,
+   "sync-timeline-out": 25,
+   "syncobj-create": 11,
+   "syncobj-timeline-op": 1,
+   "vm-bind-flag-dumpable": 16,
+   "vm-bind-on-bind-queue": 1,
+   "vm-bind-unmap-all": 10,
+   "vm-bind-unmap-all-ranges": 10,
+   "vm-bind-zero-ops": 1
+  },
+  "files_closed": 6,
+  "files_opened": 6,
+  "jobs_with_batch": 3,
+  "mmap_syscall_last_offset": 0,
+  "opens_refused": 0,
+  "queries": {
+   "0": {
+    "count": 4,
+    "errnos": {}
+   },
+   "1": {
+    "count": 2,
+    "errnos": {}
+   },
+   "2": {
+    "count": 4,
+    "errnos": {}
+   },
+   "3": {
+    "count": 2,
+    "errnos": {}
+   },
+   "4": {
+    "count": 2,
+    "errnos": {}
+   },
+   "5": {
+    "count": 2,
+    "errnos": {}
+   },
+   "6": {
+    "count": 1,
+    "errnos": {}
+   },
+   "7": {
+    "count": 2,
+    "errnos": {
+     "19": 1
+    }
+   },
+   "9": {
+    "count": 1,
+    "errnos": {
+     "22": 1
+    }
+   }
+  },
+  "schema": "bsxe-xe-shim-report/1",
+  "strict_bind_flags": false,
+  "trace": [
+   [
+    3,
+    "VERSION",
+    0,
+    0
+   ],
+   [
+    3,
+    "VERSION",
+    0,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    1,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    1,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    2,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    2,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    3,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    3,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    4,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    4,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    5,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    5,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    2,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    2,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    9,
+    22
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    7,
+    19
+   ],
+   [
+    3,
+    "GET_CAP",
+    0,
+    0
+   ],
+   [
+    3,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    3,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    3,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    6,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    0,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    0,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    0,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    0,
+    0
+   ],
+   [
+    3,
+    "XE_DEVICE_QUERY",
+    7,
+    0
+   ],
+   [
+    6,
+    "GET_CAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    1025,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    1,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    1,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC",
+    1,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC",
+    1,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    1,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2049,
+    0
+   ],
+   [
+    6,
+    "XE_GEM_MMAP_OFFSET",
+    0,
+    0
+   ],
+   [
+    6,
+    "NMX_MMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC",
+    1,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_GET_PROPERTY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_GET_PROPERTY",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_GET_PROPERTY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_GET_PROPERTY",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_GET_PROPERTY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_GET_PROPERTY",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_CREATE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_EXEC_QUEUE_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2056,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2056,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2056,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2056,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2056,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2056,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    2056,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    8,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    8,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    8,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    1025,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_BIND",
+    1025,
+    0
+   ],
+   [
+    6,
+    "NMX_MUNMAP",
+    0,
+    0
+   ],
+   [
+    6,
+    "GEM_CLOSE",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_TIMELINE_WAIT",
+    0,
+    0
+   ],
+   [
+    6,
+    "SYNCOBJ_DESTROY",
+    0,
+    0
+   ],
+   [
+    6,
+    "XE_VM_DESTROY",
+    0,
+    0
+   ]
+  ],
+  "trace_dropped": 0
+ }
+}

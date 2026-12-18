@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "target": "macOS 26.7.1 25G241 RELEASE_X86_64",
+  "sdk": {
+    "commit": "3f750085caa17ec3a7880f11c11bf4f48cd6a164",
+    "archive_sha256": "93cfb6658f94b8e71fe2b11cd56d82d94132b9d883d8d8cf7546edde9035402c",
+    "headers": {
+      "IOKit/graphics/IOFramebuffer.h": "b14f5ddc000826e1b5b2d610cd37275929d995e99c55ed6294fd4e5602ae3d4e",
+      "IOKit/graphics/IOGraphicsDevice.h": "ded15a02608b0ce654fad547878f3d21431477f69e7aac88e2055abe32004409",
+      "IOKit/IOPlatformExpert.h": "f053467a840e15fad1d93a181fe03906f11a34afc7b2d7c4fb7f2bc672b57d26",
+      "pexpert/pexpert.h": "86b4dee929afdda0f5faf44e521928b094d6bb02e9122a713dce9e9cde72f828"
+    }
+  },
+  "kdk_files": {
+    "System/Library/Kernels/kernel": "7004ebc1020a5c7e3f075c631507f31fdc0ce3fe02e9f01f42dce1d178770a08",
+    "System/Library/Extensions/IOGraphicsFamily.kext/IOGraphicsFamily": "edef4d143b6d735fed02353d9831470652e9232cea42d3f117f6ab63c09459b7",
+    "System/Library/Extensions/IOGraphicsFamily.kext.dSYM/Contents/Resources/DWARF/IOGraphicsFamily": "e652b572cd996c2ebab14b397f9dfa5296a26f515079ebb00c7475bfd9a5df4e",
+    "System/Library/Extensions/IONDRVSupport.kext/Contents/MacOS/IONDRVSupport": "14ed40ad0bb64785bbd52216e382d47cb80037c26f4e85960da567616f030230",
+    "System/Library/Extensions/IOPCIFamily.kext/Contents/MacOS/IOPCIFamily": "44c110353037ce88bfd14181c4d52c5a2c0ccd5679b8e941822dd9a825ccef04",
+    "System/Library/Extensions/System.kext/PlugIns/IOKit.kext/IOKit": "b4dbd10973c89ddbf0b36cfa493b8feb82b676f739ec285da30561b0acdf0bb4",
+    "System/Library/Extensions/System.kext/PlugIns/Libkern.kext/Libkern": "b1a9fa927c03fa3629e422b9b8eabe76d8c94d64948ad9197df95cf4b2059017",
+    "System/Library/Extensions/System.kext/PlugIns/Mach.kext/Mach": "23f64c60a10ec4b471f14297a0c63c3e875cf612d097f7caa8d568d5efa0ce6b",
+    "System/Library/Extensions/System.kext/PlugIns/Unsupported.kext/Unsupported": "4e0638678a0920d99b1cde3aed8a511f2d4938305f09c73bfab372acacec315b"
+  },
+  "libraries": {
+    "com.apple.iokit.IOGraphicsFamily": "System/Library/Extensions/IOGraphicsFamily.kext/IOGraphicsFamily",
+    "com.apple.iokit.IOPCIFamily": "System/Library/Extensions/IOPCIFamily.kext/Contents/MacOS/IOPCIFamily",
+    "com.apple.kpi.iokit": "System/Library/Extensions/System.kext/PlugIns/IOKit.kext/IOKit",
+    "com.apple.kpi.libkern": "System/Library/Extensions/System.kext/PlugIns/Libkern.kext/Libkern",
+    "com.apple.kpi.mach": "System/Library/Extensions/System.kext/PlugIns/Mach.kext/Mach",
+    "com.apple.kpi.unsupported": "System/Library/Extensions/System.kext/PlugIns/Unsupported.kext/Unsupported"
+  },
+  "linux_commit": "c03c1a14507dfaf8b856c2608f9ac216021fc222"
+}

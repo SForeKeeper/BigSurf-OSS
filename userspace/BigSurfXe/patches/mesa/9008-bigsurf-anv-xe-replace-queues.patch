@@ -1,0 +1,313 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: SForeKeeper <zkliu6@gmail.com>
+Date: Fri, 13 Nov 2026 12:00:00 +0800
+Subject: [PATCH] anv/xe: export bigsurf_anv_replace_queues
+
+Issue #624. After xe bans an exec queue, the device stays lost. The
+export gives every queue a new exec queue (and companion RCS queue) on
+the same VM, destroys the old ones without an idle wait, re-emits the
+queue's initial state and clears the queue and device lost state, as
+iris_xe_replace_batch does. The bind queue is kept. The caller holds
+every queue as for vkQueueSubmit; check_status waits for it to finish.
+
+Generated-by: LLM
+---
+diff --git a/src/intel/vulkan/anv_genX.h b/src/intel/vulkan/anv_genX.h
+index c5da534..65d25f2 100644
+--- a/src/intel/vulkan/anv_genX.h
++++ b/src/intel/vulkan/anv_genX.h
+@@ -51,6 +51,8 @@ void genX(init_physical_device_state)(struct anv_physical_device *device);
+ 
+ VkResult genX(init_device_state)(struct anv_device *device);
+ 
++VkResult genX(init_queue_state)(struct anv_queue *queue);
++
+ void genX(init_cps_device_state)(struct anv_device *device);
+ 
+ uint32_t genX(call_internal_shader)(nir_builder *b,
+diff --git a/src/intel/vulkan/anv_private.h b/src/intel/vulkan/anv_private.h
+index a308032..f133e0a 100644
+--- a/src/intel/vulkan/anv_private.h
++++ b/src/intel/vulkan/anv_private.h
+@@ -1889,6 +1889,8 @@ struct anv_queue {
+ 
+    uint32_t                                  bind_queue_id; /* Xe */
+ 
++   VkQueueGlobalPriority                     global_priority; /* Xe */
++
+    /** Context/Engine id which executes companion RCS command buffer */
+    uint32_t                                  companion_rcs_id;
+ 
+diff --git a/src/intel/vulkan/genX_init_state.c b/src/intel/vulkan/genX_init_state.c
+index cdb5dca..74db0c4 100644
+--- a/src/intel/vulkan/genX_init_state.c
++++ b/src/intel/vulkan/genX_init_state.c
+@@ -1023,6 +1023,49 @@ genX(init_physical_device_state)(ASSERTED struct anv_physical_device *pdevice)
+    pdevice->gpgpu_pipeline_value = GPGPU;
+ }
+ 
++VkResult
++genX(init_queue_state)(struct anv_queue *queue)
++{
++   VkResult res;
++
++   switch (queue->family->engine_class) {
++   case INTEL_ENGINE_CLASS_RENDER:
++      res = init_render_queue_state(queue, false /* is_companion_rcs_batch */);
++      break;
++   case INTEL_ENGINE_CLASS_COMPUTE: {
++      res = init_compute_queue_state(queue);
++      if (res != VK_SUCCESS)
++         return res;
++
++      /**
++       * Execute RCS init batch by default on the companion RCS command buffer in
++       * order to support MSAA copy/clear operations on compute queue.
++       */
++      res = init_render_queue_state(queue, true /* is_companion_rcs_batch */);
++      break;
++   }
++   case INTEL_ENGINE_CLASS_VIDEO:
++      res = init_copy_video_queue_state(queue);
++      break;
++   case INTEL_ENGINE_CLASS_COPY:
++      res = init_copy_video_queue_state(queue);
++      if (res != VK_SUCCESS)
++         return res;
++
++      /**
++       * Execute RCS init batch by default on the companion RCS command buffer in
++       * order to support MSAA copy/clear operations on copy queue.
++       */
++      res = init_render_queue_state(queue, true /* is_companion_rcs_batch */);
++      break;
++   default:
++      res = vk_error(queue->device, VK_ERROR_INITIALIZATION_FAILED);
++      break;
++   }
++
++   return res;
++}
++
+ VkResult
+ genX(init_device_state)(struct anv_device *device)
+ {
+@@ -1031,40 +1074,7 @@ genX(init_device_state)(struct anv_device *device)
+    device->slice_hash = (struct anv_state) { 0 };
+    for (uint32_t i = 0; i < device->queue_count; i++) {
+       struct anv_queue *queue = &device->queues[i];
+-      switch (queue->family->engine_class) {
+-      case INTEL_ENGINE_CLASS_RENDER:
+-         res = init_render_queue_state(queue, false /* is_companion_rcs_batch */);
+-         break;
+-      case INTEL_ENGINE_CLASS_COMPUTE: {
+-         res = init_compute_queue_state(queue);
+-         if (res != VK_SUCCESS)
+-            return res;
+-
+-         /**
+-          * Execute RCS init batch by default on the companion RCS command buffer in
+-          * order to support MSAA copy/clear operations on compute queue.
+-          */
+-         res = init_render_queue_state(queue, true /* is_companion_rcs_batch */);
+-         break;
+-      }
+-      case INTEL_ENGINE_CLASS_VIDEO:
+-         res = init_copy_video_queue_state(queue);
+-         break;
+-      case INTEL_ENGINE_CLASS_COPY:
+-         res = init_copy_video_queue_state(queue);
+-         if (res != VK_SUCCESS)
+-            return res;
+-
+-         /**
+-          * Execute RCS init batch by default on the companion RCS command buffer in
+-          * order to support MSAA copy/clear operations on copy queue.
+-          */
+-         res = init_render_queue_state(queue, true /* is_companion_rcs_batch */);
+-         break;
+-      default:
+-         res = vk_error(device, VK_ERROR_INITIALIZATION_FAILED);
+-         break;
+-      }
++      res = genX(init_queue_state)(queue);
+       if (res != VK_SUCCESS)
+          return res;
+ 
+diff --git a/src/intel/vulkan/xe/anv_device.c b/src/intel/vulkan/xe/anv_device.c
+index 09891f4..0863a25 100644
+--- a/src/intel/vulkan/xe/anv_device.c
++++ b/src/intel/vulkan/xe/anv_device.c
+@@ -21,6 +21,9 @@
+  */
+ 
+ #include "xe/anv_device.h"
++#include "xe/anv_queue.h"
++
++#include <pthread.h>
+ #include <stdlib.h>
+ #include "anv_private.h"
+ #include "vk_debug_utils.h"
+@@ -201,12 +204,15 @@ anv_xe_get_device_status(struct anv_device *device,
+    return VK_SUCCESS;
+ }
+ 
++static pthread_rwlock_t bigsurf_queues_lock = PTHREAD_RWLOCK_INITIALIZER;
++
+ VkResult
+ anv_xe_device_check_status(struct vk_device *vk_device)
+ {
+    struct anv_device *device = container_of(vk_device, struct anv_device, vk);
+    VkResult result = VK_SUCCESS;
+ 
++   pthread_rwlock_rdlock(&bigsurf_queues_lock);
+    for (uint32_t i = 0; i < device->queue_count; i++) {
+       result = anv_xe_get_device_status(device,
+                                         &device->queues[i],
+@@ -224,6 +230,7 @@ anv_xe_device_check_status(struct vk_device *vk_device)
+    }
+ 
+  done:
++   pthread_rwlock_unlock(&bigsurf_queues_lock);
+    if (anv_needs_printf_buffer()) {
+       VkResult print_result =
+          vk_check_printf_status(vk_device, &device->printf);
+@@ -287,3 +294,59 @@ bigsurf_anv_surface_write_fence(VkDevice _device, VkFence _fence,
+    return VK_SUCCESS;
+ }
+ #endif
++
++PUBLIC VkResult
++bigsurf_anv_replace_queues(VkDevice _device);
++
++PUBLIC VkResult
++bigsurf_anv_replace_queues(VkDevice _device)
++{
++   ANV_FROM_HANDLE(anv_device, device, _device);
++   VkResult result = VK_SUCCESS;
++
++   for (uint32_t i = 0; i < device->queue_count; i++) {
++      if (device->queues[i].vk.submit.mode == VK_QUEUE_SUBMIT_MODE_THREADED)
++         return VK_ERROR_FEATURE_NOT_PRESENT;
++   }
++
++   pthread_rwlock_wrlock(&bigsurf_queues_lock);
++   for (uint32_t i = 0; i < device->queue_count && result == VK_SUCCESS; i++) {
++      struct anv_queue *queue = &device->queues[i];
++
++      vk_queue_lock(&queue->vk);
++      result = anv_xe_replace_engine(device, queue);
++      if (result == VK_SUCCESS) {
++         if (queue->init_submit) {
++            anv_async_submit_wait(queue->init_submit);
++            anv_async_submit_destroy(queue->init_submit);
++            queue->init_submit = NULL;
++         }
++         if (queue->init_companion_submit) {
++            anv_async_submit_wait(queue->init_companion_submit);
++            anv_async_submit_destroy(queue->init_companion_submit);
++            queue->init_companion_submit = NULL;
++         }
++         result = anv_genX(device->info, init_queue_state)(queue);
++      }
++      if (result == VK_SUCCESS) {
++         queue->vk._lost.lost = 0;
++         queue->vk._lost.error_file = NULL;
++         queue->vk._lost.error_line = 0;
++         queue->vk._lost.error_msg[0] = '\0';
++      }
++      vk_queue_unlock(&queue->vk);
++   }
++
++   if (result == VK_SUCCESS) {
++      mtx_lock(&device->fault.mutex);
++      memset(&device->fault.state, 0, sizeof(device->fault.state));
++      device->fault.num_reported = 0;
++      mtx_unlock(&device->fault.mutex);
++
++      device->vk._lost.reported = false;
++      p_atomic_set(&device->vk._lost.lost, 0);
++   }
++   pthread_rwlock_unlock(&bigsurf_queues_lock);
++
++   return result;
++}
+diff --git a/src/intel/vulkan/xe/anv_queue.c b/src/intel/vulkan/xe/anv_queue.c
+index 2564ffc..7000ecb 100644
+--- a/src/intel/vulkan/xe/anv_queue.c
++++ b/src/intel/vulkan/xe/anv_queue.c
+@@ -164,12 +164,14 @@ create_engine(struct anv_device *device,
+    if (ret)
+       return vk_errorf(device, VK_ERROR_UNKNOWN, "Unable to create exec queue");
+ 
+-   if (create_companion_rcs_engine)
++   if (create_companion_rcs_engine) {
+       queue->companion_rcs_id = create.exec_queue_id;
+-   else
++   } else {
+       queue->exec_queue_id = create.exec_queue_id;
++      queue->global_priority = priority;
++   }
+ 
+-   if (!create_companion_rcs_engine &&
++   if (!create_companion_rcs_engine && queue->bind_queue_id == 0 &&
+        queue_family->queueFlags & VK_QUEUE_SPARSE_BINDING_BIT) {
+       struct drm_xe_engine_class_instance bind_instance = {
+          .engine_class = DRM_XE_ENGINE_CLASS_VM_BIND,
+@@ -208,6 +210,43 @@ anv_xe_create_engine(struct anv_device *device,
+    return result;
+ }
+ 
++VkResult
++anv_xe_replace_engine(struct anv_device *device, struct anv_queue *queue)
++{
++   const VkDeviceQueueGlobalPriorityCreateInfo priority = {
++      .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_GLOBAL_PRIORITY_CREATE_INFO,
++      .globalPriority = queue->global_priority,
++   };
++   const VkDeviceQueueCreateInfo info = {
++      .sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO,
++      .pNext = &priority,
++      .flags = queue->vk.flags,
++      .queueFamilyIndex = queue->vk.queue_family_index,
++      .queueCount = 1,
++   };
++   const uint32_t old_exec_queue_id = queue->exec_queue_id;
++   const uint32_t old_companion_rcs_id = queue->companion_rcs_id;
++
++   VkResult result = create_engine(device, queue, &info, false);
++   if (result != VK_SUCCESS)
++      return result;
++
++   if (old_companion_rcs_id != 0) {
++      result = create_engine(device, queue, &info, true);
++      if (result != VK_SUCCESS) {
++         destroy_engine(device, queue->exec_queue_id);
++         queue->exec_queue_id = old_exec_queue_id;
++         return result;
++      }
++   }
++
++   destroy_engine(device, old_exec_queue_id);
++   if (old_companion_rcs_id != 0)
++      destroy_engine(device, old_companion_rcs_id);
++
++   return VK_SUCCESS;
++}
++
+ /*
+  * Wait for all previous DRM_IOCTL_XE_EXEC calls over the
+  * drm_xe_exec_queue to complete.
+diff --git a/src/intel/vulkan/xe/anv_queue.h b/src/intel/vulkan/xe/anv_queue.h
+index 7af8cb4..9aec230 100644
+--- a/src/intel/vulkan/xe/anv_queue.h
++++ b/src/intel/vulkan/xe/anv_queue.h
+@@ -33,6 +33,8 @@ anv_xe_create_engine(struct anv_device *device,
+                      const VkDeviceQueueCreateInfo *pCreateInfo);
+ void
+ anv_xe_destroy_engine(struct anv_device *device, struct anv_queue *queue);
++VkResult
++anv_xe_replace_engine(struct anv_device *device, struct anv_queue *queue);
+ 
+ int
+ anv_xe_wait_exec_queue_idle(struct anv_device *device, uint32_t exec_queue_id);

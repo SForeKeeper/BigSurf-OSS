@@ -1,0 +1,68 @@
+[
+  {
+    "name": "stages",
+    "sources": [
+      "glue/core/BalloonPlan.cpp",
+      "glue/core/CfgStats.cpp",
+      "glue/core/DmaPolicy.cpp",
+      "glue/core/Dmar.cpp",
+      "glue/core/FirmwareTable.cpp",
+      "glue/core/LogLine.cpp",
+      "glue/core/ResultSink.cpp",
+      "glue/core/ScanoutCheck.cpp",
+      "glue/core/Sha256.cpp",
+      "glue/core/StageMachine.cpp",
+      "glue/core/Watchdog.cpp",
+      "glue/stages/StageCore.cpp",
+      "tests/stages/StageTests.cpp"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g",
+      "-Ikexts/BigSurfXe/glue/core",
+      "-Ikexts/BigSurfXe/glue/xnu/probe",
+      "-Ikexts/BigSurfXe/glue/stages"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "stages-pm",
+    "sources": [
+      "glue/core/CfgStats.cpp",
+      "glue/core/LogLine.cpp",
+      "glue/core/StageMachine.cpp",
+      "glue/core/Watchdog.cpp",
+      "glue/stages/PmCore.cpp",
+      "tests/stages/PmTests.cpp"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g",
+      "-Ikexts/BigSurfXe/glue/core",
+      "-Ikexts/BigSurfXe/glue/stages"
+    ],
+    "sanitize": "address,undefined"
+  },
+  {
+    "name": "stages-standby-gt",
+    "sources": [
+      "tests/stages/StandbyGtTests.cpp"
+    ],
+    "flags": [
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-g",
+      "-Ikexts/BigSurfXe/glue/core",
+      "-Ikexts/BigSurfXe/glue/stages"
+    ],
+    "sanitize": "address,undefined"
+  }
+]

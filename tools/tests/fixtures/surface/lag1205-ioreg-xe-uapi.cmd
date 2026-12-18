@@ -1,0 +1,1 @@
+ioreg -r -c BigSurfXe -d 1 -w 0 | grep -o -E '"(jobs-submitted|wedged|gt-resets|job-timeouts|engine-resets|umaps-live|umap-runs-live|page-pool-live|ttm-pages-live)"=[0-9]+'	# macOS build 25G241, kext C66E94C8 (6aed4311, UapiStats v4: no umap-runs-live), before lag-1205-run4

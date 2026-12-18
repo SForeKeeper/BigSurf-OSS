@@ -1,0 +1,11 @@
++-o Root  <class IORegistryEntry, id 0x100000100, retain 10>
+  +-o TXHC@0d000000  <class AppleUSBXHCIPCI, id 0x100000303, registered, matched, active, busy 0 (0 ms), retain 33>
+  +-o XHCI@14000000  <class AppleUSBXHCIPCI, id 0x100000305, registered, matched, active, busy 0 (2696 ms), retain 327>
+  | +-o USB2.1 Hub@14300000  <class IOUSBHostDevice, id 0x100000396, registered, matched, active, busy 0 (70 ms), retain 29>
+  | | +-o USB2.1 Hub@14310000  <class IOUSBHostDevice, id 0x1000003eb, registered, matched, active, busy 0 (34 ms), retain 28>
+  | +-o USB3.2 Hub@14400000  <class IOUSBHostDevice, id 0x1000003bc, registered, matched, active, busy 0 (2383 ms), retain 30>
+  | | +-o USB3.2 Hub@14410000  <class IOUSBHostDevice, id 0x1000003ed, registered, matched, active, busy 0 (40 ms), retain 28>
+  | | +-o USB 10/100/1000 LAN@14420000  <class IOUSBHostDevice, id 0x1000003ef, registered, matched, active, busy 0 (2350 ms), retain 157>
+  | +-o iPad@14100000  <class IOUSBHostDevice, id 0x10000085b, registered, matched, active, busy 0 (218 ms), retain 54>
+  +-o AppleUSBUserHCI@80000000  <class AppleUSBUserHCI, id 0x1000004f2, registered, matched, active, busy 0 (20 ms), retain 37>
+    +-o BigSurf BE201 PCIe Bluetooth bridge (synthetic USB)@80100000  <class IOUSBHostDevice, id 0x100000516, registered, matched, active, busy 0 (19 ms), retain 28>
