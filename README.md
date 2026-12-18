@@ -33,6 +33,24 @@ under their own terms.
 
 This is the Intel model. The Snapdragon Surface Pro 11 uses a different processor architecture. Some drivers also depend on the exact macOS build listed above.
 
+## Hardware and feature support
+
+| Subsystem | Hardware / Scope | Status | Components | Notes |
+| --- | --- | --- | --- | --- |
+| **GPU & 3D (Metal / Vulkan)** | Intel Arc 130V (Xe2, `8086:64a0`) | Supported | [BigSurfXe](kexts/BigSurfXe/README.md), [BigSurfAccel](kexts/BigSurfAccel/README.md), [Xe userspace](userspace/BigSurfXe/README.md), [BigSurfMetal](userspace/BigSurfMetal/README.md), [SurfinAir](userspace/SurfinAir/README.md) | Xe2 command submission, Mesa ANV Vulkan, Metal plugin, and AIR-to-SPIR-V / AIR-to-NIR shader compilers. Chrome requires [custom launch settings](tools/chrome-gpu-launcher/README.md) (disables GPU sandbox). |
+| **Built-in display** | 2880 × 1920 eDP panel, up to 120 Hz | Supported | [Display](drivers/Display/README.md), [GPU memory](drivers/GPU/README.md), [BigSurfXe](kexts/BigSurfXe/README.md), [BigSurfAccel](kexts/BigSurfAccel/README.md) | 120 Hz refresh, variable refresh rate (VRR), backlight control, gamma LUT, and hardware cursor. |
+| **External displays** | USB-C / DisplayPort Alt Mode | Supported | [Display](drivers/Display/README.md), [BigSurfXe](kexts/BigSurfXe/README.md), [BigSurfAccel](kexts/BigSurfAccel/README.md) | Tested on Apple Studio Display XDR, including VRR and EDR/HDR metadata. |
+| **Hardware video** | Intel Xe2 media engine (VA-API / VideoToolbox) | Supported | [BigSurfVA & BigSurfVideo](docs/MEDIA.md) | Hardware H.264 / HEVC decode and encode via libva/media-driver and VideoToolbox integration. |
+| **Audio** | Intel SOF DSP, SoundWire, Realtek RT1320 | Supported | [Audio](drivers/Audio/README.md) | SOF DSP topologies, SoundWire speaker playback, RT1320 amplification, and microphone capture. |
+| **Wi-Fi** | Intel BE201 (PCIe CNVi) | Supported | [BigSurfWiFi](kexts/BigSurfWiFi/README.md), [Supplicant & Wi-Fi UI](docs/RADIO.md) | Native macOS networking integration, WPA2/WPA3/EAP supplicant, and menu bar UI. |
+| **Bluetooth** | Intel BE201 (PCIe & USB) | Supported | [BigSurfBluetooth](kexts/BigSurfBluetooth/README.md), [Native BT](kexts/BigSurfBluetoothNative/README.md), [BT USB](docs/RADIO.md), [BigSurfBTSkip](kexts/BigSurfBTSkip/README.md) | Native PCIe Bluetooth adapter, USB/Flex LE transport, and `bluetoothd` compatibility patch. |
+| **Type Cover & Flex Keyboard** | Surface Type Cover & Pro Flex Keyboard | Supported | [TypeCover](drivers/TypeCover/README.md), [Flex design](docs/flex-keyboard.md) | Attached SAM/KIP keyboard & touchpad plus detached Bluetooth LE split-SMP support. |
+| **Touchscreen, pen & buttons** | Intel LPSS GPIO, I2C, HID | Supported | [LPSS](drivers/LPSS/README.md), [BigSurfTouch](userspace/BigSurfTouch/README.md) | Multi-touch, stylus/pen input, pen button actions, and hardware volume/power buttons. |
+| **Battery, charging & sensors** | Surface Aggregator Module (SAM) | Supported | [SAMClients](drivers/SAMClients/README.md), [SAMWake](drivers/SAMWake/README.md) | Battery status, charging/thermal profiles, temperature sensors, and SAM wake events. |
+| **Power & CPU scheduling** | Lunar Lake P/E cores, HFI, S0ix | Supported | [BigSurfPower](kexts/BigSurfPower/README.md), [BigSurfSched](kexts/BigSurfSched/README.md), [PackageMapDiag](diagnostics/PackageMapDiag/README.md) | P/E core scheduling, boost/idle policy, HFI/PMT telemetry, and S0ix platform coordination. |
+| **Thunderbolt / USB4** | Lunar Lake NHI (`8086:a833`, `a834`) | **Not fully verified yet** | [BigSurfThunderbolt](kexts/BigSurfThunderbolt/README.md) | Firmware/software connection manager code is included, but end-to-end Thunderbolt support is not fully verified yet. |
+| **System tools & diagnostics** | macOS 26.7.1 (25G241) | Supported | [BigSurfAMFI](kexts/BigSurfAMFI/README.md), [BigSurfWatchdog](kexts/BigSurfWatchdog/README.md), [BigSurfAce](userspace/BigSurfAce/README.md), [BigSurfField](userspace/BigSurfField/README.md) | Scoped AMFI helper, hang/TDR watchdog, Ace settings app/widgets, field telemetry recorder, and hardware probes. |
+
 ## Guides and documentation
 
 - [GPU stack guide](docs/GPU.md) — `BigSurfXe`, `BigSurfAccel`, `BigSurfXe` userspace, `BigSurfMetal`, `SurfinAir`, host tests, upstream pins, and license boundaries
